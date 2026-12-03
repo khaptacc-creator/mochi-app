@@ -4573,7 +4573,7 @@ Object.assign(ACT,{jgxOpen:d=>jgxOpen(d&&d.l),jgxGo:d=>{closeSheet(true);startSk
 {const _f=skFinish;skFinish=function(force){try{if(G&&G.skill&&/^jgx_/.test(G.skill.id)&&!force){const t=G.qs?G.qs.length:G.skill.data.q.length;const p=Math.round(G.right/Math.max(1,t)*100);S.jgx=S.jgx||{};S.jgx[G.skill.id]=Math.max(S.jgx[G.skill.id]||0,p);save()}}catch(e){}return _f.apply(this,arguments)}}
 /* v45: Ôn từ vựng & Kanji tiếng Nhật theo cấp */
 const JVK_LV=['n5','n4','n3','n2','n1'];
-function jvkAll(lv,k){if(lv==='n5')return k==='k'?KJ_ITEMS:JPV_ITEMS;const it=JPL_ITEMS[lv];return it?(k==='k'?it.K:it.V):[]}
+function jvkAll(lv,k){jvkAll.c=jvkAll.c||{};if(jvkAll.c[lv+k])return jvkAll.c[lv+k];let a;if(lv==='n5')a=k==='k'?KJ_ITEMS:JPV_ITEMS;else{const it=JPL_ITEMS[lv];a=it?(k==='k'?it.K:it.V):[]}const seen=new Set();return jvkAll.c[lv+k]=a.filter(x=>x&&x.id&&!seen.has(x.id)&&seen.add(x.id))}
 function jvkGroups(lv,k){jvkGroups.c=jvkGroups.c||{};const key=lv+k;if(jvkGroups.c[key])return jvkGroups.c[key];const all=jvkAll(lv,k),out=[];const chunk=(a,n,pre)=>{for(let i=0;i<a.length;i+=n)out.push({n:pre+' '+(out.length+1),items:a.slice(i,i+n)})};
  if(k==='k')chunk(all,15,'Bài');
  else if(lv==='n5'){const by={};all.forEach(x=>{const g=x.L?'Bài '+x.L+' (Minna)':x.theme||'Khác';(by[g]=by[g]||[]).push(x)});Object.entries(by).forEach(([g,a])=>{for(let i=0;i<a.length;i+=20)out.push({n:g+(a.length>20?' · '+(i/20+1):''),items:a.slice(i,i+20)})})}
