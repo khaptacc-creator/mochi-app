@@ -4619,8 +4619,12 @@ Object.assign(ACT,{jvkOpen:d=>jvkOpen(d||{}),jvkGo:d=>{const lv=S.jvkL||'n5',k=S
  const sec=(ic,t,sub2)=>{const d=document.createElement('div');d.className='hm-sec';d.innerHTML=`<h2>${ic} ${t}</h2>${sub2?`<span class="tiny mute">${sub2}</span>`:''}`;return d};
  const tile=(act,ic,bg,name,desc,extra)=>`<button class="hm-tile" data-act="${act}"${extra||''}><span class="ti-ic" style="background:${bg}">${ic}</span><span class="hm-tx"><b>${name}</b><span class="tiny mute">${desc}</span></span></button>`;
  const row=(act,ic,name,desc,badge)=>`<button class="hm-row" data-act="${act}"><span class="hm-ric">${ic}</span><span class="hm-tx"><b>${name}</b><span class="tiny mute">${desc}</span></span>${badge?`<span class="hm-badge">${badge}</span>`:''}<span class="mute">›</span></button>`;
- // 1. đầu trang
- add(sub,hero);
+ if(sub){sub.style.flexWrap='nowrap';const lb=sub.querySelector('[data-act="acctOpen"]');if(lb)lb.textContent='👤 Đăng nhập';const ch=sub.querySelector('[data-act="subjChange"]');if(ch)ch.textContent='⇄ Đổi'}
+ // 1. đầu trang (gọn): môn + đăng nhập một hàng, lời chào + vòng XP + Mochi trong 1 thẻ
+ try{const h1=hero.querySelector('.hhead h1'),dt=hero.querySelector('.hhead p'),ring=hero.querySelector('.dayring .ring'),side=hero.querySelector('.dr-side'),mo=hero.querySelector('.hh-r'),wel=hero.querySelector('.welcome');
+  if(h1&&ring){const img=mo&&mo.querySelector('img,svg');const lvName=mo&&mo.querySelector('b');const nh=document.createElement('div');nh.className='hm-hero';
+   nh.innerHTML=`<div class="hm-hl"><div class="hm-hi">${h1.outerHTML}${dt?dt.outerHTML:''}</div><div class="hm-stat">${ring.outerHTML}${side?side.outerHTML:''}</div></div>${mo?`<button class="hm-mochi" data-act="mochiInfo">${img?img.outerHTML:''}<span class="tiny">${lvName?lvName.textContent:''}</span></button>`:''}`;
+   const w2=wel&&!cont.length?Object.assign(document.createElement('div'),{className:'hm-tip',innerHTML:wel.innerHTML}):null;add(sub,nh,w2)}else add(sub,hero)}catch(e){add(sub,hero)}
  // 2. tiếp tục học
  add(...cont);
  // 3. hôm nay
@@ -4659,6 +4663,14 @@ Object.assign(ACT,{jvkOpen:d=>jvkOpen(d||{}),jvkGo:d=>{const lv=S.jvkL||'n5',k=S
 .hm-list{padding:4px 0!important;overflow:hidden}.hm-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:0;border-bottom:1px solid var(--line,#f0f0f0);background:none;cursor:pointer;text-align:left;font:inherit;color:inherit}.hm-row:last-child{border-bottom:0}
 .hm-ric{font-size:20px;width:28px;text-align:center}.hm-row .hm-tx{flex:1}.hm-badge{background:#ffe3e3;color:#c92a2a;font-size:12px;font-weight:800;border-radius:10px;padding:2px 8px}
 .met-cards{margin:0!important}
+.hm-hero{display:flex;gap:10px;align-items:stretch;background:var(--card,#fff);border:1px solid var(--line,#eee);border-radius:20px;padding:12px 14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.hm-hl{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.hm-hi h1{font-size:20px;margin:0}.hm-hi p{font-size:12px;margin:0!important}
+.hm-stat{display:flex;align-items:center;gap:12px}.hm-stat .ring.big{width:64px!important;height:64px!important}.hm-stat .ring b{font-size:16px}.hm-stat .ring small{font-size:9px}
+.hm-stat .dr-side{display:flex;flex-direction:column;gap:2px;font-size:13px}.hm-stat .dr-side div{display:flex;gap:5px;align-items:baseline}.hm-stat .dr-side span{font-size:11px;opacity:.7}
+.hm-mochi{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:var(--acc-l,#fff0f6);border-radius:16px;padding:6px 8px;cursor:pointer;font:inherit;color:inherit;width:84px}
+.hm-mochi img,.hm-mochi svg{width:60px!important;height:60px!important;object-fit:contain}.hm-mochi .tiny{text-align:center;line-height:1.2;font-weight:700}
+.hm-tip{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:16px;background:var(--acc-l,#fff8e1);font-size:13px}.hm-tip>div:first-child{font-size:26px!important}
+.hm-subrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 @media(max-width:760px){.home-hero .hh-r{padding:10px 12px!important;margin-bottom:6px!important}.home-hero .hh-r img{width:52px!important;height:52px!important}.home-hero .hh-r .small{display:none}.home-hero .welcome{padding:10px 12px!important}}
 `;document.head.appendChild(st)})();
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
