@@ -4603,5 +4603,63 @@ Object.assign(ACT,{jvkOpen:d=>jvkOpen(d||{}),jvkGo:d=>{const lv=S.jvkL||'n5',k=S
   else if(d.x==='test'){items=shuffle(all.slice()).slice(0,20);title=nm+' · Kiểm tra';n=20}
   else{const g=jvkGroups(lv,k)[+d.g];if(!g)return;items=g.items;title=nm+' · '+g.n;srsAdd(items);if(mode==='type')n=10;else if(mode!=='cards')n=Math.min(12,items.length)}
   if(!items||!items.length)return toast('Chưa có mục nào');save();closeSheet(true);startGame({items,pool:all.length>=8?all:all.concat(JPV_ITEMS),mode,title,th:'jp',n:n||items.length,ctx:null})}});
+/* v46: sắp xếp lại trang chủ thành các khu rõ ràng */
+(function(){const _h=vHome;vHome=function(){let h=_h.apply(this,arguments);try{
+ const t=document.createElement('template');t.innerHTML=h;const R=t.content;const kids=[...R.children];
+ const byAct=a=>R.querySelector('[data-act="'+a+'"]');
+ const sub=kids.find(e=>/Đổi môn/.test(e.textContent||''));const hero=R.querySelector('.home-hero');if(!hero)return h;
+ const cont=kids.filter(e=>(e.classList.contains('sec')&&/Tiếp tục học/.test(e.textContent))||e.classList.contains('ctrow'));
+ const gm=R.querySelector('.gmgrid');const quote=R.querySelector('.qcard');const met=R.querySelector('.met-cards');
+ const used=new Set([sub,hero,...cont,gm,quote,met,R.querySelector('.home-tiles')]);
+ kids.forEach(e=>{if(e.classList.contains('sec')&&/Mục tiêu|Luyện tập & công cụ/.test(e.textContent))used.add(e)});
+ const lib=kids.find(e=>e.querySelector&&e.querySelector('[data-act="libGo"]')||e.dataset&&e.dataset.act==='libGo');const th=kids.find(e=>e.dataset&&e.dataset.act==='thOpen'||e.querySelector&&e.querySelector('[data-act="thOpen"]'));
+ const src=kids.find(e=>e.classList.contains('tiny')&&/Nguồn/.test(e.textContent||''));[lib,th,src].forEach(e=>e&&used.add(e));
+ const rest=kids.filter(e=>!used.has(e));
+ const out=document.createElement('div');const add=(...a)=>a.filter(Boolean).forEach(e=>out.appendChild(e));
+ const sec=(ic,t,sub2)=>{const d=document.createElement('div');d.className='hm-sec';d.innerHTML=`<h2>${ic} ${t}</h2>${sub2?`<span class="tiny mute">${sub2}</span>`:''}`;return d};
+ const tile=(act,ic,bg,name,desc,extra)=>`<button class="hm-tile" data-act="${act}"${extra||''}><span class="ti-ic" style="background:${bg}">${ic}</span><span class="hm-tx"><b>${name}</b><span class="tiny mute">${desc}</span></span></button>`;
+ const row=(act,ic,name,desc,badge)=>`<button class="hm-row" data-act="${act}"><span class="hm-ric">${ic}</span><span class="hm-tx"><b>${name}</b><span class="tiny mute">${desc}</span></span>${badge?`<span class="hm-badge">${badge}</span>`:''}<span class="mute">›</span></button>`;
+ // 1. đầu trang
+ add(sub,hero);
+ // 2. tiếp tục học
+ add(...cont);
+ // 3. hôm nay
+ const due=(()=>{try{return srsDue().length}catch(e){return 0}})();const nWeak=Object.keys(S.weak||{}).length;
+ add(sec('📅','Hôm nay'));const q=document.createElement('div');q.className='hm-quick';
+ q.innerHTML=[['srsGo','🔁','Ôn tập',due?due+' mục đến hạn':'Chưa có mục đến hạn',due],['quick5','⚡','Học nhanh','5 phút giờ trống'],['redoGo','🔂','Làm lại','Bài sai 4 ngày & 2 tuần']].map(([a,i,n,d,b])=>`<button class="hm-q" data-act="${a}"><span class="hm-qic">${i}${b?`<i>${b>99?'99+':b}</i>`:''}</span><b>${n}</b><span class="tiny mute">${d}</span></button>`).join('');add(q);
+ // 4. kho luyện tập theo môn
+ const s=S.subj;let tl='';
+ if(s==='jp')tl=tile('jvkOpen','📚','linear-gradient(135deg,#ffa8a8,#e64980)','Từ vựng & Kanji','N5→N1 · thẻ, trắc nghiệm, nghe')+tile('jgxOpen','🗺️','linear-gradient(135deg,#63e6be,#0ca678)','Ngữ pháp theo nhóm','So sánh mẫu dễ nhầm')+tile('wrOpen','✍️','linear-gradient(135deg,#ff9a9e,#e0556b)','Luyện viết chữ','Kana & Kanji')+(lib?tile('libGo','📂','linear-gradient(135deg,#ffd43b,#f08c00)','Thư viện Riki','Tài liệu, đề, audio'):'');
+ else if(s==='toeic')tl=(typeof V26!=='undefined'?tile('v26Open','📖','linear-gradient(135deg,#7f9cf5,#4c51bf)','Từ vựng TOEIC','1.400+ từ ETS theo chủ đề'):'')+tile('lcGo','🎧','linear-gradient(135deg,#74c0fc,#1c7ed6)','Đề TOEIC','Đề ETS · làm trọn đề / từng Part')+(th?tile('thOpen','🎯','linear-gradient(135deg,#ffc078,#e8590c)','Kho kiến thức','Ngữ pháp · mẹo từng Part'):'')+tile('placeGo','🧭','linear-gradient(135deg,#b197fc,#7048e8)','Xếp lớp','8 phút tìm trình độ');
+ else tl=tile('lcGo','📗','linear-gradient(135deg,#8ce99a,#2f9e44)','Đề IELTS','Cambridge')+tile('placeGo','🧭','linear-gradient(135deg,#b197fc,#7048e8)','Xếp lớp','8 phút tìm trình độ');
+ add(sec('📘','Luyện tập',s==='jp'?'Ôn theo kỹ năng, không cần theo lộ trình':''));const g=document.createElement('div');g.className='hm-grid';g.innerHTML=tl;add(g);
+ // 5. lộ trình
+ if(gm){add(sec('🎯','Lộ trình theo mục tiêu','Vuốt ngang để xem các cấp'));gm.classList.add('hm-goals');add(gm)}
+ // 6. công cụ
+ add(sec('🧰','Công cụ'));const tw=document.createElement('div');tw.className='hm-list card';
+ tw.innerHTML=row('weak','📕','Sổ lỗi','Các câu đã làm sai',nWeak||'')+row('hardGo','⭐','Từ khó','Từ bạn đã đánh dấu')+(s==='jp'?row('placeGo','🧭','Kiểm tra trình độ','Gợi ý cấp phù hợp'):'')+row('methods','💡','Phương pháp học','Cách học hiệu quả');
+ if(!byAct('placeGo')&&s==='jp')tw.innerHTML=tw.innerHTML.replace(/<button class="hm-row" data-act="placeGo"[\s\S]*?<\/button>/,'');
+ add(tw);
+ // 7. trò chơi + phần còn lại
+ if(met){add(sec('🎮','Giải trí'));met.classList.remove('home-met');add(met)}
+ add(...rest);if(quote)add(quote);
+ if(src){src.textContent=s==='jp'?'Nguồn: tài liệu Riki Nihongo · Minna no Nihongo · nội dung giải thích & bài luyện do Claude biên soạn.':'Nguồn từ vựng: Oxford 3000™/5000™ · TOEIC Service List (CC BY-SA) · ETS · ví dụ: từ điển FVDP · bài luyện kỹ năng do Claude biên soạn.';add(src)}
+ out.querySelectorAll('.fx').forEach(x=>x.classList.remove('fx','in'));h=out.innerHTML}catch(e){console.warn('home v46',e)}return h}})();
+(function(){const st=document.createElement('style');st.textContent=`
+.hm-sec{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:22px 2px 10px}.hm-sec h2{margin:0;font-size:18px}
+.hm-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hm-q{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border-radius:16px;border:1px solid var(--line,#eee);background:var(--card,#fff);cursor:pointer;text-align:center;font:inherit;color:inherit;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.hm-q b{font-size:14px}.hm-q .tiny{line-height:1.25}.hm-qic{font-size:24px;position:relative}.hm-qic i{position:absolute;top:-6px;right:-14px;background:#e03131;color:#fff;font-style:normal;font-size:10px;font-weight:800;border-radius:9px;padding:1px 5px}
+.hm-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:760px){.hm-grid{grid-template-columns:repeat(4,1fr)}}
+.hm-tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border-radius:18px;border:1px solid var(--line,#eee);background:var(--card,#fff);cursor:pointer;text-align:left;font:inherit;color:inherit;box-shadow:0 2px 10px rgba(0,0,0,.05);min-height:118px}
+.hm-tile .ti-ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff}
+.hm-tx{display:flex;flex-direction:column;gap:2px;min-width:0}.hm-tx b{font-size:15px;line-height:1.25}
+.hm-goals{display:flex!important;overflow-x:auto;gap:10px!important;scroll-snap-type:x mandatory;padding-bottom:6px;grid-template-columns:none!important}
+.hm-goals>.gm{flex:0 0 138px;scroll-snap-align:start;min-height:0}.hm-goals .gm-top{padding:10px 12px!important;min-height:0!important}.hm-goals .gm-big{font-size:28px!important}.hm-goals .gm-bot{padding:8px 12px!important}.hm-goals .gm-bot b{font-size:13px}
+.hm-list{padding:4px 0!important;overflow:hidden}.hm-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:0;border-bottom:1px solid var(--line,#f0f0f0);background:none;cursor:pointer;text-align:left;font:inherit;color:inherit}.hm-row:last-child{border-bottom:0}
+.hm-ric{font-size:20px;width:28px;text-align:center}.hm-row .hm-tx{flex:1}.hm-badge{background:#ffe3e3;color:#c92a2a;font-size:12px;font-weight:800;border-radius:10px;padding:2px 8px}
+.met-cards{margin:0!important}
+@media(max-width:760px){.home-hero .hh-r{padding:10px 12px!important;margin-bottom:6px!important}.home-hero .hh-r img{width:52px!important;height:52px!important}.home-hero .hh-r .small{display:none}.home-hero .welcome{padding:10px 12px!important}}
+`;document.head.appendChild(st)})();
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
