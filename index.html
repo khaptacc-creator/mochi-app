@@ -4796,10 +4796,10 @@ Object.assign(ACT,{
 .ord-pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ord-ch{font:inherit;font-size:18px;padding:9px 13px;border-radius:12px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.08)}.ord-ch.on{background:var(--acc-l,#fff0f6);border-color:var(--acc,#e64980)}
 .kw-ln{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line,#f0f0f0)}.kw-ln:last-child{border-bottom:0}.kw-sp{border:0;background:var(--acc-l,#fff0f6);border-radius:50%;width:34px;height:34px;cursor:pointer;flex:none}.kw-ja{font-size:17px;line-height:1.5;transition:filter .2s}`;document.head.appendChild(st)})();
 /* v48: Nghe tiếng Nhật — từ vựng: nghe → chọn NGHĨA; Hán tự: nghe cách đọc → chọn CHỮ HÁN (không furigana) */
-function kjToks(rd){rd=rd||'';const par=/[(（]/.test(rd);const out=[];rd.split(/[\/、,，\s]+/).filter(Boolean).forEach(t=>{(par?t.split('・'):t.split(/・(?=[ァ-ヶ])|(?<=[ァ-ヶ])・/)).forEach(x=>{x=x.trim();if(x)out.push(x)})});return out}
+function kjToks(rd,id){rd=rd||'';const par=/[(（]/.test(rd)||/^(kj|j4k):/.test(id||'');const out=[];rd.split(/[\/、,，\s]+/).filter(Boolean).forEach(t=>{(par?t.split('・'):t.split(/・(?=[ァ-ヶ])|(?<=[ァ-ヶ])・/)).forEach(x=>{x=x.trim();if(x)out.push(x)})});return out}
 function kjH(s){return s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96))}
-function kjReads(it){const T=kjToks(it.reading);return{full:T.map(s=>kjH(s.replace(/[()（）・\-\.．]/g,''))),base:T.map(s=>kjH(s.split(/[(（・\-\.．]/)[0])).filter(Boolean)}}
-function kjSay(it){const T=kjToks(it.reading);const kun=T.find(s=>/[ぁ-ん]/.test(s));return(kun||T[0]||it.speak||'').replace(/[()（）・\-\.．]/g,'')}
+function kjReads(it){const T=kjToks(it.reading,it.id);return{full:T.map(s=>kjH(s.replace(/[()（）・\-\.．]/g,''))),base:T.map(s=>kjH(s.split(/[(（・\-\.．]/)[0])).filter(Boolean)}}
+function kjSay(it){const T=kjToks(it.reading,it.id);const kun=T.find(s=>/[ぁ-ん]/.test(s));return(kun||T[0]||it.speak||'').replace(/[()（）・\-\.．]/g,'')}
 {const _q=qNext;qNext=function(){if(G&&G.qs&&G.i<G.qs.length){const q=G.qs[G.i];if(q&&q.k==='listen'&&q.it&&q.it.lang==='ja-JP'&&(q.it.kind==='kanji'||q.it.kind==='vocab')){G.lock=false;G.k='listen';return q.it.kind==='kanji'?jpcKL(q.it):jpcVL(q.it)}}return _q.apply(this,arguments)}}
 function jpcVL(it){const pool=shuffle((G.pool||[]).filter(o=>o&&o.kind==='vocab'&&o.back&&o.back!==it.back));const opts=[it];const seen=new Set([it.back]);for(const o of pool){if(!seen.has(o.back)){seen.add(o.back);opts.push(o)}if(opts.length===4)break}
  G.jl={it,opts:shuffle(opts),say:it.speak||it.reading||it.front};
