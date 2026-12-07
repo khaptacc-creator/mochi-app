@@ -4584,7 +4584,7 @@ function jvkKnown(a){const o=S.jvk||{};return a.filter(x=>(o[x.id]||0)>=2).lengt
 (function(){const _s=score;score=function(it,ok){try{if(it&&it.id&&/^(jv|kj|j[1-4][vk]):/.test(it.id)){S.jvk=S.jvk||{};S.jvk[it.id]=ok?(S.jvk[it.id]||0)+1:Math.max(0,(S.jvk[it.id]||0)-1)}}catch(e){}return _s.apply(this,arguments)}})();
 function jvkOpen(o){o=o||{};const lv=o.l||S.jvkL||'n5',k=o.k||S.jvkK||'v';S.jvkL=lv;S.jvkK=k;const gs=jvkGroups(lv,k);const nPg=Math.ceil(gs.length/10);let pg=o.p!=null?+o.p:(S.jvkP&&S.jvkP[lv+k])||0;if(pg>=nPg)pg=0;S.jvkP=S.jvkP||{};S.jvkP[lv+k]=pg;
  const all=jvkAll(lv,k),ids=new Set(all.map(x=>x.id));const due=srsDue().filter(i=>ids.has(i)).length;const weak=Object.keys(S.weak||{}).filter(i=>ids.has(i)).length;
- const modes=k==='k'?[['cards','🃏 Thẻ'],['mcq','✅ Nghĩa'],['type','⌨️ Hán Việt'],['match','🧩 Ghép']]:[['cards','🃏 Thẻ'],['mcq','✅ Trắc nghiệm'],['listen','🎧 Nghe'],['type','⌨️ Gõ'],['match','🧩 Ghép']];
+ const modes=k==='k'?[['cards','🃏 Thẻ'],['mcq','✅ Nghĩa'],['listen','🎧 Nghe – chọn chữ'],['type','⌨️ Hán Việt'],['match','🧩 Ghép']]:[['cards','🃏 Thẻ'],['mcq','✅ Trắc nghiệm'],['listen','🎧 Nghe'],['type','⌨️ Gõ'],['match','🧩 Ghép']];
  const unit=k==='k'?'chữ':'từ';const view=gs.slice(pg*10,pg*10+10);
  $('#sheetHost').innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog"><div class="grab"></div><div class="sh-top"><div style="flex:1"><h2>📚 Ôn từ vựng & Kanji</h2><div class="small mute">Đúng 2 lần trở lên thì tính là đã thuộc. Bài nào đã học sẽ được nhắc ôn lại theo lịch (1 → 3 → 7 → 14 ngày…).</div></div><button class="x" data-act="closeSheet">✕</button></div>
  <div style="display:flex;flex-wrap:wrap;gap:6px">${JVK_LV.map(l=>{const a=jvkAll(l,k);return `<button class="btn ${l===lv?'':'ghost'} sm" data-act="jvkOpen" data-l="${l}" data-k="${k}">${l.toUpperCase()} <span class="tiny">${jvkKnown(a)}/${a.length}</span></button>`}).join('')}</div>
@@ -4718,11 +4718,11 @@ function jpcPath(lv){const D=jpcLv(lv),days=lv==='n5'?JPC.d5:JPC.d4;const units=
    else if(c==='R'){const L=+a,r=D.read(L);if(r){tasks.push('sk:'+r);subs.push('Đọc hiểu')}}
    else if(c==='N'){const L=+a,r=D.lis(L);if(r){tasks.push('sk:'+r);subs.push('Nghe hiểu')}}
    else if(c==='T'){const L=+a,v=D.voc(L);review=false;les.push(L);parts.t=v;pgq.t=D.gram(L).map(q=>({q,lang:'ja-JP'}));pn.t=20;tasks.push('test@t');jpcTask('test@t');subs.push('Test lại bài '+L)}
-   else if(c==='KJ'){const k=D.kjl(+a);add('k',k,['cards','mcq']);subs.push('Chữ Hán bài '+a)}
+   else if(c==='KJ'){const k=D.kjl(+a);add('k',k,['cards','listen']);subs.push('Chữ Hán bài '+a)}
    else if(c==='KI'){add('ki',D.kj.slice(0,5),['cards']);subs.push('Nhập môn chữ Hán')}
    else if(c==='RV'){const r=rng(a),v=r.flatMap(D.voc);parts.rv=v;pgq.rv=r.flatMap(D.gram).map(q=>({q,lang:'ja-JP'}));pn.rv=24;tasks.push('test@rv');jpcTask('test@rv');add('rh',ex(v),['order']);subs.push('Ôn tập & làm lại test bài '+a)}
    else if(c==='RW'){const v=rng(a).flatMap(D.voc);add('rw',v,['mcq','listen','blank']);subs.push('Ôn từ vựng bài '+a)}
-   else if(c==='RK'){const k=rng(a).flatMap(D.kjl);add('rk',k,['mcq','match']);subs.push('Ôn chữ Hán bài '+a)}
+   else if(c==='RK'){const k=rng(a).flatMap(D.kjl);add('rk',k,['mcq','listen']);subs.push('Ôn chữ Hán bài '+a)}
    else if(c==='RN'){const r=rng(a);r.forEach(L=>{const s=D.lis(L);if(s)tasks.push('sk:'+s)});add('rn',ex(r.flatMap(D.voc)),['slisten']);subs.push('Ôn nghe bài '+a)}
    else if(c==='RH'){const r=rng(a);r.forEach(L=>{if(SK['kw'+L])tasks.push('sk:kw'+L)});add('rh',ex(r.flatMap(D.voc)),['order']);subs.push('Ôn hội thoại bài '+a)}});
   les.forEach(l=>cur.les.add(l));
@@ -4795,5 +4795,26 @@ Object.assign(ACT,{
  const st=document.createElement('style');st.textContent=`.ord-ans{min-height:58px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:12px;border:2px dashed var(--line,#ddd);border-radius:16px;margin:12px 0;background:var(--card,#fff)}
 .ord-pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ord-ch{font:inherit;font-size:18px;padding:9px 13px;border-radius:12px;border:1px solid var(--line,#ddd);background:var(--card,#fff);color:inherit;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.08)}.ord-ch.on{background:var(--acc-l,#fff0f6);border-color:var(--acc,#e64980)}
 .kw-ln{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line,#f0f0f0)}.kw-ln:last-child{border-bottom:0}.kw-sp{border:0;background:var(--acc-l,#fff0f6);border-radius:50%;width:34px;height:34px;cursor:pointer;flex:none}.kw-ja{font-size:17px;line-height:1.5;transition:filter .2s}`;document.head.appendChild(st)})();
+/* v48: Nghe tiếng Nhật — từ vựng: nghe → chọn NGHĨA; Hán tự: nghe cách đọc → chọn CHỮ HÁN (không furigana) */
+function kjReads(it){const r=(it.reading||'').split(/[\/、,，]/).map(s=>s.trim()).filter(Boolean);const h=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+ const full=r.map(s=>h(s.replace(/[()（）・\-\.．]/g,'')));const base=r.map(s=>h(s.split(/[(（・\-\.．]/)[0]));return{full,base:base.filter(Boolean)}}
+function kjSay(it){const r=(it.reading||'').split(/[\/、,，]/).map(s=>s.trim()).filter(Boolean);const kun=r.find(s=>/[ぁ-ん]/.test(s));const s=(kun||r[0]||it.speak||'').replace(/[()（）・\-\.．]/g,'');return s}
+{const _q=qNext;qNext=function(){if(G&&G.qs&&G.i<G.qs.length){const q=G.qs[G.i];if(q&&q.k==='listen'&&q.it&&q.it.lang==='ja-JP'&&(q.it.kind==='kanji'||q.it.kind==='vocab')){G.lock=false;G.k='listen';return q.it.kind==='kanji'?jpcKL(q.it):jpcVL(q.it)}}return _q.apply(this,arguments)}}
+function jpcVL(it){const pool=shuffle((G.pool||[]).filter(o=>o&&o.kind==='vocab'&&o.back&&o.back!==it.back));const opts=[it];const seen=new Set([it.back]);for(const o of pool){if(!seen.has(o.back)){seen.add(o.back);opts.push(o)}if(opts.length===4)break}
+ G.jl={it,opts:shuffle(opts),say:it.speak||it.reading||it.front};
+ app().innerHTML=gTop()+jpcTag()+`<div class="card prompt"><button class="speak" data-act="jlPlay">🔊</button><div class="hint">Nghe từ tiếng Nhật và chọn <b>nghĩa</b> đúng · bấm loa để nghe lại</div></div>
+ <div class="opts">${G.jl.opts.map((o,j)=>`<button class="opt long" data-act="jlAns" data-i="${j}">${esc(o.back)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;setTimeout(()=>say(G.jl.say,'ja-JP'),250)}
+function jpcKL(it){const sp=kjSay(it);const spb=kjReads({reading:sp}).base[0]||sp;const pool=shuffle((G.pool&&G.pool.some(o=>o&&o.kind==='kanji')?G.pool:jvkAll('n5','k')).filter(o=>o&&o.kind==='kanji'&&o.front!==it.front&&[...o.front].length===1));
+ const opts=[it];const seen=new Set([it.front]);for(const o of pool){const R=kjReads(o);if(seen.has(o.front)||R.full.includes(sp)||R.base.includes(spb))continue;seen.add(o.front);opts.push(o);if(opts.length===4)break}
+ G.jl={it,opts:shuffle(opts),say:sp};
+ app().innerHTML=gTop()+jpcTag()+`<div class="card prompt"><button class="speak" data-act="jlPlay">🔊</button><div class="hint">Nghe cách đọc và chọn <b>chữ Hán</b> đúng · bấm loa để nghe lại</div></div>
+ <div class="opts" style="grid-template-columns:repeat(2,1fr)">${G.jl.opts.map((o,j)=>`<button class="opt" data-act="jlAns" data-i="${j}" lang="ja" style="font-size:40px;line-height:1.2;padding:14px 0;font-family:'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif">${esc(o.front)}</button>`).join('')}</div><div class="fb" id="fb"></div>`;setTimeout(()=>say(sp,'ja-JP'),250)}
+Object.assign(ACT,{jlPlay:()=>G&&G.jl&&say(G.jl.say,'ja-JP'),
+ jlAns:(d,el)=>{if(G.lock)return;G.lock=true;const s=G.jl;const ok=s.opts[+d.i]===s.it;document.querySelectorAll('.opt').forEach((b,x)=>{if(s.opts[x]===s.it)b.classList.add('ok')});if(!ok&&el)el.classList.add('bad');score(s.it,ok);
+  const it=s.it;$('#fb').innerHTML=`<span style="color:${ok?'var(--ok-d)':'var(--bad)'}">${ok?'Chính xác!':'Chưa đúng.'}</span> <span class="ja" style="font-size:18px">${jaFH(it)}</span> <span class="mute">${it.kind==='kanji'?esc(s.say)+' · ':''}${esc(it.back)}</span>`;
+  const g=G;setTimeout(()=>{if(G===g&&!g.dead){G.i++;qNext()}},ok?1300:2600)}});
+Object.assign(JPC_MODE,{listen:'Nghe – chọn nghĩa'});
+{const _t=jpcTask;jpcTask=function(t){const T=_t(t);if(/^listen@(k|rk|ki)$/.test(t)){T.name=(JPC_PART[t.split('@')[1]]||[''])[0]+' · Nghe đọc – chọn Hán tự';T.desc='Nghe cách đọc, chọn đúng chữ Hán (đáp án không có furigana)'}else if(/^listen@/.test(t)){T.desc='Nghe từ tiếng Nhật, chọn nghĩa tiếng Việt'}return T}}
+['listen@v','listen@rw','listen@k','listen@rk'].forEach(t=>{delete TASK[t];jpcTask(t)});
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
