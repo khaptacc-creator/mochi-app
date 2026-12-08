@@ -4886,5 +4886,32 @@ Object.assign(ACT,{kwFu:(d,el)=>{S.kwNoF=!S.kwNoF;save();kwFuApply();document.qu
 {const _q=qNext;qNext=function(){const r=_q.apply(this,arguments);try{if(G.skill&&/^kt/.test(G.skill.id||'')){kwFuriDom(app());kwFuApply()}}catch(e){}return r}}
 (function(){const st=document.createElement('style');st.textContent=`.kw-ja{line-height:2.05!important}.kw-ja rt,[data-kf] rt{font-size:.52em;font-weight:500;opacity:.85}.nofuri [data-kf] rt,.nofuri .kw-ja rt{visibility:hidden}`;document.head.appendChild(st)})();
 
+/* v52: nhập vai – đổi tên nhân vật trong hội thoại kaiwa */
+const KW_VI={'リン':'Linh','グエン':'Nguyên','ナム':'Nam','ミラー':'Miller','サントス':'Santos','マリア':'Maria','ハンス':'Hans','カリナ':'Karina','ワン':'Wang','イー':'Lee','タワポン':'Thawaphon','シュミット':'Schmidt'};
+function kwRomaji(k){const h=k.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+ const T={きゃ:'kya',きゅ:'kyu',きょ:'kyo',しゃ:'sha',しゅ:'shu',しょ:'sho',ちゃ:'cha',ちゅ:'chu',ちょ:'cho',にゃ:'nya',にゅ:'nyu',にょ:'nyo',ひゃ:'hya',ひょ:'hyo',みゃ:'mya',りゃ:'rya',りゅ:'ryu',りょ:'ryo',ぎゃ:'gya',ぎょ:'gyo',じゃ:'ja',じゅ:'ju',じょ:'jo',びょ:'byo',
+ あ:'a',い:'i',う:'u',え:'e',お:'o',か:'ka',き:'ki',く:'ku',け:'ke',こ:'ko',さ:'sa',し:'shi',す:'su',せ:'se',そ:'so',た:'ta',ち:'chi',つ:'tsu',て:'te',と:'to',な:'na',に:'ni',ぬ:'nu',ね:'ne',の:'no',は:'ha',ひ:'hi',ふ:'fu',へ:'he',ほ:'ho',ま:'ma',み:'mi',む:'mu',め:'me',も:'mo',や:'ya',ゆ:'yu',よ:'yo',ら:'ra',り:'ri',る:'ru',れ:'re',ろ:'ro',わ:'wa',ん:'n',が:'ga',ぎ:'gi',ぐ:'gu',げ:'ge',ご:'go',ざ:'za',じ:'ji',ず:'zu',ぜ:'ze',ぞ:'zo',だ:'da',で:'de',ど:'do',ば:'ba',び:'bi',ぶ:'bu',べ:'be',ぼ:'bo',ぱ:'pa',ぴ:'pi',ぷ:'pu',ぺ:'pe',ぽ:'po'};
+ let r='',i=0;while(i<h.length){const two=h.slice(i,i+2);if(T[two]){r+=T[two];i+=2;continue}const c=h[i];if(c==='っ'){const n=T[h[i+1]];r+=n?n[0]:'';i++;continue}if(c==='ー'){i++;continue}r+=T[c]||'';i++}
+ r=r.replace(/ou/g,'o').replace(/uu/g,'u');return r?r[0].toUpperCase()+r.slice(1):''}
+function kwReadOf(n){for(const v of Object.values(KWF)){const m=v.match(new RegExp('\\{'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\|([^}]+)\\}'));if(m)return m[1]}return null}
+function kwViName(n){if(KW_VI[n])return KW_VI[n];if(/^[\u30a1-\u30fcー]+$/.test(n))return kwRomaji(n);const r=kwReadOf(n);return r?kwRomaji(r):null}
+function kwMap(id){return(S.kwNames||{})[id]||{}}
+const kwEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function kwRep(t,M,vi){if(!t)return t;for(const [o,n] of Object.entries(M)){if(!n)continue;
+ if(vi){const v=kwViName(o);if(v)t=t.replace(new RegExp('(?<!\\p{L})'+kwEsc(v)+'(?!\\p{L})','giu'),n)}
+ else t=t.replace(new RegExp('\\{'+kwEsc(o)+'\\|[^}]+\\}','g'),n).split(o).join(n)}return t}
+function kwApply(s){if(!s._o)s._o={full:s.data.full,lines:s.data.lines,q:s.data.q};const M=kwMap(s.id),O=s._o;
+ s.data.full=O.full.map(l=>[l[0],M[l[1]]||l[1],kwRep(l[2],M),kwRep(l[3],M,1),l[2]]);
+ s.data.lines=O.full.map(l=>[l[0],kwRep(l[2],M)]);
+ s.data.q=O.q.map(q=>[kwRep(q[0],M),q[1].map(o=>kwRep(o,M)),...q.slice(2)]);return M}
+function kwRoleBox(s){const names=[...new Set(s._o.full.map(l=>l[1]))];const M=kwMap(s.id);
+ return `<div class="kw-role"><div class="small" style="font-weight:800;margin-bottom:6px">🎭 Nhập vai – đổi tên nhân vật</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${names.map(n=>`<label class="kw-rl"><span class="tiny mute">${esc(n)} →</span><input class="kw-in" data-o="${esc(n)}" value="${esc(M[n]||'')}" placeholder="${esc(n)}" maxlength="16"></label>`).join('')}<button class="btn sm" data-act="kwNm">Đổi tên</button>${Object.values(M).some(Boolean)?'<button class="btn ghost sm" data-act="kwNmR">Đặt lại</button>':''}</div><div class="tiny mute" style="margin-top:4px">Gõ tên bạn (VD: カ, Kha) vào vai muốn đóng — tên sẽ được thay trong cả câu tiếng Nhật, bản dịch và câu hỏi.</div></div>`}
+Object.assign(ACT,{kwNm:()=>{const s=G.skill;S.kwNames=S.kwNames||{};const M={};document.querySelectorAll('.kw-in').forEach(i=>{const v=i.value.trim();if(v)M[i.dataset.o]=v});S.kwNames[s.id]=M;save();skListen(s)},
+ kwNmR:()=>{const s=G.skill;if(S.kwNames)delete S.kwNames[s.id];save();skListen(s)}});
+{const _l=skListen;skListen=function(s){if(!s||!s.kaiwa)return _l.apply(this,arguments);const M=kwApply(s);const r=_l.apply(this,arguments);const a=app();
+  a.querySelectorAll('.kw-ja').forEach((e,i)=>{const l=s.data.full[i];if(!l)return;const src=KWF[l[4]];if(src)e.innerHTML=kwRuby(kwRep(src,M));else e.textContent=l[2]});
+  const card=a.querySelector('.card');if(card)card.insertAdjacentHTML('afterbegin',kwRoleBox(s));return r}}
+(function(){const st=document.createElement('style');st.textContent=`.kw-role{background:var(--soft,#f6f3ff);border-radius:14px;padding:10px 12px;margin-bottom:12px}.kw-rl{display:flex;align-items:center;gap:4px}.kw-in{font:inherit;width:110px;padding:6px 9px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--card,#fff);color:inherit}`;document.head.appendChild(st)})();
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
