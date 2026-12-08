@@ -5063,5 +5063,6 @@ pathZH=function(lv){const units=[];let no=0;const mk=(id,its,label,sub,tasks)=>(
  units._dt=1;units.__rl=1;return units};
 GOALS.filter(g=>g.zh).forEach(g=>{g.sub={1:'Pinyin + Giáo trình chuẩn HSK1 (15 bài) + bổ sung HSK 3.0',2:'Giáo trình chuẩn HSK2 (15 bài) + bổ sung HSK 3.0',3:'Giáo trình chuẩn HSK3 (20 bài) + bổ sung HSK 3.0'}[g.zh];delete PC[g.id]});
 
+{const _r=render;render=function(){_r.apply(this,arguments);try{if(S.subj==='zh'&&V.view==='home')document.querySelectorAll('.hm-tip,.welcome').forEach(w=>{w.innerHTML=w.innerHTML.replace(/\s*[–-]\s*hoặc làm <?[^>]*>?\s*kiểm tra xếp lớp<?\/?a?>? để app gợi ý lộ trình tiếng Trung phù hợp/,'. Người mới hãy bắt đầu từ <b>HSK 1</b> (4 ngày học phát âm trước, rồi học theo Giáo trình chuẩn)')})}catch(e){}}}
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
