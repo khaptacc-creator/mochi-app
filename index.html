@@ -5021,5 +5021,11 @@ Object.assign(ACT,{zhOpen:d=>zhOpen(d.l),zhList:d=>zhList(d.l,d.g),zhPyOpen:()=>
 .th-zh .ja,.subj-zh .ja,.th-zh .q,.th-zh .big,.th-zh .opt,.th-zh .tile{font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei','Source Han Sans SC',sans-serif}
 .gm.th-zh .gm-big{font-size:26px}`;document.head.appendChild(st)})();
 
+/* v54a: máy chưa có giọng đọc tiếng Trung → hướng dẫn cài + tự chuyển bài nghe sang trắc nghiệm */
+function zhNoVoice(){return canSpeak('zh-CN')?'':`<div class="note" style="margin:8px 0;line-height:1.55">🔇 <b>Máy này chưa có giọng đọc tiếng Trung</b>, nên phần nghe tạm chuyển thành trắc nghiệm. Cách cài (Windows): <b>Settings → Time &amp; language → Speech → Add voices → Chinese (Simplified, China)</b>, rồi mở lại app. Hoặc mở app bằng Google Chrome / Microsoft Edge (có sẵn giọng tiếng Trung online).</div>`}
+{const _s=startGame;startGame=function(o){if(o&&o.mode==='zhl'&&!canSpeak('zh-CN')){toast('Máy chưa có giọng đọc tiếng Trung – tạm chuyển sang trắc nghiệm');o=Object.assign({},o,{mode:'mcq'})}return _s.call(this,o)}}
+{const _q=qNext;qNext=function(){if(G&&G.qs&&G.i<G.qs.length&&!canSpeak('zh-CN')){const q=G.qs[G.i];if(q&&q.it&&q.it.lang==='zh-CN'&&(q.k==='zhl'||q.k==='listen'))q.k='mcq'}return _q.apply(this,arguments)}}
+{const a=zhOpen,b=zhPyOpen;zhOpen=function(){a.apply(this,arguments);const t=document.querySelector('#sheetHost .sh-top');if(t)t.insertAdjacentHTML('afterend',zhNoVoice())};zhPyOpen=function(){b.apply(this,arguments);const t=document.querySelector('#sheetHost .sh-top');if(t)t.insertAdjacentHTML('afterend',zhNoVoice())}}
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
