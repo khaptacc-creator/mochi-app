@@ -5136,5 +5136,18 @@ const EXF={"私は ミラーです。":"{私|わたし}は ミラーです。","
 function exFu(x){const a=EXF[x];return a?kwRuby(a):esc(x)}
 function exChunk(full,i,t){const a=EXF[full];if(!a)return esc(t);const parts=a.split(/\s+/).filter(Boolean);const raw=parts.map(p=>p.replace(/\{([^|]+)\|[^}]+\}/g,'$1'));return raw[i]===t?kwRuby(parts[i]):esc(t)}
 {const st=document.createElement('style');st.textContent='.ord-ch{line-height:2.2;padding-top:4px}.ord-ch ruby rt{font-size:.55em}.ex ruby rt,.exs ruby rt{font-size:.6em}';document.head.appendChild(st)}
+/* v68: sắp xếp câu – thêm cụm gây nhiễu + ô trống đúng số cụm */
+jpcOrder=function(it){const ch=it.example.split(' ').filter(Boolean);const set=new Set(ch);const src=(G.pool||G.items||[]).concat(G.items||[]).filter(o=>o&&o.lang==='ja-JP'&&o.example&&o.example!==it.example);const dis=[];
+ for(const o of shuffle(src.slice())){const cs=o.example.split(' ').filter(Boolean);const k=Math.random()*cs.length|0;const t=cs[k];if(t&&!set.has(t)){set.add(t);dis.push({t,i:k,src:o.example,x:1})}if(dis.length>=Math.min(5,Math.max(3,ch.length+1)))break}
+ const pool=shuffle(ch.map((t,i)=>({t,i,src:it.example})).concat(dis));G.ord={it,ch,pool,slots:ch.map(()=>null),ans:[]};jpcOrdR()};
+jpcOrdR=function(){const o=G.ord;const full=o.slots.every(Boolean);const lab=x=>exChunk(x.src,x.i,x.t);
+ app().innerHTML=gTop()+jpcTag()+`<div class="card prompt"><div class="hint">Sắp xếp các cụm thành câu đúng · ${o.slots.length} ô trống (có cụm gây nhiễu)</div><div class="q sm" style="font-size:18px">${esc(o.it.exVi)}</div></div>
+ <div class="ord-ans">${o.slots.map((x,j)=>x?`<button class="ord-ch ja on" data-act="ordUn" data-i="${j}">${lab(x)}</button>`:`<span class="ord-slot">${j+1}</span>`).join('')}</div>
+ <div class="ord-pool">${o.pool.map((x,j)=>`<button class="ord-ch ja" data-act="ordPk" data-i="${j}">${lab(x)}</button>`).join('')}</div>
+ <div class="row" style="justify-content:center;margin-top:12px"><button class="btn ghost" data-act="ordSkip">Không biết</button><button class="btn" data-act="ordOk" ${full?'':'disabled style="opacity:.5"'}>Kiểm tra</button></div><div class="fb" id="fb"></div>`};
+ACT.ordPk=d=>{if(G.lock)return;const o=G.ord;const k=o.slots.indexOf(null);if(k<0)return toast('Đã đủ ô – chạm vào ô ở trên để bỏ ra');const x=o.pool.splice(+d.i,1)[0];o.slots[k]=x;say(x.t,'ja-JP');jpcOrdR()};
+ACT.ordUn=d=>{if(G.lock)return;const o=G.ord;const x=o.slots[+d.i];if(!x)return;o.slots[+d.i]=null;o.pool.push(x);jpcOrdR()};
+ACT.ordOk=()=>{const o=G&&G.ord;if(!o||!o.slots.every(Boolean))return;o.ans=o.slots.slice();jpcOrdDone(false)};
+{const st=document.createElement('style');st.textContent='.ord-slot{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:46px;border:2px dashed var(--acc,#e55);border-radius:12px;color:var(--mute);font-size:13px;opacity:.7}';document.head.appendChild(st)}
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
