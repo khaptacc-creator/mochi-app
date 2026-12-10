@@ -5149,5 +5149,75 @@ ACT.ordPk=d=>{if(G.lock)return;const o=G.ord;const k=o.slots.indexOf(null);if(k<
 ACT.ordUn=d=>{if(G.lock)return;const o=G.ord;const x=o.slots[+d.i];if(!x)return;o.slots[+d.i]=null;o.pool.push(x);jpcOrdR()};
 ACT.ordOk=()=>{const o=G&&G.ord;if(!o||!o.slots.every(Boolean))return;o.ans=o.slots.slice();jpcOrdDone(false)};
 {const st=document.createElement('style');st.textContent='.ord-slot{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:46px;border:2px dashed var(--acc,#e55);border-radius:12px;color:var(--mute);font-size:13px;opacity:.7}';document.head.appendChild(st)}
+/* v71: Kinh nghiệm xếp hạng (KN) + cấp độ + bảng xếp hạng tuần/tháng/tổng */
+const RX={busy:0,gain:0};
+const RXLV=[[0,'Mầm non','#9aa0a6',0,0],[100,'Tập sự','#3aa757',0,0],[300,'Chăm chỉ','#0f9d9a',0,0],[700,'Chiến binh','#1a73e8',0,0],[1500,'Tinh anh','#8e24aa',1,0],[3000,'Cao thủ','#f57c00',1,1],[6000,'Đại cao thủ','#e53935',2,2],[10000,'Huyền thoại','#d4a017',3,3],[20000,'Thần thoại','rainbow',4,3]];
+function rxLevel(t){t=t||0;let i=0;RXLV.forEach((l,k)=>{if(t>=l[0])i=k});const L=RXLV[i],N=RXLV[i+1];return{i,name:L[1],col:L[2],stars:L[3],glow:L[4],min:L[0],next:N?N[0]:null,nextName:N?N[1]:null}}
+function rxBadge(t,o={}){const L=rxLevel(t);const st=L.stars?'<span class="rxs">'+'★'.repeat(L.stars)+'</span>':'';return `<span class="rxb rxg${L.glow} ${L.col==='rainbow'?'rxr':''}" style="--c:${L.col==='rainbow'?'#d4a017':L.col}">${st}${o.short?'':'Lv'+(L.i+1)+' · '}${esc(L.name)}</span>`}
+function rxName(name,t){const L=rxLevel(t);return `<span class="rxn rxg${L.glow} ${L.col==='rainbow'?'rxr':''}" style="--c:${L.col==='rainbow'?'#d4a017':L.col}">${L.stars?'<span class="rxs">'+'★'.repeat(L.stars)+'</span> ':''}${esc(name)}</span>`}
+function rxInit(){if(!S)return;if(S.rx&&S.rxDone)return;S.rx=S.rx||{};S.rxDone=S.rxDone||{};S.rxTot=S.rxTot||0;
+ try{Object.keys(S.prog||{}).forEach(gid=>{const g=goalBy(gid);const p=S.prog[gid];if(!g||!p)return;Object.keys(p.tasks||{}).forEach(nid=>{const n=findNode(g,nid);if(!n)return;const d=(p.done&&p.done[nid])||today();
+  Object.keys(p.tasks[nid]||{}).forEach(t=>{const k=gid+':'+nid+':'+t;if(S.rxDone[k])return;S.rxDone[k]=1;const a=rxAmt(n,t);S.rx[d]=(S.rx[d]||0)+a;S.rxTot+=a});
+  if(p.done&&p.done[nid]){const k=gid+':'+nid+':#';if(!S.rxDone[k]){S.rxDone[k]=1;const a=n.type==='day'?10:0;if(a){S.rx[d]=(S.rx[d]||0)+a;S.rxTot+=a}}}})})}catch(e){}}
+function rxAmt(n,t){if(n.type==='final')return 100;if(n.type==='mid')return 60;if(n.type==='review')return 40;if(t==='mock'||t==='jpm')return 50;if(/^(dtest|test|ontap)/.test(t))return 20;return 10}
+function rxAdd(a){if(!a)return;rxInit();const d=today();S.rx[d]=(S.rx[d]||0)+a;S.rxTot=(S.rxTot||0)+a;RX.gain+=a}
+function rxAward(key,first){rxInit();if(S.rxDone[key]){rxAdd(1);return 1}S.rxDone[key]=1;rxAdd(first);return first}
+(function(){const _c=completeTask;completeTask=function(gid,nid,t){const g=goalBy(gid),n=findNode(g,nid);rxInit();RX.busy++;let r;try{r=_c.apply(this,arguments)}finally{RX.busy--}
+ if(n){RX.busy++;rxAward(gid+':'+nid+':'+t,rxAmt(n,t));const p=S.prog[gid];if(p&&p.done&&p.done[nid]&&n.type==='day'){const k=gid+':'+nid+':#';rxInit();if(!S.rxDone[k]){S.rxDone[k]=1;rxAdd(10)}}RX.busy--;
+  if(!RX.inGame){toast('+'+RX.gain+' kinh nghiệm 🏅');RX.gain=0}save()}return r}})();
+(function(){const _a=addXP;addXP=function(n){_a.apply(this,arguments);if(!RX.busy&&!RX.inGame&&n>0){rxAdd(1);RX.gain=0}}})();
+(function(){const _f=finishCommon;finishCommon=function(g,o){RX.gain=0;RX.inGame=1;
+ try{if(!g.ctx&&o&&o.pass)rxAward('pr:'+g.mode+':'+(g.title||''),3)}catch(e){}
+ try{_f.apply(this,arguments)}finally{RX.inGame=0}
+ const gain=RX.gain;RX.gain=0;save();const L=rxLevel(S.rxTot);
+ const card=document.querySelector('#app .card')||document.querySelector('#app');if(card)card.insertAdjacentHTML('afterbegin',`<div class="rxgain ${gain?'':'zero'}">${gain?'🏅 +'+gain+' kinh nghiệm':'Chưa qua – không được cộng kinh nghiệm'}<div class="tiny">${rxBadge(S.rxTot)} · Tổng ${S.rxTot} KN${L.next?' · còn '+(L.next-S.rxTot)+' KN lên '+esc(L.nextName):''}</div></div>`)}})();
+/* ---- giao diện ---- */
+(function(){const _r=renderStats;renderStats=function(){_r.apply(this,arguments);rxInit();
+ const st=$('#stats');if(st){const s=[...st.querySelectorAll('.stat')].pop();if(s)s.innerHTML=s.innerHTML.replace(/⭐\s*\d+/,'🏅 '+(S.rxTot||0))}
+ ['#nav','#tabbar'].forEach(id=>{const n=$(id);if(!n||n.querySelector('[data-act=board]'))return;const on=V.view==='board'?'on':'';n.insertAdjacentHTML('beforeend',id==='#nav'?`<button class="${on}" data-act="board">Xếp hạng</button>`:`<button class="${on}" data-act="board"><b>🏆</b>Xếp hạng</button>`)})}})();
+ACT.board=()=>go('board',{tab:'week'});ACT.bTab=d=>{V.tab=d.t;V.mon=d.m||V.mon;render()};
+ACT.bNick=async()=>{const v=($('#bNick')||{}).value;if(!v||!v.trim())return toast('Nhập tên hiển thị');S.nick=v.trim().slice(0,24);save();acctPush(true);toast('Đã lưu tên');setTimeout(()=>{BD.at=0;render()},900)};
+const BD={rows:null,at:0,me:null,load:false};
+async function bdLoad(){if(BD.load)return;BD.load=true;try{BD.rows=await sbRpc('mochi_board',{});BD.at=Date.now()}catch(e){BD.err=1}
+ try{if(ACC.key&&!BD.me){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ACC.key));BD.me=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,10)}}catch(e){}
+ BD.load=false;if(V.view==='board')render()}
+function wkStart(){const d=new Date();const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return d.toLocaleDateString('sv')}
+function vBoard(){theme('en');if(!BD.rows||Date.now()-BD.at>60000)bdLoad();
+ const tab=V.tab||'week',ym=today().slice(0,7),mon=V.mon||ym;const ws=wkStart();
+ let rows=(BD.rows||[]).map(r=>({id:r.id,n:r.n||('Ẩn danh #'+r.id.slice(0,4)),rx:r.rx||{},t:+r.t||0}));
+ if(BD.me){const m=rows.find(r=>r.id===BD.me);if(m){m.rx=S.rx||{};m.t=S.rxTot||0;m.n=S.nick||m.n}else if(ACC.key)rows.push({id:BD.me,n:S.nick||'Bạn',rx:S.rx||{},t:S.rxTot||0})}
+ if(!ACC.key)rows.push({id:'local',n:(S.nick||'Bạn')+' (máy này)',rx:S.rx||{},t:S.rxTot||0});
+ const sc=r=>tab==='all'?r.t:Object.entries(r.rx).filter(([d])=>tab==='week'?d>=ws:d.slice(0,7)===mon).reduce((a,[,v])=>a+v,0);
+ rows.forEach(r=>r.s=sc(r));rows=rows.filter(r=>r.s>0||r.id===BD.me||r.id==='local').sort((a,b)=>b.s-a.s);
+ const months=[...new Set(rows.flatMap(r=>Object.keys(r.rx).map(d=>d.slice(0,7))).concat([ym]))].sort().reverse();
+ const medal=i=>['🥇','🥈','🥉'][i]||(i+1);const me=r=>r.id===BD.me||r.id==='local';
+ const L=rxLevel(S.rxTot||0);const pct=L.next?Math.round((S.rxTot-L.min)/(L.next-L.min)*100):100;
+ return `<div class="sec fx"><h2>🏆 Bảng xếp hạng</h2></div>
+ <div class="card fx" style="padding:14px 16px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><div class="small mute">Cấp độ của bạn</div><div style="font-size:20px;margin:4px 0">${rxName(S.nick||'Bạn',S.rxTot)}</div>${rxBadge(S.rxTot)}</div>
+ <div style="min-width:160px;flex:1"><div class="small mute">Tổng ${S.rxTot||0} KN${L.next?' · còn '+(L.next-S.rxTot)+' KN lên <b>'+esc(L.nextName)+'</b>':' · cấp cao nhất!'}</div><div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div></div></div>
+ ${ACC.key?`<div class="row" style="margin-top:10px;gap:8px"><input id="bNick" class="inp" maxlength="24" value="${esc(S.nick||'')}" placeholder="Tên hiển thị trên bảng" style="flex:1;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)"><button class="btn" data-act="bNick">Lưu tên</button></div>`:`<div class="small" style="margin-top:10px">⚠️ Bạn chưa đăng nhập nên chỉ thấy điểm trên máy này. <a href="#" data-act="acctOpen">Đăng nhập 1 dòng</a> để lên bảng chung.</div>`}</div>
+ <div class="seg2 fx">${[['week','Tuần này'],['month','Tháng'],['all','Tổng']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="bTab" data-t="${k}">${l}</button>`).join('')}</div>
+ ${tab==='month'?`<div class="row fx" style="gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0">${months.map(m=>`<button class="chip ${m===mon?'on':''}" data-act="bTab" data-t="month" data-m="${m}">Tháng ${+m.slice(5)}/${m.slice(0,4)}${m===ym?' (nay)':''}</button>`).join('')}</div>`:''}
+ <div class="small mute fx" style="text-align:center;margin:4px 0 8px">${tab==='week'?'Tuần từ thứ Hai '+ws.split('-').reverse().join('/')+' · reset mỗi thứ Hai':tab==='month'?(mon===ym?'Tháng này – hết tháng tự reset, bảng được lưu lại':'Bảng đã lưu của tháng '+(+mon.slice(5))+'/'+mon.slice(0,4)):'Tổng kinh nghiệm từ trước đến nay'}</div>
+ <div class="card fx" style="padding:6px 8px">${BD.rows===null&&!BD.err?'<div class="small mute" style="padding:14px;text-align:center">Đang tải…</div>':''}${BD.err&&!BD.rows?'<div class="small mute" style="padding:14px;text-align:center">Không tải được bảng chung (mất mạng?)</div>':''}
+ ${rows.map((r,i)=>`<div class="brow ${me(r)?'me':''}"><div class="bk">${medal(i)}</div><div class="bn">${rxName(r.n,r.t)}<div>${rxBadge(r.t,{short:1})}</div></div><div class="bs">${r.s}<span> KN</span></div></div>`).join('')||'<div class="small mute" style="padding:14px;text-align:center">Chưa có ai trong kỳ này</div>'}</div>
+ <div class="card fx small" style="padding:12px 16px;line-height:1.7"><b>Cách tính kinh nghiệm (KN)</b><br>• Khóa học chính thức: qua nhiệm vụ lần đầu +10, bài test ngày / ôn bài +20, kiểm tra chặng +40, giữa kỳ +60, cuối kỳ +100, đề thi thử +50, xong một ngày +10.<br>• Luyện tập bên ngoài: qua lần đầu +3.<br>• Làm lại bài đã qua: +1. Làm chưa qua: không cộng.<br><b>Cấp độ:</b> ${RXLV.map(l=>rxBadge(l[0],{short:1})+' <span class="tiny mute">'+l[0]+'</span>').join(' ')}</div>`}
+(function(){const _r=render;render=function(){if(V.view==='board'){renderStats();$('#app').innerHTML=vBoard();return}return _r.apply(this,arguments)}})();
+{const st=document.createElement('style');st.textContent=`
+.rxb{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;color:#fff;background:var(--c)}
+.rxn{font-weight:800;color:var(--c)}.rxs{color:#ffd54a;letter-spacing:-1px;text-shadow:0 0 4px rgba(255,200,0,.8)}
+.rxn.rxg1{text-shadow:0 0 6px color-mix(in srgb,var(--c) 55%,transparent)}.rxb.rxg1{box-shadow:0 0 8px color-mix(in srgb,var(--c) 60%,transparent)}
+.rxn.rxg2,.rxn.rxg3{text-shadow:0 0 8px var(--c),0 0 14px color-mix(in srgb,var(--c) 60%,transparent);animation:rxp 2s ease-in-out infinite}
+.rxb.rxg2,.rxb.rxg3{box-shadow:0 0 12px var(--c);animation:rxp 2s ease-in-out infinite}
+@keyframes rxp{50%{filter:brightness(1.25)}}
+.rxr.rxb{background:linear-gradient(90deg,#ff5f6d,#ffc371,#47e891,#3fa9f5,#b06ab3);background-size:300% 100%;animation:rxw 4s linear infinite}
+.rxr.rxn{background:linear-gradient(90deg,#ff5f6d,#ffc371,#47e891,#3fa9f5,#b06ab3);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rxw 4s linear infinite}
+@keyframes rxw{to{background-position:300% 0}}
+.seg2{display:flex;gap:6px;justify-content:center;margin:12px 0 4px}.seg2 button{font:inherit;font-weight:700;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.seg2 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip{font:inherit;font-size:13px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.chip.on{border-color:var(--acc);color:var(--acc);font-weight:700}
+.brow{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid var(--line)}.brow:last-child{border-bottom:0}.brow.me{background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:12px}
+.bk{width:34px;text-align:center;font-weight:800;font-size:18px}.bn{flex:1;min-width:0}.bn>div{margin-top:3px}.bs{font-weight:800;font-size:18px}.bs span{font-size:12px;color:var(--mute)}
+.rxgain{text-align:center;font-weight:800;font-size:18px;color:#d97706;background:#fff7e6;border:2px solid #fcd34d;border-radius:14px;padding:10px;margin:0 0 12px}.rxgain.zero{color:var(--mute);background:transparent;border-color:var(--line);font-size:15px}.rxgain .tiny{font-weight:600;margin-top:6px;color:var(--ink)}`;document.head.appendChild(st)}
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
