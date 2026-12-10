@@ -5114,5 +5114,22 @@ GOALS.push({id:'hsk-6',th:'zh',ex:'HSK',big:'HSK6',title:'HSK 6 · Bài khóa',s
  units[units.length-1].nodes.push({id:'final',type:'final',label:'Thi cuối kỳ HSK 6',sub:all.length+' từ mới',items:all,n:50,tasks:['test']});units._dt=1;units.__rl=1;return units}}
 delete PC['hsk-6'];
 
+/* v63: mỗi ngày học mở đầu bằng "Ôn bài hôm trước" – phải đúng 100% mới được học bài mới */
+TASK.ontap={ic:'🔁',name:'Ôn bài hôm trước',desc:'Kiểm tra lại từ của ngày học trước',need:'Đúng 100% mới mở bài mới',pass:100};
+(function(){const _p=pathOf;pathOf=function(g){const u=_p.apply(this,arguments);if(!u||u.__ot)return u;let prev=null;
+ u.forEach(un=>un.nodes.forEach(n=>{if(n.type!=='day'||!n.items||!n.items.length)return;if(prev&&!n.tasks.includes('ontap')){n.ontap=prev.items;n.ontapFrom=prev.label;n.tasks=['ontap'].concat(n.tasks)}prev=n}));
+ try{u.__ot=1}catch(e){}return u}})();
+(function(){const _t=taskMeta;taskMeta=function(t){if(t==='test'&&G&&G.src&&G.src.ontap)return TASK.ontap;return _t.apply(this,arguments)}})();
+(function(){const _r=runTask;runTask=function(gid,nid,t){const g=goalBy(gid),n=findNode(g,nid);
+ if(n&&n.ontap){const st=states(g).st[nid];if(st==='lock'||st==='todo')return toast('Chặng này chưa mở');
+  if(t==='ontap')return startGame({items:n.ontap,mode:'test',n:Math.min(10,n.ontap.length),mcqOnly:true,ontap:1,ctx:{gid,nid,task:'ontap',ntype:n.type},title:'Ôn bài hôm trước · '+(n.ontapFrom||''),th:g.th});
+  if(!taskDone(gid,nid,'ontap')&&!(S.prog[gid]&&S.prog[gid].done[nid]))return toast('🔁 Làm "Ôn bài hôm trước" đúng 100% trước đã!')}
+ return _r(gid,nid,t)}})();
+(function(){const _o=openNode;openNode=function(gid,nid){_o(gid,nid);const g=goalBy(gid),n=findNode(g,nid);if(!n||!n.ontap)return;
+ const p=S.prog[gid];if(taskDone(gid,nid,'ontap')||(p&&p.done[nid]))return;const sh=$('#sheetHost .sheet');if(!sh)return;
+ sh.querySelectorAll('[data-act="task"]').forEach(b=>{if(b.dataset.t!=='ontap'){b.disabled=true;b.textContent='🔒';b.style.opacity=.5}});
+ const nt=sh.querySelector('.note');if(nt)nt.remove();
+ const f=sh.querySelector('[data-t="ontap"]');const box=f&&f.closest('.task,.trow,div');if(box)box.insertAdjacentHTML('beforebegin',`<div class="note" style="margin:8px 0">🔁 Trước khi học bài mới, ôn lại từ của <b>${esc(n.ontapFrom||'ngày trước')}</b>. Phải đúng <b>100%</b> (sai thì làm lại) mới mở các nhiệm vụ còn lại.</div>`)}})();
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
