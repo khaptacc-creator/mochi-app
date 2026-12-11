@@ -5349,5 +5349,11 @@ const JGXF={"どうしたんですか。":"どうしたんですか。","日本�
 Object.keys(SK).forEach(k=>{if(!/^j[4321][gR]\d+$/.test(k))return;const d=SK[k].data;if(!d||!d.p)return;d.p=d.p.map(p=>{const x=JGX[k+'|'+p[0]];if(!x)return p;const ex=p[1]||x[4];return[p[0],ex,x[0],{y:x[2],c:x[1],n:x[3]}]})});
 {const _g=skGram;skGram=function(s){const r=_g.apply(this,arguments);if(s&&/^j[4321][gR]\d+$/.test(s.id||'')){app().querySelectorAll('span.ja').forEach(e=>{const a=JGXF[e.textContent];if(a)e.innerHTML=kwRuby(a)})}return r}}
 
+/* v78: gắn hội thoại theo chủ đề (kaiwa) vào lộ trình N4 (cấp 2) và N3 (cấp 3) */
+{const KWL={'jlpt-n4':2,'jlpt-n3':3};const _p=pathOf;pathOf=function(g){const u=_p.apply(this,arguments);const lv=g&&KWL[g.id];if(!lv||u._v78)return u;u._v78=1;
+ const tp=KWT.map((t,i)=>[t,i]).filter(([t,i])=>t.lv===lv&&SK['kt'+i]).map(x=>x[1]);const ds=flat(u).filter(n=>n.type==='day'&&n.tasks&&n.tasks.includes('dtest')).slice(1);if(!tp.length||!ds.length)return u;
+ const used=new Set();tp.forEach((ti,j)=>{let k=Math.round((j+1)*ds.length/(tp.length+1));let best=-1;for(let d=0;d<ds.length;d++){for(const s of[k+d,k-d]){if(s>=0&&s<ds.length&&!used.has(s)&&!ds[s].tasks.some(t=>t.startsWith('sk:'))){best=s;break}}if(best>=0)break}if(best<0)best=Math.min(k,ds.length-1);used.add(best);const n=ds[best];const t='sk:kt'+ti;if(!n.tasks.includes(t))n.tasks.splice(n.tasks.indexOf('dtest'),0,t)});return u}}
+if(typeof PC!=='undefined')['jlpt-n4','jlpt-n3'].forEach(k=>delete PC[k]);
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
