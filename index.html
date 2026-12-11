@@ -5221,5 +5221,18 @@ function vBoard(){theme('en');if(!BD.rows||Date.now()-BD.at>60000)bdLoad();
 .bk{width:34px;text-align:center;font-weight:800;font-size:18px}.bn{flex:1;min-width:0}.bn>div{margin-top:3px}.bs{font-weight:800;font-size:18px}.bs span{font-size:12px;color:var(--mute)}
 .rxgain{text-align:center;font-weight:800;font-size:18px;color:#d97706;background:#fff7e6;border:2px solid #fcd34d;border-radius:14px;padding:10px;margin:0 0 12px}.rxgain.zero{color:var(--mute);background:transparent;border-color:var(--line);font-size:15px}.rxgain .tiny{font-weight:600;margin-top:6px;color:var(--ink)}`;document.head.appendChild(st)}
 
+/* v73: bắt buộc đặt tên hiển thị khi đã đăng nhập */
+function nickReq(){if(!ACC.key||!S||S.nick||G||document.getElementById('nickReq'))return;
+ document.body.insertAdjacentHTML('beforeend',`<div id="nickReq" style="position:fixed;inset:0;z-index:9999;background:rgba(20,16,30,.55);display:flex;align-items:center;justify-content:center;padding:16px"><div class="card" style="max-width:420px;width:100%;padding:20px">
+ <h2 style="margin:0 0 6px">👤 Đặt tên hiển thị</h2><p class="small mute" style="margin:0 0 12px">Bắt buộc – tên này hiện trên <b>Bảng xếp hạng</b> thay cho dòng đăng nhập. Đổi lại được trong trang Xếp hạng.</p>
+ <input id="nickIn" maxlength="24" placeholder="Ví dụ: Kha Nguyễn" autocomplete="off" style="width:100%;font-size:18px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)" onkeydown="if(event.key==='Enter')nickSave()">
+ <button class="btn" style="width:100%;margin-top:12px" onclick="nickSave()">Lưu tên</button><div id="nickMsg" class="small" style="margin-top:8px;text-align:center;color:var(--bad)"></div></div></div>`);
+ setTimeout(()=>{const i=document.getElementById('nickIn');if(i)i.focus()},100)}
+function nickSave(){const i=document.getElementById('nickIn');const v=(i&&i.value||'').trim().replace(/\s+/g,' ');const m=document.getElementById('nickMsg');
+ if(v.length<2)return m&&(m.textContent='Tên cần ít nhất 2 ký tự.');if(ACC.key&&v===ACC.key)return m&&(m.textContent='Không dùng chính dòng đăng nhập làm tên.');
+ S.nick=v.slice(0,24);save();acctPush(true);const o=document.getElementById('nickReq');if(o)o.remove();if(typeof BD!=='undefined')BD.at=0;toast('Đã lưu tên hiển thị ✨');render()}
+(function(){const _r=render;render=function(){const x=_r.apply(this,arguments);setTimeout(nickReq,400);return x}})();
+(function(){const _g=acctGo;acctGo=async function(){const r=await _g.apply(this,arguments);setTimeout(nickReq,500);return r};ACT.acctGo=()=>acctGo()})();
+setTimeout(nickReq,2500);
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
