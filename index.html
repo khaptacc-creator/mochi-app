@@ -3821,7 +3821,7 @@ function acctMask(){const k=ACC.key||'';return k.slice(0,2)+'•••'+(k.lengt
   if(!S.subj){a.querySelectorAll('.mochi-fab').forEach(e=>e.remove());return}
   const kill=q=>a.querySelectorAll(q).forEach(e=>e.remove());kill('.seg');
   if(S.subj!=='toeic')kill('.tile[data-act=lcGo][data-s=LC]');if(S.subj!=='ielts')kill('.tile[data-act=lcGo][data-s=IL]');
-  if(S.subj==='jp'){kill('.tile[data-act=placeGo]');a.querySelectorAll('.met-card:not([data-l=ja])').forEach(e=>e.remove());a.querySelectorAll('.welcome a[data-act=placeGo]').forEach(e=>e.replaceWith('kiểm tra'))}
+  if(S.subj==='jp'){a.querySelectorAll('.met-card:not([data-l=ja])').forEach(e=>e.remove());a.querySelectorAll('.welcome a[data-act=placeGo]').forEach(e=>e.replaceWith('kiểm tra'))}
   else a.querySelectorAll('.met-card[data-l=ja]').forEach(e=>e.remove())};
  const _m=moodOpen;moodOpen=function(){if(!S.subj)return;return _m.apply(this,arguments)}})();
 /* ---------- Đăng nhập 1 dòng: lưu tiến độ lên mây (Supabase), mở ở máy khác bằng đúng dòng đó ---------- */
@@ -4641,8 +4641,8 @@ Object.assign(ACT,{jvkOpen:d=>jvkOpen(d||{}),jvkGo:d=>{const lv=S.jvkL||'n5',k=S
  if(gm){add(sec('🎯','Lộ trình theo mục tiêu','Vuốt ngang để xem các cấp'));gm.classList.add('hm-goals');add(gm)}
  // 6. công cụ
  add(sec('🧰','Công cụ'));const tw=document.createElement('div');tw.className='hm-list card';
- tw.innerHTML=row('weak','📕','Sổ lỗi','Các câu đã làm sai',nWeak||'')+row('hardGo','⭐','Từ khó','Từ bạn đã đánh dấu')+(s==='jp'?row('placeGo','🧭','Kiểm tra trình độ','Gợi ý cấp phù hợp'):'')+row('methods','💡','Phương pháp học','Cách học hiệu quả');
- if(!byAct('placeGo')&&s==='jp')tw.innerHTML=tw.innerHTML.replace(/<button class="hm-row" data-act="placeGo"[\s\S]*?<\/button>/,'');
+ tw.innerHTML=row('weak','📕','Sổ lỗi','Các câu đã làm sai',nWeak||'')+row('hardGo','⭐','Từ khó','Từ bạn đã đánh dấu')+row('placeGo','🧭','Kiểm tra trình độ','Từ vựng · ngữ pháp · nghe · đọc')+row('methods','💡','Phương pháp học','Cách học hiệu quả');
+ if(false)tw.innerHTML=tw.innerHTML.replace(/<button class="hm-row" data-act="placeGo"[\s\S]*?<\/button>/,'');
  add(tw);
  // 7. trò chơi + phần còn lại
  if(met){add(sec('🎮','Giải trí'));met.classList.remove('home-met');add(met)}
@@ -5234,5 +5234,87 @@ function nickSave(){const i=document.getElementById('nickIn');const v=(i&&i.valu
 (function(){const _r=render;render=function(){const x=_r.apply(this,arguments);setTimeout(nickReq,400);return x}})();
 (function(){const _g=acctGo;acctGo=async function(){const r=await _g.apply(this,arguments);setTimeout(nickReq,500);return r};ACT.acctGo=()=>acctGo()})();
 setTimeout(nickReq,2500);
+/* v74: Kiểm tra trình độ thích ứng – Anh / Nhật / Trung · 4 kỹ năng: từ vựng, ngữ pháp/điền câu, nghe, đọc hiểu */
+const PLC={};
+function plcSubj(){const s=S.subj;return s==='jp'?'jp':s==='zh'?'zh':'en'}
+function plcLevels(sub){
+ if(sub==='en')return['A1','A2','B1','B2','C1'].map((L,i)=>({key:L,name:L,goal:['toeic-1','toeic-2','toeic-3','toeic-4','toeic-4'][i],goal2:['ielts-1','ielts-2','ielts-3','ielts-4','ielts-4'][i]}));
+ if(sub==='jp')return['n5','n4','n3','n2','n1'].map(n=>({key:n,name:n.toUpperCase(),goal:'jlpt-'+n}));
+ return[1,2,3,4,5,6].map(n=>({key:n,name:'HSK '+n,goal:'hsk-'+n}))}
+function plcPool(sub,L){const ck=sub+L.key;if(PLC['p'+ck])return PLC['p'+ck];let P={voc:[],fill:[],read:[],lis:[]};
+ if(sub==='en'){const rows=EN.W.map((r,i)=>[r,i]).filter(([r])=>r[6]===L.key);const its=rows.map(([,i])=>enItem(i)).filter(Boolean);
+  P.voc=its.map(it=>({w:it.front,r:it.reading,a:it.back,lang:'en-US'}));
+  const gs=EN_GRAM.filter(u=>u.lv===L.key||(L.key==='A1'&&u.lv==='A2'));P.fill=gs.flatMap(u=>(u.q||[]).map(q=>({stem:q[0],opts:q[1],ok:q[1][q[2]],why:q[3]})));
+  const ex=its.filter(it=>it.example&&it.exVi);P.read=ex.map(it=>({src:it.example,a:it.exVi,lang:'en-US'}));P.lis=P.read.slice()}
+ else if(sub==='jp'){let its=[];try{its=flat(pathOf(goalBy(L.goal))).flatMap(n=>n.items||[]).filter(i=>i.kind!=='kanji'&&i.back)}catch(e){}its=[...new Map(its.map(i=>[i.id,i])).values()];
+  P.voc=its.map(it=>({w:it.front,r:it.reading,a:it.back,lang:'ja-JP'}));
+  P.fill=its.filter(it=>it.example&&blankKey(it)).map(it=>{const k=blankKey(it);return{stem:it.example.replace(wre(k),'\u0000'),ok:k,lang:'ja-JP',vi:it.exVi||''}});
+  const sv=its.filter(it=>it.example&&it.exVi);
+  P.read=sv.length>=20?sv.map(it=>({src:it.example,a:it.exVi,lang:'ja-JP'})):its.filter(it=>it.example&&it.example.includes(it.front)).map(it=>({src:it.example,hl:it.front,a:it.back,lang:'ja-JP'}));
+  P.lis=its.filter(it=>it.reading||/^[぀-ヿ]+$/.test(it.front)).map(it=>({say:it.reading||it.front,a:it.back,lang:'ja-JP',w:it.front}))}
+ else{let its=[];try{its=flat(pathOf(goalBy(L.goal))).flatMap(n=>n.items||[]).filter(i=>i.back)}catch(e){}its=[...new Map(its.map(i=>[i.id,i])).values()];
+  P.voc=its.map(it=>({w:it.front,r:it.reading,a:it.back,lang:'zh-CN'}));
+  const T=Object.entries(ZHT.T).filter(([k])=>k.startsWith('zt'+L.key+'_')).map(([,v])=>v);
+  P.fill=T.flatMap(t=>(t.q||[]).map(q=>({stem:q[0].replace('___','\u0000'),opts:q[1],ok:q[1][q[2]],lang:'zh-CN'})));
+  P.read=T.flatMap(t=>(t.lines||[]).filter(l=>l[2]&&l[3]&&l[2].length>=4&&l[2].length<=60).map(l=>({src:l[2],a:l[3],lang:'zh-CN'})));
+  P.lis=its.map(it=>({say:it.front,a:it.back,lang:'zh-CN',w:it.front}))}
+ return PLC['p'+ck]=P}
+function plcDis(arr,ans,n,key){const out=[];const seen=new Set([ans]);for(const x of shuffle(arr.slice(0,400))){const v=key?x[key]:x;if(v&&!seen.has(v)){seen.add(v);out.push(v)}if(out.length>=n)break}return out}
+function plcQ(sub,L,skill){const P=plcPool(sub,L);const used=PLC.used;const pick=a=>{const c=shuffle(a.filter(x=>!used.has(JSON.stringify(x).slice(0,80))));const x=c[0];if(x)used.add(JSON.stringify(x).slice(0,80));return x};
+ let canSay=typeof canSpeak==='function'&&canSpeak(sub==='en'?'en-US':sub==='jp'?'ja-JP':'zh-CN');
+ if(skill==='lis'&&!canSay)skill=PLC.noVoice=1,'read';if(skill==='read'&&!P.read.length)skill='voc';if(skill==='fill'&&!P.fill.length)skill='voc';
+ if(skill==='voc'){const x=pick(P.voc);if(!x)return null;return{skill,lv:L.key,html:`<div class="hint">Từ này nghĩa là gì?</div><div class="q ${sub!=='en'?'ja':''}" style="font-size:32px">${sub==='en'?esc(x.w):(x.r&&x.r!==x.w?`<ruby>${esc(x.w)}<rt>${esc(x.r)}</rt></ruby>`:esc(x.w))}</div>${sub==='en'&&x.r?`<div class="small mute">${esc(x.r)}</div>`:''}`,opts:shuffle([x.a,...plcDis(P.voc,x.a,3,'a')]),ok:x.a,say:x.w,lang:x.lang}}
+ if(skill==='fill'){const x=pick(P.fill);if(!x)return null;const opts=x.opts?shuffle(x.opts.slice()):shuffle([x.ok,...plcDis(P.fill,x.ok,3,'ok')]);
+  const stem=sub==='en'?esc(x.stem).replace(/_{2,}/,'<u style="padding:0 18px">&nbsp;</u>'):exFu(x.stem).replace('\u0000','<u style="padding:0 18px">&nbsp;</u>');
+  return{skill,lv:L.key,html:`<div class="hint">Chọn từ / cấu trúc đúng điền vào chỗ trống</div><div class="q sm ${sub!=='en'?'ja':''}">${stem}</div>${x.vi?`<div class="hint">Dịch: ${esc(x.vi)}</div>`:''}`,opts,ok:x.ok,why:x.why,optFu:sub!=='en'}}
+ if(skill==='lis'){const x=pick(P.lis.length?P.lis:P.read);if(!x)return null;const pool=P.lis.length?P.lis:P.read;return{skill,lv:L.key,html:`<div class="hint">Nghe và chọn nghĩa đúng</div><button class="btn" data-act="plcSay" style="font-size:22px;margin:8px auto;display:block">🔊 Nghe</button><div class="tiny mute">Bấm để nghe lại</div>`,opts:shuffle([x.a,...plcDis(pool,x.a,3,'a')]),ok:x.a,say:x.say||x.src,lang:x.lang,auto:1,reveal:x.w||x.src}}
+ const x=pick(P.read);if(!x)return null;const src=(sub==='en'?esc(x.src):exFu(x.src))+(x.hl?`<div style="margin-top:8px;font-size:22px">Từ: <b style="color:var(--acc)">${esc(x.hl)}</b></div>`:'');
+ return{skill:'read',lv:L.key,html:`<div class="hint">${x.hl?'Đọc câu – từ bên dưới trong câu này nghĩa là gì?':'Đọc câu và chọn nghĩa đúng'}</div><div class="q sm ${sub!=='en'?'ja':''}" style="font-size:20px;line-height:2">${src}</div>`,opts:shuffle([x.a,...plcDis(P.read,x.a,3,'a')]),ok:x.a}}
+function startPlace(){const sub=plcSubj();const Ls=plcLevels(sub);PLC.used=new Set();PLC.noVoice=0;
+ const R={sub,Ls,li:0,block:[],blk:0,hist:[],reached:-1,qi:0,lock:false,start:Date.now()};PLC.R=R;plcBlock();V={view:'plc'};stopGame&&0;closeSheet(true);render();window.scrollTo(0,0)}
+function plcBlock(){const R=PLC.R;const L=R.Ls[R.li];R.block=shuffle(['voc','fill','lis','read']).map(s=>plcQ(R.sub,L,s)).filter(Boolean);R.bi=0;R.bok=R.bok||0}
+const PLC_MAX=30;
+function vPlc(){const R=PLC.R;if(!R)return vHome();theme(R.sub==='en'?'en':'jp');const q=R.block[R.bi];const L=R.Ls[R.li];
+ if(!q){plcNext();return vPlc()}
+ const nm={voc:'Từ vựng',fill:'Ngữ pháp · điền câu',lis:'Nghe',read:'Đọc hiểu'}[q.skill];
+ if(q.say&&q.auto&&!q.played){q.played=1;setTimeout(()=>say(q.say,q.lang),300)}
+ return `<div class="row" style="align-items:center;gap:10px;margin-bottom:10px"><button class="x" data-act="plcQuit" style="font-size:24px;color:var(--mute)">✕</button><div class="bar" style="flex:1"><i style="width:${Math.min(100,R.hist.length/PLC_MAX*100)}%"></i></div><span class="tiny mute">${R.hist.length+1}/~${PLC_MAX}</span></div>
+ <div class="gtag">🧭 Kiểm tra trình độ · Đang thử cấp <b>${esc(L.name)}</b> · ${nm}</div>
+ <div class="card prompt">${q.html}</div>
+ <div class="opts">${q.opts.map((o,j)=>`<button class="opt ${R.sub!=='en'&&q.optFu?'ja':''}" data-act="plcAns" data-i="${j}">${q.optFu?exFu(o):esc(o)}</button>`).join('')}</div>
+ <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost" data-act="plcAns" data-i="-1">Không biết</button></div><div class="fb" id="fb"></div>
+ ${PLC.noVoice&&R.hist.length<2?'<div class="tiny mute" style="text-align:center;margin-top:8px">Máy này không có giọng đọc cho ngôn ngữ này – phần Nghe được thay bằng Đọc hiểu.</div>':''}`}
+function plcNext(){const R=PLC.R;
+ const blk=R.hist.filter(h=>h.li===R.li);const n=blk.length,ok=blk.filter(h=>h.ok).length;
+ if(n<4&&R.block[R.bi])return;
+ let pass=null;if(n===4){if(ok>=3)pass=true;else if(ok<=1)pass=false}else if(n>=8)pass=ok>=5;
+ if(pass===null&&R.hist.length<PLC_MAX){plcBlock();return}
+ if(pass===true){R.reached=R.li;if(R.li<R.Ls.length-1&&R.hist.length<PLC_MAX){R.li++;R.bok=0;plcBlock();return}}
+ return plcFinish()}
+ACT.plcSay=()=>{const q=PLC.R&&PLC.R.block[PLC.R.bi];if(q&&q.say)say(q.say,q.lang)};
+ACT.plcQuit=()=>{PLC.R=null;go('home')};
+ACT.plcAns=d=>{const R=PLC.R;if(!R||R.lock)return;const q=R.block[R.bi];if(!q)return;R.lock=true;const i=+d.i;const ok=i>=0&&q.opts[i]===q.ok;
+ R.hist.push({li:R.li,lv:q.lv,skill:q.skill,ok});try{beep(ok)}catch(e){}
+ document.querySelectorAll('.opts .opt').forEach((b,j)=>{if(q.opts[j]===q.ok)b.classList.add('ok');else if(j===i)b.classList.add('bad');b.disabled=true});
+ const fb=$('#fb');if(fb)fb.innerHTML=(ok?'<span style="color:var(--ok-d)">Chính xác!</span>':'<span style="color:var(--bad)">Chưa đúng</span> – đáp án: <b>'+(q.optFu?exFu(q.ok):esc(q.ok))+'</b>')+(q.reveal?`<div class="ex ${R.sub!=='en'?'ja':''}">${R.sub==='en'?esc(q.reveal):exFu(q.reveal)}</div>`:'')+(q.why?`<div class="tiny mute">${esc(q.why)}</div>`:'');
+ setTimeout(()=>{if(PLC.R!==R)return;R.lock=false;R.bi++;plcNext();if(PLC.R===R&&V.view==='plc')render()},ok?900:2000)};
+function plcFinish(){const R=PLC.R;PLC.R=null;const sk={};['voc','fill','lis','read'].forEach(s=>{const a=R.hist.filter(h=>h.skill===s);sk[s]=a.length?Math.round(a.filter(h=>h.ok).length/a.length*100):null});
+ const lv={};R.Ls.forEach((L,i)=>{const a=R.hist.filter(h=>h.li===i);if(a.length)lv[L.name]=Math.round(a.filter(h=>h.ok).length/a.length*100)});
+ const rec=R.Ls[Math.min(R.reached+1,R.Ls.length-1)];const reachedName=R.reached>=0?R.Ls[R.reached].name:null;
+ S.placeAll=S.placeAll||{};S.placeAll[R.sub]={date:today(),reached:reachedName,sk,lv,rec:rec.goal};save();
+ V={view:'plcRes',r:{sub:R.sub,reached:reachedName,sk,lv,rec,all:R.reached===R.Ls.length-1,n:R.hist.length,ok:R.hist.filter(h=>h.ok).length,noVoice:PLC.noVoice}};render();window.scrollTo(0,0)}
+function vPlcRes(){const r=V.r;theme(r.sub==='en'?'en':'jp');const subN={en:'tiếng Anh',jp:'tiếng Nhật',zh:'tiếng Trung'}[r.sub];
+ const gl=[r.rec.goal,r.rec.goal2].filter(Boolean).map(goalBy).filter(Boolean);
+ const bar=(l,v)=>`<div style="margin:6px 0"><div class="small" style="display:flex;justify-content:space-between"><span>${l}</span><b>${v==null?'–':v+'%'}</b></div><div class="bar"><i style="width:${v||0}%;${v!=null&&v<50?'background:var(--bad)':''}"></i></div></div>`;
+ return `<div class="card result"><div style="font-size:46px">🧭</div><h1 style="font-size:24px;font-weight:900">Trình độ ${subN}: ${r.reached?esc(r.reached):'chưa đạt '+esc(plcLevels(r.sub)[0].name)}</h1>
+ <p class="mute small">Bài thích ứng: đúng thì lên cấp khó hơn, sai nhiều thì dừng. Bạn làm ${r.n} câu, đúng ${r.ok}. Mỗi cấp cần đúng ≥ 3/4 (hoặc ≥ 5/8) mới tính là qua.</p>
+ <div style="text-align:left;margin:14px 0"><h3 style="margin:0 0 4px">Theo kỹ năng</h3>${bar('📖 Từ vựng',r.sk.voc)}${bar('✏️ Ngữ pháp · điền câu',r.sk.fill)}${bar('🎧 Nghe'+(r.noVoice?' (máy không có giọng đọc)':''),r.sk.lis)}${bar('📰 Đọc hiểu',r.sk.read)}</div>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0">${Object.entries(r.lv).map(([k,v])=>`<div class="mini" style="text-align:center;min-width:64px"><b style="color:${v>=75?'var(--ok-d)':'var(--bad)'}">${v}%</b><span>${esc(k)}</span></div>`).join('')}</div>
+ <h3>${r.all?'Bạn đã qua cấp cao nhất – nên học tiếp:':'Nên bắt đầu học từ:'}</h3><div class="grid g2" style="margin-top:12px">${gl.map(g=>`<div class="card cont th-${g.th}" data-act="goal" data-g="${g.id}"><div class="gicon">${g.big}</div><div class="info" style="text-align:left"><h3>${esc(g.title)}</h3><div class="small mute">${esc(g.sub)}</div></div></div>`).join('')}</div>
+ <p class="tiny mute" style="margin-top:14px">Chỉ là gợi ý – không mở khóa bài nào. Kỹ năng nào dưới 50% thì nên chú ý ôn thêm.</p>
+ <div class="row" style="justify-content:center;gap:8px;margin-top:8px"><button class="btn ghost" data-act="placeGo">Làm lại</button><button class="btn" data-act="home">Về trang chủ</button></div></div>`}
+(function(){const _r=render;render=function(){if(V.view==='plc'){renderStats();$('#app').innerHTML=vPlc();return}if(V.view==='plcRes'){renderStats();$('#app').innerHTML=vPlcRes();return}return _r.apply(this,arguments)}})();
+ACT.placeGo=()=>startPlace();
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
