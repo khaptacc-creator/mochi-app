@@ -5181,11 +5181,13 @@ const BD={rows:null,at:0,me:null,load:false};
 async function bdLoad(){if(BD.load)return;BD.load=true;try{BD.rows=await sbRpc('mochi_board',{});BD.at=Date.now()}catch(e){BD.err=1}
  try{if(ACC.key&&!BD.me){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ACC.key));BD.me=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,10)}}catch(e){}
  BD.load=false;if(V.view==='board')render()}
+function acctHintName(){return ACC.key?ACC.key.slice(0,3)+'*****':'Bạn'}
+(function(){const _s=save;save=function(){if(ACC.key&&S&&S.acctHint!==ACC.key.slice(0,3))S.acctHint=ACC.key.slice(0,3);return _s.apply(this,arguments)}})();
 function wkStart(){const d=new Date();const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return d.toLocaleDateString('sv')}
 function vBoard(){theme('en');if(!BD.rows||Date.now()-BD.at>60000)bdLoad();
  const tab=V.tab||'week',ym=today().slice(0,7),mon=V.mon||ym;const ws=wkStart();
- let rows=(BD.rows||[]).map(r=>({id:r.id,n:r.n||('Ẩn danh #'+r.id.slice(0,4)),rx:r.rx||{},t:+r.t||0}));
- if(BD.me){const m=rows.find(r=>r.id===BD.me);if(m){m.rx=S.rx||{};m.t=S.rxTot||0;m.n=S.nick||m.n}else if(ACC.key)rows.push({id:BD.me,n:S.nick||'Bạn',rx:S.rx||{},t:S.rxTot||0})}
+ let rows=(BD.rows||[]).map(r=>({id:r.id,n:r.n||(r.h?r.h+'*****':('Ẩn danh #'+r.id.slice(0,4))),rx:r.rx||{},t:+r.t||0}));
+ if(BD.me){const m=rows.find(r=>r.id===BD.me);if(m){m.rx=S.rx||{};m.t=S.rxTot||0;m.n=S.nick||acctHintName()}else if(ACC.key)rows.push({id:BD.me,n:S.nick||acctHintName(),rx:S.rx||{},t:S.rxTot||0})}
  if(!ACC.key)rows.push({id:'local',n:(S.nick||'Bạn')+' (máy này)',rx:S.rx||{},t:S.rxTot||0});
  const sc=r=>tab==='all'?r.t:Object.entries(r.rx).filter(([d])=>tab==='week'?d>=ws:d.slice(0,7)===mon).reduce((a,[,v])=>a+v,0);
  rows.forEach(r=>r.s=sc(r));rows=rows.filter(r=>r.s>0||r.id===BD.me||r.id==='local').sort((a,b)=>b.s-a.s);
@@ -5193,7 +5195,7 @@ function vBoard(){theme('en');if(!BD.rows||Date.now()-BD.at>60000)bdLoad();
  const medal=i=>['🥇','🥈','🥉'][i]||(i+1);const me=r=>r.id===BD.me||r.id==='local';
  const L=rxLevel(S.rxTot||0);const pct=L.next?Math.round((S.rxTot-L.min)/(L.next-L.min)*100):100;
  return `<div class="sec fx"><h2>🏆 Bảng xếp hạng</h2></div>
- <div class="card fx" style="padding:14px 16px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><div class="small mute">Cấp độ của bạn</div><div style="font-size:20px;margin:4px 0">${rxName(S.nick||'Bạn',S.rxTot)}</div>${rxBadge(S.rxTot)}</div>
+ <div class="card fx" style="padding:14px 16px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><div class="small mute">Cấp độ của bạn</div><div style="font-size:20px;margin:4px 0">${rxName(S.nick||acctHintName(),S.rxTot)}</div>${rxBadge(S.rxTot)}</div>
  <div style="min-width:160px;flex:1"><div class="small mute">Tổng ${S.rxTot||0} KN${L.next?' · còn '+(L.next-S.rxTot)+' KN lên <b>'+esc(L.nextName)+'</b>':' · cấp cao nhất!'}</div><div class="bar" style="margin-top:6px"><i style="width:${pct}%"></i></div></div></div>
  ${ACC.key?`<div class="row" style="margin-top:10px;gap:8px"><input id="bNick" class="inp" maxlength="24" value="${esc(S.nick||'')}" placeholder="Tên hiển thị trên bảng" style="flex:1;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)"><button class="btn" data-act="bNick">Lưu tên</button></div>`:`<div class="small" style="margin-top:10px">⚠️ Bạn chưa đăng nhập nên chỉ thấy điểm trên máy này. <a href="#" data-act="acctOpen">Đăng nhập 1 dòng</a> để lên bảng chung.</div>`}</div>
  <div class="seg2 fx">${[['week','Tuần này'],['month','Tháng'],['all','Tổng']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="bTab" data-t="${k}">${l}</button>`).join('')}</div>
