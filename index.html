@@ -5871,5 +5871,30 @@ function review88(log){const nW=log.filter(x=>!x.ok).length;
 .kn88{margin-top:8px;padding:10px 12px;border-radius:12px;background:#f7f5fc;font-size:14px;line-height:1.6}.kn88-h{font-weight:800;font-size:13px;color:var(--acc);margin-bottom:2px}
 .kn88-ex{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line)}.kn88-g{margin-top:6px;padding:8px 10px;border-radius:10px;background:#fff}`;document.head.appendChild(st)}
 
+/* ===== v89: màn hình chọn môn theo giao diện mới ===== */
+vOnboard=function(){rxInit();sdSync();
+ const card=k=>{const o=SUBJ85[k],ex=(SUBJ[k]||{}).ex;let info='';try{const started=GOALS.filter(g=>g.ex===ex&&S.prog[g.id]&&Object.keys(S.prog[g.id].done||{}).length);if(started.length){const g=curGoal85(k);const p=goalPct85(g);info=`<div class="ob89-pg"><span>Đang học <b>${esc(g.big)}</b> · ${p.pct}%</span><div class="bar"><i style="width:${p.pct}%"></i></div></div>`}}catch(e){}
+  return `<button class="ob89-c t85-${k} fx" data-act="subjPick" data-k="${k}"><div class="ob89-top" style="--hero:url(${mimg(k+'_hero')})"><img src="${mimg(k+'_s0')}" alt=""></div>
+  <div class="ob89-b"><h2>${o.ic} ${o.t}</h2><div class="small mute">${o.sub}</div>${info}<span class="ob89-go">${info?'▶ Học tiếp':'▶ Bắt đầu học'}</span></div></button>`};
+ return `<div class="ob89 fx"><div class="ob89-h"><h1>Bạn muốn học gì?</h1><p>Chọn 1 môn để bắt đầu – đổi môn bất cứ lúc nào bằng nút <b>⇄ Đổi</b> ở trang chủ.</p></div>
+ <div class="ob89-g">${['jp','toeic','ielts','zh'].filter(k=>SUBJ[k]).map(card).join('')}</div>
+ ${ACC.key?`<div class="card ob89-me fx" data-act="achOpen"><img src="${mimg(sk85(S.subj||'jp')+'_streak')}" alt=""><div style="flex:1;min-width:0"><b style="font-size:18px">Chào ${esc(S.nick||'bạn')} 👋</b><div style="margin-top:4px">${rxBadge(S.rxTot||0)} <span class="small mute">${(S.rxTot||0).toLocaleString('vi-VN')} KN · 🔥 ${S.streak||0} ngày liền</span></div><div class="tiny mute" style="margin-top:4px">Cấp độ, chuỗi ngày và danh hiệu dùng chung cho cả 4 môn · Đăng nhập: ${esc(acctMask())}</div></div><span class="mute">›</span></div>`:''}
+ </div>`};
+(function(){const _h=vHome;vHome=function(){const h=_h.apply(this,arguments);if(!S.subj||!SUBJ[S.subj]){document.body.classList.add('bg85');document.body.dataset.s85='jp'}return h}})();
+{const st=document.createElement('style');st.textContent=`
+.ob89-h{text-align:center;padding:14px 0 18px}.ob89-h h1{font-size:38px;font-weight:900;margin:0 0 6px}.ob89-h p{margin:0;color:#6b6680}
+.ob89-g{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.ob89-c{font:inherit;color:inherit;text-align:left;cursor:pointer;border:0;padding:0;border-radius:24px;overflow:hidden;background:var(--card);box-shadow:0 8px 24px rgba(80,60,120,.10);display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.ob89-c:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(80,60,120,.18)}
+.ob89-top{position:relative;height:190px;background:var(--hero) center/cover no-repeat,linear-gradient(135deg,var(--hero1),var(--hero2));display:flex;align-items:flex-end;justify-content:center}
+.ob89-top img{width:140px;height:140px;border-radius:30px;object-fit:cover;margin-bottom:-40px;border:5px solid var(--card);box-shadow:0 6px 18px rgba(0,0,0,.12);background:#fff}
+.ob89-b{padding:50px 18px 18px;text-align:center;display:flex;flex-direction:column;gap:6px;flex:1}
+.ob89-b h2{margin:0;font-size:24px;font-weight:900}
+.ob89-pg{margin-top:4px;font-size:13px;color:#6b6680}.ob89-pg .bar{margin-top:4px;background:color-mix(in srgb,var(--a) 14%,#eee)}.ob89-pg .bar i{background:linear-gradient(90deg,var(--a),var(--a2))}
+.ob89-go{margin-top:auto;align-self:center;padding:10px 24px;border-radius:999px;color:#fff;font-weight:800;background:linear-gradient(135deg,var(--a),color-mix(in srgb,var(--a) 70%,var(--a2)));box-shadow:0 6px 16px color-mix(in srgb,var(--a) 35%,transparent)}
+.ob89-me{display:flex;gap:14px;align-items:center;margin-top:20px;cursor:pointer;border-radius:22px!important;padding:16px 20px!important}.ob89-me img{width:72px;height:72px;border-radius:20px;object-fit:cover}
+@media(max-width:1100px){.ob89-g{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.ob89-g{grid-template-columns:1fr}.ob89-top{height:150px}.ob89-top img{width:110px;height:110px}.ob89-h h1{font-size:28px}}`;document.head.appendChild(st)}
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
