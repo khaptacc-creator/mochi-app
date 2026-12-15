@@ -5821,5 +5821,55 @@ Object.assign(ACT,{
  return st[0]||gs[0]||_c(sub)}})();
 {const st=document.createElement('style');st.textContent=`.h85-pills button.lk87{opacity:.65;border-style:dashed}`;document.head.appendChild(st)}
 
+/* ===== v88: đề kiểm tra không lặp câu giữa các lần làm · xem lại bài làm kèm ôn lại kiến thức ===== */
+const QSEEN_K='mochi_qseen';
+function qsLoad(){try{return JSON.parse(localStorage.getItem(QSEEN_K)||'{}')}catch(e){return{}}}
+function qsSave(o){try{localStorage.setItem(QSEEN_K,JSON.stringify(o))}catch(e){}}
+function itKey88(it){return it.id||(it.q&&it.q[0])||((it.front||'')+'|'+(it.back||''))}
+(function(){const _sg=startGame;startGame=function(o){
+ let key=null;if(o&&o.mode==='test'){key=o.entry?'entry:'+o.entry:(o.ctx?o.ctx.gid+':'+o.ctx.nid:null)}
+ if(key&&o.items&&o.items.length){const all=qsLoad();const seen=new Set(all[key]||[]);const n=o.n||12;const ng=o.gq&&o.gq.length?Math.min(o.gq.length,Math.round(n*.35)):0;
+  let its=o.items.filter(it=>!seen.has(itKey88(it)));let gq=(o.gq||[]).filter(q=>!seen.has(itKey88(q)));
+  if(its.length<n-ng||(ng&&gq.length<ng)){(o.items||[]).forEach(it=>seen.delete(itKey88(it)));(o.gq||[]).forEach(q=>seen.delete(itKey88(q)));its=o.items;gq=o.gq||[]}
+  o=Object.assign({},o,{items:its.length?its:o.items,gq:gq.length?gq:o.gq,_qkey:key,_seen:seen})}
+ const r=_sg.call(this,o);
+ if(G){G.log=[];if(o._qkey&&G.qs){const all=qsLoad();G.qs.forEach(q=>o._seen.add(itKey88(q.it)));all[o._qkey]=[...o._seen].slice(-6000);qsSave(all)}}
+ return r}})();
+(function(){const _a=answer;answer=function(j,el){if(G&&!G.lock&&G.cur){try{const{field,opts}=G.cur;G._ua=String(opts[j][field]);G._ra=String(G.cur.it[field]);const pe=document.querySelector('#app .prompt');G._q=pe?(pe.innerText||pe.textContent):''}catch(e){}}return _a.apply(this,arguments)}})();
+(function(){const _c=checkType;checkType=function(skip){if(G&&!G.lock){const el=document.getElementById('ti');G._ua=skip?'(bỏ qua)':(el?el.value:'');const pe=document.querySelector('#app .prompt');G._q=pe?(pe.innerText||pe.textContent):''}return _c.apply(this,arguments)}})();
+(function(){const _s=score;score=function(it,ok){if(G&&G.log&&G.mode!=='match'&&G.mode!=='speed'&&G.mode!=='rain'&&G.mode!=='cards')G.log.push({it,ok,ua:G._ua,ra:G._ra,q:(G._q||'').replace(/\s+/g,' ').trim().slice(0,220),k:G.k});if(G){G._ua=null;G._ra=null;G._q=null}return _s.apply(this,arguments)}})();
+(function(){const _f=finishCommon;finishCommon=function(g,o){const log=g&&g.log;const r=_f.apply(this,arguments);if(log&&log.length&&V&&V.r){V.r.log=log;
+ const res=document.querySelector('#app .result');if(res&&!res.querySelector('.rv88'))res.insertAdjacentHTML('beforeend',review88(log))}return r}})();
+(function(){const _v=vResult;vResult=function(){const h=_v.apply(this,arguments);return V.r&&V.r.log&&V.r.log.length?h.replace(/<\/div>\s*$/,review88(V.r.log)+'</div>'):h}})();
+function jhv88(f){try{return typeof JHV!=='undefined'&&JHV[f]||''}catch(e){return ''}}
+function gramFor88(it){try{if(typeof JGX==='undefined')return null;const a=String(it._||'').replace(/\s/g,'');if(!a||a.length<2)return null;
+ for(const k in JGX){const pat=k.split('|')[1]||'';if(pat.replace(/[～〜\s]/g,'').includes(a))return[pat,JGX[k]]}}catch(e){}return null}
+function know88(it){if(!it)return '';
+ if(it.gq){const gx=gramFor88(it);return `<div class="kn88"><div class="kn88-h">📘 Ôn lại kiến thức</div>
+  <div class="${isJa(it.front)?'ja':''}" style="font-size:16px"><b>Câu đúng:</b> ${esc(it.front)}</div>${it.back?`<div>💡 ${esc(it.back)}</div>`:''}
+  ${gx?`<div class="kn88-g"><b class="ja">${esc(gx[0])}</b>${gx[1][1]?`<div>📐 ${esc(gx[1][1])}</div>`:''}${gx[1][2]?`<div>${esc(gx[1][2])}</div>`:''}${gx[1][3]?`<div class="tiny mute">⚠️ ${esc(gx[1][3])}</div>`:''}</div>`:''}</div>`}
+ const hv=isJa(it.front)?jhv88(it.front):'';
+ return `<div class="kn88"><div class="kn88-h">📘 Ôn lại kiến thức</div>
+ <div style="font-size:17px"><b class="${isJa(it.front)?'ja':''}">${jaFH(it)}</b>${it.reading&&it.reading!==it.front?` <span class="mute ${isJa(it.reading)?'ja':''}">${esc(it.reading)}</span>`:''}${it.pos?` <span class="tiny mute">(${esc(it.pos)})</span>`:''} ${it.speak?`<button class="speak" data-act="say" data-t="${esc(it.speak)}" data-l="${it.lang}" style="width:30px;height:30px;font-size:14px">🔊</button>`:''}</div>
+ ${hv?`<div>🈶 Hán Việt: <b>${esc(hv)}</b></div>`:''}<div>= <b>${esc(it.back||'')}</b></div>
+ ${it.example?`<div class="kn88-ex"><span class="${isJa(it.example)?'ja':''}">${typeof exFu==='function'?exFu(it.example):esc(it.example)}</span>${it.exVi?`<div class="mute">→ ${esc(it.exVi)}</div>`:''}</div>`:''}
+ ${it.syn&&it.syn.length?`<div class="tiny mute">Đồng nghĩa: ${esc(it.syn.join(', '))}</div>`:''}</div>`}
+function review88(log){const nW=log.filter(x=>!x.ok).length;
+ const row=(x,i)=>{const right=x.ra?x.ra:x.it&&x.it.gq?x.it._:(x.k==='type'||x.k==='listen'||x.k==='blank'?(x.it.typeAns||x.it.front):null);
+  return `<div class="rv88-q ${x.ok?'ok':'bad'}"><div class="rv88-t"><b>${x.ok?'✅':'❌'} Câu ${i+1}</b>${x.q?`<span class="${isJa(x.q)?'ja':''}">${esc(x.q)}</span>`:''}</div>
+  ${x.ua!=null?`<div class="small">Bạn chọn: <b class="${isJa(x.ua)?'ja':''}" style="color:${x.ok?'var(--ok-d)':'var(--bad)'}">${esc(x.ua||'(trống)')}</b>${!x.ok&&right?` · Đáp án đúng: <b class="${isJa(right)?'ja':''}" style="color:var(--ok-d)">${esc(right)}</b>`:''}</div>`:''}
+  ${know88(x.it)}</div>`};
+ return `<details class="rv88" ${nW?'':''}><summary>📋 Xem lại bài làm · ${log.length} câu (sai ${nW}) – kèm ôn lại kiến thức</summary>
+ <div class="rv88-f"><button class="chip on" onclick="this.closest('.rv88').classList.remove('wo');this.classList.add('on');this.nextElementSibling.classList.remove('on')">Tất cả</button><button class="chip" onclick="this.closest('.rv88').classList.add('wo');this.classList.add('on');this.previousElementSibling.classList.remove('on')">Chỉ câu sai</button></div>
+ ${log.map(row).join('')}</details>`}
+{const st=document.createElement('style');st.textContent=`
+.rv88{margin-top:18px;text-align:left}.rv88 summary{cursor:pointer;font-weight:800;font-size:16px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--acc) 10%,#fff);list-style:none}
+.rv88 summary::-webkit-details-marker{display:none}.rv88 summary:after{content:' ▾'}.rv88[open] summary:after{content:' ▴'}
+.rv88-f{display:flex;gap:6px;margin:10px 0}.rv88.wo .rv88-q.ok{display:none}
+.rv88-q{border:1px solid var(--line);border-left:5px solid var(--ok-d,#22a06b);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--card)}.rv88-q.bad{border-left-color:var(--bad)}
+.rv88-t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:4px}.rv88-t span{font-size:15px}
+.kn88{margin-top:8px;padding:10px 12px;border-radius:12px;background:#f7f5fc;font-size:14px;line-height:1.6}.kn88-h{font-weight:800;font-size:13px;color:var(--acc);margin-bottom:2px}
+.kn88-ex{margin-top:4px;padding-top:4px;border-top:1px dashed var(--line)}.kn88-g{margin-top:6px;padding:8px 10px;border-radius:10px;background:#fff}`;document.head.appendChild(st)}
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
