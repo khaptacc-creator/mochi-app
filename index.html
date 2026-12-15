@@ -5462,7 +5462,7 @@ function studiedToday(){sdInit();if(!S.days[today()]){S.days[today()]=1}}
 (function(){const _c=completeTask;completeTask=function(){studiedToday();return _c.apply(this,arguments)}})();
 (function(){const _r=renderStats;renderStats=function(){try{sdSync()}catch(e){}_r.apply(this,arguments);
  const st=document.querySelector('#stats .stat');if(st&&!st.dataset.act){st.dataset.act='calOpen';st.style.cursor='pointer';st.title='Chuỗi ngày học – bấm để xem lịch'}
- const w=document.querySelector('#nav [data-act=weak]');const n=Object.keys(S.weak||{}).length;if(w){let b=w.querySelector('.nb85');if(n){if(!b){b=document.createElement('span');b.className='nb85';w.appendChild(b)}b.textContent=n>99?'99+':n}else if(b)b.remove()}}})();
+}})();
 
 /* ---------- phục hồi chuỗi: tối đa 5 ngày / tháng, giá tăng gấp đôi mỗi lần ---------- */
 const SFIX_MAX=5,SFIX_BASE=50;
@@ -5596,7 +5596,7 @@ const SUG85={jp:[['jvkOpen',0,'Từ vựng & Kanji','Học từ vựng hiệu qu
  toeic:[['lcGo',0,'Luyện nghe TOEIC','Đề ETS Part 1–4 kèm đáp án, giải thích'],['v26Open',2,'Từ vựng theo chủ đề','Học từ vựng theo bối cảnh TOEIC'],['thOpen',3,'Luyện đọc hiểu','Ngữ pháp & mẹo Part 5–7'],['lcGo',4,'Đề thi thử TOEIC','Làm đề full 7 Part, đánh giá trình độ']],
  ielts:[['aiSoon',1,'Luyện Speaking với AI','Tính năng đang cập nhật'],['lcGo',2,'Luyện Writing & Reading','Đề Cambridge có đáp án'],['lcGo',3,'Luyện Listening','Bài nghe theo format IELTS'],['placeGo',4,'Kiểm tra trình độ','8 phút tìm band hiện tại']],
  zh:[['zhOpen',1,'Học từ vựng HSK','Nắm chắc từ vựng theo cấp độ HSK'],['zhPyOpen',2,'Pinyin & nghe thanh điệu','Luyện nghe, phát âm chuẩn'],['srsGo',3,'Ôn tập thông minh','Lặp lại đúng lúc, nhớ lâu hơn'],['placeGo',4,'Kiểm tra trình độ HSK','Làm thử để biết trình độ hiện tại']]};
-const SUGIMG85={jp:['sug0','sug1','sug2','sug3'],toeic:['sug0','sug1','sug2','sug3','sug3'],ielts:['sug0','sug1','sug2','sug0','sug3'],zh:['sug0','sug1','sug1','today','sug3']};
+const SUGIMG85={jp:['sug0','sug1','sug2','sug3'],toeic:['sug0','sug1','sug2','sug3'],ielts:['sug0','sug1','sug2','sug3'],zh:['sug0','sug1','today','sug3']};
 function monthDone85(){const ym=today().slice(0,7);let n=0;Object.values(S.prog||{}).forEach(p=>p&&p.done&&Object.values(p.done).forEach(d=>{if(typeof d==='string'&&d.slice(0,7)===ym)n++}));return n}
 function home85(){const k=sk85();const o=SUBJ85[k];sdSync();rxInit();
  const g=curGoal85(S.subj);let next=null,gp={pct:0};if(g){gp=goalPct85(g);try{next=states(g).cur||flat(pathOf(g)).find(n=>n.type!=='lock')}catch(e){}}
@@ -5623,7 +5623,7 @@ function home85(){const k=sk85();const o=SUBJ85[k];sdSync();rxInit();
    <div class="card h85-lv fx" data-act="achOpen"><h3>🏅 Cấp độ</h3><div>${rxBadge(S.rxTot||0)}</div><div class="h85-mb"><div class="bar"><i style="width:${lp}%"></i></div><span>${(S.rxTot||0).toLocaleString('vi-VN')} KN</span></div><div class="tiny mute">${L.next?'Còn '+(L.next-S.rxTot).toLocaleString('vi-VN')+' KN lên '+esc(L.nextName):'Cấp cao nhất!'} · Danh hiệu ${Object.keys((S.ach||{}).got||{}).length}/${ACH85.length} ›</div></div>
   </div></div>
  <div class="h85-sec fx"><h2>✨ Gợi ý cho bạn</h2></div>
- <div class="h85-sug fx">${sug.map(([a,ii,t,d],j)=>`<button class="card" data-act="${a}"><img src="${mimg(k+'_'+si[ii])}" alt=""><div><b>${t}</b><span>${d}</span></div></button>`).join('')}</div>
+ <div class="h85-sug fx">${sug.map(([a,ii,t,d],j)=>`<button class="card" data-act="${a}"><img src="${mimg(k+'_'+si[j])}" alt=""><div><b>${t}</b><span>${d}</span></div></button>`).join('')}</div>
  </div>`}
 ACT.h85Go=d=>{go('goal',{g:d.g});if(d.n)setTimeout(()=>openNode(d.g,d.n),350)};
 (function(){const _h=vHome;vHome=function(){let h=_h.apply(this,arguments);if(!S.subj||!SUBJ[S.subj])return h;
@@ -5687,6 +5687,8 @@ body.bg85[data-s85=toeic]{background:linear-gradient(180deg,#eaf1ff,#f3f6ff 60%,
 body.bg85[data-s85=ielts]{background:linear-gradient(180deg,#fdeef4,#f4eefc 60%,#fff)}
 body.bg85[data-s85=zh]{background:linear-gradient(180deg,#fdefe9,#fdf5ee 60%,#fff)}
 .h85{margin-top:4px}
+header .hw{max-width:1480px}body.bg85 main{max-width:1480px;padding-left:28px;padding-right:28px}
+@media(max-width:820px){body.bg85 main{padding-left:14px;padding-right:14px}}
 .h85-hero{position:relative;border-radius:24px;min-height:170px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:22px 24px;overflow:hidden;
  background:linear-gradient(100deg,var(--hero1) 0%,var(--hero1) 45%,var(--hero2));box-shadow:0 8px 24px rgba(80,60,120,.10)}
 .h85-img{position:absolute;right:0;top:0;bottom:0;width:62%;background:var(--hero) right center/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%);pointer-events:none}
