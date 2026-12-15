@@ -5773,5 +5773,53 @@ ${Array.from({length:24},(_,i)=>`.lv85 i:nth-child(${i+2}){left:${(i*4.2+2)%100}
 .g85 h2{margin:10px 0 6px}#gateIn{width:100%;font-size:18px;padding:13px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-top:8px}
 `;document.head.appendChild(st)}
 
+/* ===== v87: bài kiểm tra đầu vào cho khoá cao hơn (N4+, GĐ2+, Phase 2+, HSK2+) – cần ≥ 85% ===== */
+const ENTRY_PASS=85,ENTRY_N=40;
+function series87(g){return GOALS.filter(x=>x.ex===g.ex)}
+function entryInfo(gid){const g=goalBy(gid);if(!g)return null;const ser=series87(g);const i=ser.findIndex(x=>x.id===g.id);if(i<=0)return null;return{g,prev:ser.slice(0,i),prevG:ser[i-1]}}
+function entryOpen87(gid){const e=entryInfo(gid);if(!e)return true;S.entry=S.entry||{};if(S.entry[gid]&&S.entry[gid].ok)return true;
+ const p=S.prog[gid];if(p&&p.done&&Object.keys(p.done).length)return true;   // đã học dở từ trước → không khoá
+ try{if(goalPct85(e.prevG).pct>=100)return true}catch(x){}                     // học xong khoá trước → vào thẳng
+ return false}
+function entryPool87(e){const seen=new Set(),items=[],gq=[],gseen=new Set();
+ e.prev.slice().reverse().forEach((pg,k)=>{let its=[];try{flat(pathOf(pg)).forEach(n=>{(n.items||[]).forEach(it=>{const key=(it.front||'')+'|'+(it.back||'');if(!seen.has(key)){seen.add(key);its.push(it)}});(n.gq||[]).forEach(q=>{const key=JSON.stringify(q).slice(0,120);if(!gseen.has(key)){gseen.add(key);gq.push(q)}})})}catch(x){}
+  items.push(...(k===0?its:pickN(its,Math.min(its.length,Math.round(its.length*.4)))))});   // ưu tiên khoá liền trước
+ return{items,gq}}
+function entrySheet87(gid){const e=entryInfo(gid);if(!e)return;const pool=entryPool87(e);const best=(S.entryBest||{})[gid];
+ const names=e.prev.map(x=>x.big).join(', ');const n=Math.min(ENTRY_N,pool.items.length+Math.round(pool.gq.length));
+ $('#sheetHost').innerHTML=`<div class="scrim" data-act="scrim"><div class="sheet" role="dialog"><div class="grab"></div>
+ <div class="sh-top"><div style="flex:1"><h2>🔒 Kiểm tra đầu vào ${esc(e.g.big)}</h2><div class="small mute">${esc(e.g.title)}</div></div><button class="x" style="font-size:26px;color:var(--mute)" data-act="closeSheet">✕</button></div>
+ <div class="card" style="padding:16px;margin:8px 0;background:var(--soft,#f7f4fb)">
+  <div style="font-size:15px;line-height:1.7">📝 <b>${n} câu</b> tổng hợp kiến thức các khoá trước: <b>${esc(names)}</b><br>🎯 Cần đạt <b>≥ ${ENTRY_PASS}%</b> để mở khoá học <b>${esc(e.g.big)}</b><br>🔁 Chưa đạt thì ôn lại và làm lại bao nhiêu lần cũng được</div>
+  ${best!=null?`<div class="small" style="margin-top:8px">Lần làm tốt nhất: <b style="color:${best>=ENTRY_PASS?'var(--good)':'var(--bad)'}">${best}%</b></div>`:''}</div>
+ <div class="small mute" style="margin-bottom:10px">💡 Học xong trọn khoá ${esc(e.prevG.big)} trong app thì khoá ${esc(e.g.big)} tự mở, không cần làm bài này.</div>
+ ${pool.items.length+pool.gq.length<8?`<div class="note small">Khoá trước chưa đủ dữ liệu để ra đề – khoá này được mở luôn.</div><button class="btn" data-act="entrySkip" data-g="${gid}">Vào học ${esc(e.g.big)}</button>`
+ :`<button class="btn" style="width:100%" data-act="entryGo" data-g="${gid}">▶ Làm bài kiểm tra đầu vào</button>`}
+ <button class="btn ghost" style="width:100%;margin-top:8px" data-act="goal" data-g="${e.prevG.id}">📚 Ôn lại khoá ${esc(e.prevG.big)}</button>
+ </div></div>`}
+function entryUnlock87(gid,pct){S.entry=S.entry||{};S.entry[gid]={ok:1,d:today(),p:pct};const p=P(gid);if(!p.start)p.start=today();p.last=new Date().toISOString();PUB85_AT=0;save();acctPush(true)}
+Object.assign(ACT,{
+ entryGo:d=>{const e=entryInfo(d.g);if(!e)return;const pool=entryPool87(e);const n=Math.min(ENTRY_N,pool.items.length+pool.gq.length);
+  startGame({items:pool.items.length?pool.items:pool.gq,gq:pool.gq,mode:'test',n,title:'Kiểm tra đầu vào · '+e.g.big,th:e.g.th,entry:d.g})},
+ entrySkip:d=>{entryUnlock87(d.g,100);go('goal',{g:d.g})},
+ entryInfo:d=>entrySheet87(d.g)});
+(function(){const _go=go;go=function(view,o){o=o||{};if(view==='goal'&&o.g&&!entryOpen87(o.g)){return entrySheet87(o.g)}return _go.apply(this,arguments)}})();
+(function(){const _f=finishCommon;finishCommon=function(g,o){const gid=g&&g.src&&g.src.entry;if(!gid)return _f.apply(this,arguments);
+ o.pass=o.pct>=ENTRY_PASS;o.need='≥'+ENTRY_PASS+'%';S.entryBest=S.entryBest||{};S.entryBest[gid]=Math.max(S.entryBest[gid]||0,o.pct);
+ if(o.pass)entryUnlock87(gid,o.pct);else save();
+ const r=_f.apply(this,arguments);const e=entryInfo(gid);
+ const box=document.createElement('div');box.className='card';box.style.cssText='padding:16px;margin:14px 0;text-align:center';
+ box.innerHTML=o.pass?`<div style="font-size:22px;font-weight:900;color:var(--good)">🎉 Đạt ${o.pct}% – đã mở khoá ${esc(e.g.big)}!</div><button class="btn" style="margin-top:10px" data-act="goal" data-g="${gid}">Vào học ${esc(e.g.big)} ›</button>`
+  :`<div style="font-size:20px;font-weight:900;color:var(--bad)">Chưa đạt: ${o.pct}% / cần ${ENTRY_PASS}%</div><div class="small mute" style="margin:6px 0">Ôn lại khoá ${esc(e.prevG.big)} rồi làm lại nhé.</div><button class="btn" data-act="entryGo" data-g="${gid}">🔁 Làm lại</button> <button class="btn ghost" data-act="goal" data-g="${e.prevG.id}">📚 Ôn khoá ${esc(e.prevG.big)}</button>`;
+ const app=document.getElementById('app');if(app)app.prepend(box);return r}})();
+/* nút lộ trình trên trang chủ: hiện ổ khoá cho khoá chưa mở */
+(function(){const _h=home85;home85=function(){let h=_h.apply(this,arguments);
+ return h.replace(/<button class="([^"]*)" data-act="goal" data-g="([^"]+)">([^<]*)<\/button>/g,(m,c,g,t)=>entryOpen87(g)?m:`<button class="${c} lk87" data-act="goal" data-g="${g}">🔒 ${t}</button>`)}})();
+/* khoá hiện tại cho hồ sơ = khoá vừa mở/đang học gần nhất */
+(function(){const _c=curGoal85;curGoal85=function(sub){const ex=(SUBJ[sub]||{}).ex;const gs=GOALS.filter(g=>g.ex===ex);
+ const st=gs.filter(g=>S.prog[g.id]&&(S.prog[g.id].start||S.prog[g.id].last)&&entryOpen87(g.id)).sort((a,b)=>(S.prog[b.id].last||S.prog[b.id].start||'').localeCompare(S.prog[a.id].last||S.prog[a.id].start||''));
+ return st[0]||gs[0]||_c(sub)}})();
+{const st=document.createElement('style');st.textContent=`.h85-pills button.lk87{opacity:.65;border-style:dashed}`;document.head.appendChild(st)}
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
