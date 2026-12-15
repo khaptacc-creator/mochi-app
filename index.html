@@ -5896,5 +5896,47 @@ vOnboard=function(){rxInit();sdSync();
 @media(max-width:1100px){.ob89-g{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.ob89-g{grid-template-columns:1fr}.ob89-top{height:150px}.ob89-top img{width:110px;height:110px}.ob89-h h1{font-size:28px}}`;document.head.appendChild(st)}
 
+/* ===== v90: bài học / bài test hằng ngày không lặp lại câu của ngày trước =====
+   1) Ngày học tiếp nối cùng 1 bài Minna (từ vựng giống ngày trước): “Ôn bài hôm trước” chuyển sang ôn BÀI TRƯỚC ĐÓ (bài khác),
+      bài test tổng tập trung vào phần mới của ngày (ngữ pháp/câu), ít hỏi lại từ vựng đã hỏi.
+   2) Nhật ký câu đã hỏi theo từng lộ trình: ưu tiên từ chưa hỏi / hỏi ít / lâu chưa hỏi, đổi dạng câu hỏi khác lần trước. */
+const ASK_K='mochi_ask';let ASK=null;
+function askLoad(){if(ASK)return ASK;try{ASK=JSON.parse(localStorage.getItem(ASK_K)||'{}')}catch(e){ASK={}}return ASK}
+let ASK_T=null;function askSave(){clearTimeout(ASK_T);ASK_T=setTimeout(()=>{try{localStorage.setItem(ASK_K,JSON.stringify(ASK))}catch(e){}},400)}
+function ik90(it){return it.id||(it.q&&String(it.q[0]).slice(0,60))||((it.front||'')+'|'+(it.back||''))}
+function askGet(gid,it){const a=askLoad()[gid];return a&&a[ik90(it)]||null}   // [số lần, ngày hỏi gần nhất, các dạng đã hỏi]
+function askRec(gid,it,k){const A=askLoad();A[gid]=A[gid]||{};const key=ik90(it);const r=A[gid][key]||[0,'',''];r[0]++;r[1]=today();if(k&&!r[2].split(',').includes(k))r[2]=(r[2]?r[2]+',':'')+k;A[gid][key]=r;askSave()}
+function freshSort(gid,items){const t=today(),y=dAdd85(t,-1);return items.map(it=>{const r=askGet(gid,it);const w=S.weak&&S.weak[it.id]?-1:0;
+ const s=r?((r[1]===t?100:r[1]===y?40:0)+r[0]*3):-5;return{it,s:s+w*20+Math.random()*2}}).sort((a,b)=>a.s-b.s).map(x=>x.it)}
+/* đánh dấu ngày "tiếp nối cùng bài" và đổi nguồn ôn tập */
+(function(){const _p=pathOf;pathOf=function(g){const u=_p.apply(this,arguments);if(!u||u.__f90)return u;let prevItems=null,lesson=null,prevLesson=null,lgq=[];
+ u.forEach(un=>un.nodes.forEach(n=>{if(n.type!=='day'||!n.items||!n.items.length)return;const ids=new Set(n.items.map(ik90));
+  const ov=prevItems?n.items.filter(i=>prevItems.has(ik90(i))).length/n.items.length:0;
+  if(ov>=.6){n.cont=1;n.lessonGq=lgq.slice();if(n.ontap&&prevLesson&&prevLesson.items.length){n.ontap=prevLesson.items;n.ontapFrom=prevLesson.label+' (bài trước)'}}
+  else{prevLesson=lesson;lesson={items:n.items,label:n.label};lgq=[]}
+  try{lgq.push(...dtGq(n))}catch(e){}
+  prevItems=ids}));try{u.__f90=1}catch(e){}return u}})();
+for(const k in PC)delete PC[k];
+(function(){const _sg=startGame;startGame=function(o){
+ const ctx=o&&o.ctx,gid=ctx&&ctx.gid;let n0=null;try{n0=gid?findNode(goalBy(gid),ctx.nid):null}catch(e){}
+ const mode=o&&o.mode;let gqx=null;
+ if(mode==='test'&&ctx&&ctx.task==='dtest'&&n0&&n0.cont&&!(o.gq&&o.gq.length)&&n0.lessonGq&&n0.lessonGq.length)o=Object.assign({},o,{gq:n0.lessonGq});
+ if(gid&&o.items&&o.items.length&&['mcq','listen','blank','test','type'].includes(mode)&&!o.entry){
+  let pool=o.items;if(mode==='blank')pool=pool.filter(blankKey);
+  const n=o.n||Math.min(mode==='type'?10:12,pool.length);
+  let share=mode==='test'?.35:0;if(mode==='test'&&n0&&n0.cont&&ctx.task==='dtest')share=.6;   // ngày tiếp nối: nghiêng về ngữ pháp/câu
+  const ng=mode==='test'&&o.gq&&o.gq.length?Math.min(o.gq.length,Math.round(n*share)):0;
+  const need=Math.max(1,n-ng);const sorted=freshSort(gid,pool);
+  const gqSorted=ng?freshSort(gid,o.gq):[];gqx=ng?gqSorted.slice(0,ng):null;
+  o=Object.assign({},o,{items:sorted.slice(0,Math.min(sorted.length,need)),n:Math.min(need,sorted.length),gq:[],_gq90:gqx});
+  if(mode==='blank')o.items=o.items;}
+ const r=_sg.call(this,o);
+ if(G&&gid&&G.qs){
+  if(o._gq90&&o._gq90.length){G.qs=shuffle(G.qs.concat(o._gq90.map(q=>({it:q,k:'gq'}))))}
+  if(mode==='test')G.qs.forEach(q=>{if(q.k==='gq')return;const r=askGet(gid,q.it);if(!r||!r[2])return;const used=r[2].split(',');const ks=kindsFor(q.it).filter(k=>!used.includes(k));if(ks.length)q.k=ks[Math.random()*ks.length|0]});
+  if(o._gq90||mode==='test'){G.i=0;qNext()}}
+ return r}})();
+(function(){const _s=score;score=function(it,ok){try{if(G&&G.ctx&&G.ctx.gid&&G.qs&&G.qs[G.i]){const q=G.qs[G.i];askRec(G.ctx.gid,q.k==='gq'?q.it:it,q.k)}}catch(e){}return _s.apply(this,arguments)}})();
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
