@@ -6500,7 +6500,7 @@ function skGram(s){const u=s.data;const lang=s.lang;
   const bd=inf.b?bd120(inf.b):{txt:'',rows:''};
   const use=[inf.x,bd.txt].filter(Boolean);
   let patH=ja120(pat),fm='';
-  if(!inf.c&&lang==='en-US'){const mm=String(pat).match(/^(.*?)\s*[–→]\s*(.+)$/);if(mm){patH=ja120(mm[1]);if(!inf.y)inf.y=mm[2]}if(/\+/.test(mm?mm[1]:pat))fm=fm120(mm?mm[1]:pat)}
+  if(!inf.c&&lang==='en-US'){const mm=String(pat).match(/^(.*?)\s*[–→]\s*(.+)$/);if(mm){patH=ja120(mm[1]);if(!inf.y)inf.y=mm[2]}{const h0=mm?mm[1]:pat;if(/\+/.test(h0)&&!/^\s*\+|:|\(/.test(h0))fm=fm120(h0)}}
   return `<div class="tg" id="tg${i}">
   <div class="tg-h"><span class="tg-no">${i+1}</span><div class="tg-pat">${patH}</div></div>
   ${inf.f?`<div class="tg-badges">${fb121(inf.f)}</div>`:''}
