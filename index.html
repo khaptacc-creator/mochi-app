@@ -6481,5 +6481,46 @@ function rlx111Html(s,ans){try{const qs=s.data.q;let h='';qs.forEach((q,i)=>{con
 .xp-q{padding-bottom:12px;margin-bottom:12px;border-bottom:2px dashed #ece8f7}.xp-q:last-of-type{border-bottom:0}.xp-qh{font-weight:700;line-height:1.5}.xp-qn{display:inline-block;border-radius:8px;padding:0 8px;margin-right:4px;font-weight:900;color:#fff}.xp-qn.ok{background:#22c55e}.xp-qn.bad{background:#ef4444}
 .xp-det summary{cursor:pointer;font-weight:800;color:#6b21a8}`;document.head.appendChild(st)}
 
+/* ===== v121: lý thuyết chi tiết – thêm Ý nghĩa & khi dùng, Văn phong, Lỗi hay gặp, Mẹo nhớ (mọi ngôn ngữ) ===== */
+function th121(D){try{for(const key in D){const i=key.lastIndexOf('.');const sid=key.slice(0,i),pi=+key.slice(i+1);const s=SK[sid];if(!s||!s.data||!s.data.p||!s.data.p[pi])continue;
+ const p=s.data.p[pi];if(!p[3]||typeof p[3]!=='object')p[3]={};const inf=p[3],e=D[key];
+ if(e[0])inf.m=e[0];if(e[1])inf.f=e[1];if(e[2])inf.e=e[2];if(e[3])inf.k=e[3];if(e[4])inf.w=e[4];if(e[5]&&e[6])inf.ex=(inf.ex||[]).concat([[e[5],e[6]]]);if(e[7]&&!p[2])p[2]=e[7]}}catch(x){}}
+const F121={N:['🗣️','Văn nói','#0e7490','#cffafe'],V:['✍️','Văn viết','#6d28d9','#ede9fe'],T:['🎩','Trang trọng','#9a3412','#ffedd5'],C:['💬','Nói & viết','#166534','#dcfce7'],K:['🙇','Kính ngữ','#9d174d','#fce7f3']};
+function fb121(f){return String(f||'').split('').filter(c=>F121[c]).map(c=>{const[a,b,col,bg]=F121[c];return `<span class="tg-badge" style="color:${col};background:${bg}">${a} ${b}</span>`}).join('')}
+function mark121(ex,pat,w){if(!w)return mark120(ex,pat);const raw=String(ex||'');const ks=String(w).split(',').map(x=>x.trim()).filter(Boolean).sort((a,b)=>b.length-a.length);
+ const R=[];ks.forEach(k=>{const re=new RegExp((/^[A-Za-z]/.test(k)?'\\b':'')+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+(/[A-Za-z]$/.test(k)?'\\b':''),'gi');let m;while((m=re.exec(raw))){if(!m[0].length)break;R.push([m.index,m.index+m[0].length])}});
+ if(!R.length)return mark120(ex,pat);R.sort((a,b)=>a[0]-b[0]);const M=[];R.forEach(r=>{const l=M[M.length-1];if(l&&r[0]<=l[1])l[1]=Math.max(l[1],r[1]);else M.push(r.slice())});
+ let h='',p=0;M.forEach(([a,b])=>{h+=esc(raw.slice(p,a))+'<b class="t-k">'+esc(raw.slice(a,b))+'</b>';p=b});return h+esc(raw.slice(p))}
+function exRow121(ex,vi,pat,lang,main,w){return `<div class="tg-ex${main?' main':''}"><button class="btn ghost sm tg-say" data-act="say" data-t="${esc(ex)}" data-l="${lang}">🔊</button><div><div class="${lang==='en-US'?'':'ja '}tg-jp">${mark121(ex,pat,w)}</div>${vi?`<div class="tg-vi">${hl120(vi)}</div>`:''}</div></div>`}
+function skGram(s){const u=s.data;const lang=s.lang;
+ const toc=u.p.length>1?`<div class="tg-toc"><div class="tg-lb">📑 Bài này có ${u.p.length} mẫu</div>${u.p.map(([pat],i)=>`<button class="tg-tc" data-act="tgGo" data-i="${i}"><b>${i+1}</b> ${ja120(pat)}</button>`).join('')}</div>`:'';
+ const cards=u.p.map(([pat,ex,vi,inf],i)=>{inf=inf||{};
+  let notes=String(inf.n||'');let extra=(inf.ex||[]).slice();
+  const k=notes.indexOf('📝 Thêm ví dụ:');if(k>=0){notes.slice(k).split('\n').forEach(l=>{const m=l.match(/^•\s*(.+?)\s+—\s+(.+)$/);if(m)extra.push([m[1],m[2]])});notes=notes.slice(0,k).trim()}
+  const bd=inf.b?bd120(inf.b):{txt:'',rows:''};
+  const use=[inf.x,bd.txt].filter(Boolean);
+  let patH=ja120(pat),fm='';
+  if(!inf.c&&lang==='en-US'){const mm=String(pat).match(/^(.*?)\s*[–→]\s*(.+)$/);if(mm){patH=ja120(mm[1]);if(!inf.y)inf.y=mm[2]}if(/\+/.test(mm?mm[1]:pat))fm=fm120(mm?mm[1]:pat)}
+  return `<div class="tg" id="tg${i}">
+  <div class="tg-h"><span class="tg-no">${i+1}</span><div class="tg-pat">${patH}</div></div>
+  ${inf.f?`<div class="tg-badges">${fb121(inf.f)}</div>`:''}
+  ${inf.y?`<div class="tg-mean">${hl120(inf.y)}</div>`:''}
+  ${inf.m?`<div class="tg-s tg-m"><div class="tg-lb">🎯 Ý nghĩa & khi nào dùng</div>${hl120(inf.m)}</div>`:''}
+  ${inf.c?`<div class="tg-s tg-f"><div class="tg-lb">🧩 Công thức</div>${fm120(inf.c)}</div>`:fm?`<div class="tg-s tg-f"><div class="tg-lb">🧩 Công thức</div>${fm}</div>`:''}
+  ${use.length?`<div class="tg-s tg-u"><div class="tg-lb">💡 Sắc thái & so sánh</div>${use.map(x=>`<div>${hl120(x)}</div>`).join('')}</div>`:''}
+  <div class="tg-s tg-e"><div class="tg-lb">📝 Ví dụ <span class="tg-hint">(phần <b class="t-k">tô đỏ</b> là điểm ngữ pháp)</span></div>
+   ${ex?exRow121(ex,vi,pat,lang,1,inf.w):''}${bd.rows?`<div class="tg-lb2">🔍 Phân tích từng từ</div>${bd.rows}`:''}
+   ${extra.map(([a,b])=>exRow121(a,b,pat,lang,0,inf.w)).join('')}</div>
+  ${(inf.e||notes)?`<div class="tg-s tg-n"><div class="tg-lb">🚫 Lỗi hay gặp & lưu ý</div>${inf.e?String(inf.e).split(/\n|\s*;;\s*/).filter(Boolean).map(l=>`<div class="tg-err">${hl120(l)}</div>`).join(''):''}${notes.split('\n').filter(Boolean).map(l=>`<div>${hl120(l)}</div>`).join('')}</div>`:''}
+  ${inf.k?`<div class="tg-s tg-k"><div class="tg-lb">🧠 Mẹo nhớ</div>${hl120(inf.k)}</div>`:''}
+ </div>`}).join('');
+ app().innerHTML=skHead()+`<div class="card tg-card"><h3 style="font-size:19px;margin-bottom:8px">📘 ${lang==='en-US'&&/Chiến thuật/.test(s.title||'')?'Chiến thuật cần nhớ':'Mẫu câu cần nhớ'}</h3>${toc}${cards}${u.tbl?`<div class="tg-s tg-t"><div class="tg-lb">📋 Tổng hợp</div><div style="white-space:pre-wrap">${hl120(u.tbl)}</div></div>`:''}</div>
+  <div class="note">💡 Đọc to từng câu ví dụ 2–3 lần (shadowing), sau đó làm ${u.q.length} câu bài tập. Cần đúng ≥ 80% để hoàn thành.</div>
+  <div style="text-align:center"><button class="btn" data-act="gramGo">Làm bài tập →</button></div>`}
+{const st=document.createElement('style');st.textContent=`.tg-badges{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}.tg-badge{font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px}
+.tg-m{background:#ecfeff;border-left:4px solid #06b6d4}.tg-m .tg-lb{color:#155e75}
+.tg-k{background:#f0fdf4;border-left:4px solid #22c55e}.tg-k .tg-lb{color:#166534}
+.tg-err+.tg-err{margin-top:3px}.tg-err+div:not(.tg-err){margin-top:6px;padding-top:6px;border-top:1px dashed #fecaca}`;document.head.appendChild(st)}
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
