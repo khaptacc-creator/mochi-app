@@ -6152,5 +6152,45 @@ i.m0{background:#e5e2ec}i.m2{background:#f6c344}i.m4{background:#2fb36d}i.md{bac
 .h85-mem-r{display:flex;justify-content:space-around;text-align:center;margin:4px 0}
 @media(max-width:560px){.mm91-r{grid-template-columns:1fr}.in91-big{font-size:40px}}`;document.head.appendChild(st)}
 
+/* v92: phát âm ổn định hơn – chọn giọng tốt, tự thử lại giọng khác khi lỗi, mở khoá âm thanh khi chạm lần đầu */
+const TTS92={ref:null,bad:{},ok:{},warned:0,unlocked:0,seq:0};
+function ttsClean92(t,lang){t=String(t||'');if(/^ja/.test(lang)){t=t.replace(/[（(][^）)]*[）)]/g,'').replace(/[～〜~]/g,'').replace(/[\/／]/g,'、').replace(/\s+/g,' ').trim()}return t||'.'}
+function ttsVoices92(lang){let vs=[];try{vs=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(lang.slice(0,2).toLowerCase()))}catch(e){}
+  const score=v=>(TTS92.ok[v.name]?-100:0)+(TTS92.bad[v.name]||0)*50+(v.localService?0:10)+(/Nanami|Kyoko|Otoya|Haruka|Ayumi|Ichiro|Sayaka|O-?ren/i.test(v.name)?-5:0)+(v.lang.replace('_','-').toLowerCase()===lang.toLowerCase()?0:3);
+  return vs.sort((a,b)=>score(a)-score(b))}
+function ttsHelp92(){if(TTS92.warned++>1)return;const w=/Windows/i.test(navigator.userAgent),ios=/iPhone|iPad|Mac/i.test(navigator.userAgent),and=/Android/i.test(navigator.userAgent);
+  toast(and?'Không phát được tiếng Nhật 😢 – vào Cài đặt › Ngôn ngữ › Chuyển văn bản thành giọng nói › cài gói tiếng Nhật, rồi tải lại trang'
+   :ios?'Không phát được tiếng Nhật 😢 – tắt chế độ im lặng, kiểm tra âm lượng; hoặc Cài đặt › Trợ năng › Nội dung được đọc › Giọng nói › tải giọng Nhật'
+   :w?'Không phát được tiếng Nhật 😢 – thử dùng Microsoft Edge, hoặc Windows Cài đặt › Thời gian & ngôn ngữ › Giọng nói › Thêm giọng Japanese, rồi tải lại trang'
+   :'Không phát được tiếng Nhật 😢 – thử dùng Chrome hoặc Edge bản mới nhất')}
+function say(text,lang){try{if(!('speechSynthesis' in window)){ttsHelp92();return}
+  lang=lang||'ja-JP';const t=ttsClean92(text,lang);const my=++TTS92.seq;
+  let vs=ttsVoices92(lang);
+  const go=(idx)=>{if(my!==TTS92.seq)return;
+    const u=new SpeechSynthesisUtterance(t);TTS92.ref=u;u.lang=lang;u.rate=lang.startsWith('ja')?.8:.9;u.volume=1;
+    const v=vs[idx];if(v)u.voice=v;let started=0,done=0;
+    const next=(why)=>{if(done||my!==TTS92.seq)return;done=1;if(v)TTS92.bad[v.name]=(TTS92.bad[v.name]||0)+1;
+      if(why==='not-allowed'){toast('Bấm 🔊 để nghe');return}
+      if(idx+1<vs.length){try{speechSynthesis.cancel()}catch(e){}setTimeout(()=>go(idx+1),80)}
+      else if(idx<0||vs.length===0||idx+1>=vs.length){if(idx>=0&&vs.length&&!u._plain){/* thử lần cuối không chỉ định giọng */try{speechSynthesis.cancel()}catch(e){}setTimeout(()=>{if(my!==TTS92.seq)return;const p=new SpeechSynthesisUtterance(t);p._plain=1;TTS92.ref=p;p.lang=lang;p.rate=u.rate;let st=0;p.onstart=()=>{st=1};p.onerror=e=>{if(!/interrupt|cancel/.test(e.error||''))ttsHelp92()};speechSynthesis.speak(p);setTimeout(()=>{if(!st&&my===TTS92.seq&&!speechSynthesis.speaking)ttsHelp92()},3000)},80)}else ttsHelp92()}};
+    u.onstart=()=>{started=1;if(v){TTS92.ok[v.name]=1;TTS92.bad[v.name]=0}};
+    u.onend=()=>{done=1};
+    u.onerror=e=>{const er=e&&e.error||'';if(/interrupt|cancel/.test(er))return;next(er)};
+    try{speechSynthesis.resume()}catch(e){}
+    speechSynthesis.speak(u);
+    setTimeout(()=>{if(!started&&!done&&my===TTS92.seq&&!speechSynthesis.speaking)next('timeout')},v&&!v.localService?3500:2200)};
+  const busy=speechSynthesis.speaking||speechSynthesis.pending;
+  const start=()=>{vs=ttsVoices92(lang);go(vs.length?0:-1)};
+  if(busy){speechSynthesis.cancel();setTimeout(start,70)}
+  else if(!vs.length){/* giọng chưa nạp xong */let n=0;const w=()=>{if(my!==TTS92.seq)return;if(ttsVoices92(lang).length||n++>8)start();else setTimeout(w,150)};w()}
+  else start()}catch(e){}}
+function voiceFor(lang){return ttsVoices92(lang)[0]||null}
+try{speechSynthesis.getVoices();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{});
+  /* iOS/Chrome: mở khoá giọng đọc bằng lần chạm đầu tiên */
+  const unlock=()=>{if(TTS92.unlocked)return;TTS92.unlocked=1;try{if(!speechSynthesis.speaking){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}};
+  addEventListener('pointerdown',unlock,{once:true,capture:true});addEventListener('keydown',unlock,{once:true,capture:true});
+  /* Chrome đôi khi kẹt trạng thái "paused" */
+  setInterval(()=>{try{if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}},4000)}catch(e){}
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
