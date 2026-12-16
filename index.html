@@ -6193,5 +6193,21 @@ try{speechSynthesis.getVoices();speechSynthesis.addEventListener&&speechSynthesi
   /* Chrome đôi khi kẹt trạng thái "paused" */
   setInterval(()=>{try{if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}},4000)}catch(e){}
 
+/* v94: phát âm tiếng Nhật bằng file mp3 (giọng đọc AI tạo sẵn) – chạy trên mọi trình duyệt (Cốc Cốc, Safari, Mac…); giọng máy chỉ còn là dự phòng */
+const SIL94='//NAxAAAAANIAAAAAExBTUU0LjBVVVVVVVVVVVVVVVVMQU1FNC4wVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80LEWwAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FNC4wVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/80DEpAAAA0gAAAAAVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUU0LjBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQsSjAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVUxBTUU0LjBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/zQMSkAAADSAAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NCxKMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+const AUD94={set:null,el:null,unl:0,fail:0};
+function fnv94(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return ('0000000'+h.toString(16)).slice(-8)}
+try{fetch('audio/ja/list.txt').then(r=>r.ok?r.text():'').then(t=>{if(t)AUD94.set=new Set(t.split(/\s+/).filter(Boolean))}).catch(()=>{})}catch(e){}
+function aud94El(){if(!AUD94.el){const a=new Audio();a.preload='auto';AUD94.el=a}return AUD94.el}
+{const unl=()=>{if(AUD94.unl)return;AUD94.unl=1;try{const a=aud94El();a.src='data:audio/mpeg;base64,'+SIL94;a.volume=0;const p=a.play();p&&p.catch&&p.catch(()=>{AUD94.unl=0})}catch(e){}};
+ addEventListener('pointerdown',unl,{capture:true});addEventListener('keydown',unl,{capture:true})}
+function aud94Url(text,lang){if(!AUD94.set||!/^ja/i.test(lang||''))return null;const h=fnv94(ttsClean92(text,'ja-JP'));return AUD94.set.has(h)?'audio/ja/'+h.slice(0,2)+'/'+h+'.mp3':null}
+{const _say=say;say=function(text,lang){const url=aud94Url(text,lang);if(!url||AUD94.fail>=3)return _say(text,lang);
+  try{TTS92.seq++;try{speechSynthesis.cancel()}catch(e){}
+    const a=aud94El();try{a.pause()}catch(e){}a.volume=1;a.src=url;a.playbackRate=1;
+    a.onerror=()=>{AUD94.fail++;_say(text,lang)};
+    const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError')toast('Bấm 🔊 để nghe');else if(e&&e.name!=='AbortError'){AUD94.fail++;_say(text,lang)}});
+    a.onplaying=()=>{AUD94.fail=0}}catch(e){_say(text,lang)}}}
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
