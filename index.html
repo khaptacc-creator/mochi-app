@@ -6312,5 +6312,19 @@ function rlx111Html(s,ans){try{const qs=s.data.q;let h='';qs.forEach((q,i)=>{con
  if(!h)return'';return `<div class="card rlx111" style="text-align:left;margin-top:12px;line-height:1.6;font-weight:400">${h}${s.data.vi?`<details><summary class="mute">Xem bản dịch toàn bài</summary><div style="white-space:pre-wrap;margin-top:6px">${esc(s.data.vi)}</div></details>`:''}</div>`}catch(x){return''}}
 (function(){const o=submitQ;submitQ=function(){const was=G.done;const r=o.apply(this,arguments);try{if(!was&&G.done&&G.skill){const h=rlx111Html(G.skill,G.ans);if(h){const fb=document.getElementById('fb');const c=fb&&fb.querySelector('.card');if(c)c.outerHTML=h;else if(fb){const b=fb.querySelector('button');b?b.insertAdjacentHTML('beforebegin',h):fb.insertAdjacentHTML('beforeend',h)}}}}catch(x){}return r}})();
 
+/* v112: hội thoại Nghe hiểu tiếng Nhật phát bằng mp3 (giọng nam/nữ) – chạy được cả trên Mac/Cốc Cốc */
+AUD94.dseq=0;
+function dlg112Url(sp,tx){const h=fnv94(sp+'|'+ttsClean92(tx,'ja-JP'));return AUD94.set&&AUD94.set.has(h)?'audio/ja/'+h.slice(0,2)+'/'+h+'.mp3':null}
+{const _pl=playLines;playLines=function(lines,lang,onEnd){try{
+  if(!/^ja/i.test(lang||'')||!AUD94.set||AUD94.fail>=3)return _pl(lines,lang,onEnd);
+  const urls=lines.map(([sp,tx])=>dlg112Url(sp,tx));if(urls.some(u=>!u))return _pl(lines,lang,onEnd);
+  const my=++AUD94.dseq;try{speechSynthesis.cancel()}catch(e){}const a=aud94El();a.volume=1;let k=0,cur='';
+  const fb=i=>{if(my!==AUD94.dseq)return;AUD94.dseq++;_pl(lines.slice(i),lang,onEnd)};
+  const next=()=>{if(my!==AUD94.dseq)return;if(cur&&!a.src.endsWith(cur))return;if(k>=urls.length){onEnd&&onEnd();return}
+    const i=k++;cur=urls[i];a.onended=()=>setTimeout(next,380);a.onerror=()=>{AUD94.fail++;fb(i)};a.src=cur;
+    const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError')toast('Bấm ▶ để nghe');else if(e&&e.name!=='AbortError'){AUD94.fail++;fb(i)}})};
+  try{a.pause()}catch(e){}next()}catch(e){_pl(lines,lang,onEnd)}}}
+{const _s=say;say=function(){AUD94.dseq++;return _s.apply(this,arguments)}}
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
