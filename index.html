@@ -6209,5 +6209,27 @@ function aud94Url(text,lang){if(!AUD94.set||!/^ja/i.test(lang||''))return null;c
     const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError')toast('Bấm 🔊 để nghe');else if(e&&e.name!=='AbortError'){AUD94.fail++;_say(text,lang)}});
     a.onplaying=()=>{AUD94.fail=0}}catch(e){_say(text,lang)}}}
 
+/* v98: đăng nhập không tự tạo tài khoản trùng – thử các biến thể hoa/thường/khoảng trắng, hỏi xác nhận trước khi tạo mới */
+const GATE98={pend:null};
+function gateVar98(k){const v=[k,k.charAt(0).toLowerCase()+k.slice(1),k.charAt(0).toUpperCase()+k.slice(1),k.toLowerCase(),k.replace(/\s+/g,''),k.replace(/\s+/g,'').toLowerCase()];return [...new Set(v)].filter(x=>x.length>=4)}
+function gateUse98(k,remote){const m=document.getElementById('gateMsg');const otherAcct=S.acctHint&&S.acctHint!==k.slice(0,3);
+  ACC.key=k;ACC.state='on';try{localStorage.setItem('mochi_acct',k)}catch(e){}
+  if(remote&&typeof remote==='object'&&remote.updatedAt){if(otherAcct||!(S.rxTot||S.xp))acctAdopt(remote);else{mochiMerge(S,JSON.parse(JSON.stringify(remote)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}toast('Đã tải tiến độ của bạn ☁️')}
+  save();acctPush(true);const g=document.getElementById('gate85');if(g)g.remove();BD.at=0;render();setTimeout(nickReq,300)}
+async function gateGo85(){const i=document.getElementById('gateIn'),m=document.getElementById('gateMsg');const k=(i&&i.value||'').trim();
+  if(k.length<4){m.textContent='Cần ít nhất 4 ký tự.';return}m.style.color='var(--mute)';m.textContent='Đang kết nối…';
+  try{for(const v of gateVar98(k)){const r=await sbRpc('mochi_load',{p_key:v});if(r&&typeof r==='object'&&r.updatedAt){if(v!==k)toast('Đã tìm thấy tài khoản của bạn (dòng đúng: “'+v+'”)',4000);return gateUse98(v,r)}}}
+  catch(e){m.style.color='var(--bad)';m.textContent='Không kết nối được máy chủ – kiểm tra mạng rồi thử lại.';return}
+  /* chưa có tài khoản nào khớp → hỏi trước khi tạo */
+  GATE98.pend=k;const has=(S.xp||0)>0&&!S.acctHint;
+  m.style.color='var(--ink)';m.innerHTML=`<div style="background:#fff4e5;border:1px solid #f5c26b;border-radius:12px;padding:10px 12px;margin-top:6px;text-align:left">
+   <b>⚠️ Chưa có tài khoản nào với dòng này.</b><br>Nếu bạn <b>đã từng học trên máy khác</b>, hãy nhập <b>đúng y dòng cũ</b> rồi bấm Đăng nhập lại – đừng tạo mới kẻo bị 2 tài khoản.
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+   <button class="btn ghost" style="flex:1" onclick="gateNew98(0)">✨ Tạo tài khoản mới</button>
+   ${has?`<button class="btn ghost" style="flex:1" onclick="gateNew98(1)">📱 Tạo mới & giữ tiến độ máy này (⭐ ${S.xp})</button>`:''}</div></div>`}
+function gateNew98(keep){const k=GATE98.pend;if(!k)return;if(!keep||S.acctHint){const sj=S.subj;S=Object.assign(blankState(),{subj:sj})}
+  ACC.key=k;ACC.state='on';try{localStorage.setItem('mochi_acct',k)}catch(e){}S.acctHint=k.slice(0,3);
+  save();acctPush(true);const g=document.getElementById('gate85');if(g)g.remove();BD.at=0;render();toast('Đã tạo tài khoản mới ☁️ – nhớ dòng đăng nhập để dùng trên máy khác',4000);setTimeout(nickReq,300)}
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
