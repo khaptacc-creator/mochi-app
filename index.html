@@ -6521,6 +6521,14 @@ function skGram(s){const u=s.data;const lang=s.lang;
 .tg-m{background:#ecfeff;border-left:4px solid #06b6d4}.tg-m .tg-lb{color:#155e75}
 .tg-k{background:#f0fdf4;border-left:4px solid #22c55e}.tg-k .tg-lb{color:#166534}
 .tg-err+.tg-err{margin-top:3px}.tg-err+div:not(.tg-err){margin-top:6px;padding-top:6px;border-top:1px dashed #fecaca}`;document.head.appendChild(st)}
+function fm120(c){c=String(c||'').normalize('NFC');const m=c.match(/^(.*?)(?:\.\s+|\s+(?=Ví dụ)|$)([\s\S]*)$/);let main=(m?m[1]:c).trim(),rest=(m?m[2]:'').trim();
+ if(!/\+/.test(main))return `<div class="tg-fl">${hl120(c)}</div>`;
+ const chip=x=>{const slot=!JA120.test(x)||/^(N|V|A|い-?A|な-?A|Adj|Số|Câu|普通形|S\b)/.test(x);return `<span class="tg-c ${slot?'slot':'lit'}">${ja120(x)}</span>`};
+ const lines=main.split(/\s*;\s*/).filter(Boolean).map(l=>{const lb=l.match(/^([^:+]{1,24}):\s*(.+)$/);const body=lb?lb[2]:l;
+  const inner=/\+/.test(body)?body.split(/\s*\+\s*/).map(chip).join('<span class="tg-plus">+</span>'):`<span class="tg-fl2">${hl120(body)}</span>`;
+  return `<div class="tg-chips">${lb?`<span class="tg-flb">${ja120(lb[1])}</span>`:''}${inner}</div>`}).join('');
+ return lines+(rest?`<div class="tg-sub">${hl120(rest)}</div>`:'')}
+{const st=document.createElement('style');st.textContent=`.tg-chips+.tg-chips{margin-top:6px}.tg-flb{font-weight:800;color:#1e40af;font-size:13px;margin-right:2px}.tg-fl2{font-weight:700}`;document.head.appendChild(st)}
 
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
