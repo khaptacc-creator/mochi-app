@@ -6872,5 +6872,17 @@ const KJ147CARD=lv=>`<div class="card cont fx" data-act="kjLib"${lv?` data-lv="$
 .kjimg147{width:100%;aspect-ratio:1.6;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;color:#fff;background:linear-gradient(135deg,#c0392b,#e67e22);border-radius:12px;font-family:'Noto Sans JP',sans-serif}
 .dark .rb147,[data-theme=dark] .rb147{background:#2a2420;border-color:#4a3a30}.dark .kb147,[data-theme=dark] .kb147{background:#2a2420}`;document.head.appendChild(st)})();
 
+/* v151: Câu nhớ Kanji trên thẻ bài học & flashcard */
+function kjChars151(it){return it.kind==='kanji'?[it.front]:[...new Set([...String(it.front||'')].filter(c=>/[一-龯々]/.test(c)))]}
+function story151(it,max){if(!it||it.lang!=='ja-JP'||typeof KJST147==='undefined')return [];return kjChars151(it).filter(c=>KJST147[c]).slice(0,max||3).map(c=>[c,KJST147[c]])}
+{const _h=hookHtml;hookHtml=function(it){const r=_h.apply(this,arguments);try{const L=story151(it,3);if(!L.length)return r;
+ const h=`<div class="st151"><div class="tiny" style="font-weight:800;color:#a0522d">🧠 Cách nhớ Kanji</div>${L.map(([c,s])=>`<div class="sl151"><span class="ja sc151">${esc(c)}</span><span>${esc(s)}</span></div>`).join('')}</div>`;
+ return r.replace('<div class="pic146">',h+'<div class="pic146">').includes(h)?r.replace('<div class="pic146">',h+'<div class="pic146">'):h+r}catch(e){return r}}}
+{const _c=qCards;qCards=function(){const r=_c.apply(this,arguments);try{const it=G.qs[G.i];const b=document.querySelector('#fc .face.back');const L=story151(it,2);
+ if(b&&L.length)b.insertAdjacentHTML('beforeend',`<div class="fs151">${L.map(([c,s])=>`<div>🧠 <span class="ja" style="font-weight:700">${esc(c)}</span> ${esc(s)}</div>`).join('')}</div>`)}catch(x){}return r}}
+(function(){const st=document.createElement('style');st.textContent=`.st151{margin:10px 0;padding:10px 12px;border-radius:14px;background:#fff8f0;border:1.5px dashed #e8c9a8}
+.sl151{display:flex;gap:8px;align-items:baseline;margin-top:5px;font-size:14.5px;line-height:1.45}.sc151{font-size:22px;font-weight:700;color:#c0392b;flex:none}
+.fs151{margin-top:8px;font-size:13px;line-height:1.45;text-align:left;opacity:.9;padding:6px 8px;border-top:1px dashed #0002}`;document.head.appendChild(st)})();
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
