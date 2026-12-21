@@ -7179,5 +7179,27 @@ function hm155(){const ap=$('#app');if(!ap||!ap.querySelector('.h85.t85-jp')||ap
  .cmp155 .h85-btns{flex-wrap:wrap;gap:4px!important}.cmp155 .h85-btns>*{font-size:11.5px!important;padding:4px 8px!important}
  .cmp155 .h85-side .small,.cmp155 .h85-side .tiny{font-size:11.5px!important}}`;document.head.appendChild(st)})();
 
+/* v156: N5/N4 – không bắt nhớ chữ Hán vượt cấp; phần chữ Hán khó gập vào "Tìm hiểu thêm" */
+const LVR156={n5:5,n4:4,n3:3,n2:2,n1:1};
+function wLv156(it){const p=String(it&&it.id||'').split(':')[0];return {jv:'n5',j4v:'n4',j3v:'n3',j2v:'n2',j1v:'n1'}[p]||null}
+function kLv156(c){try{const o=kjIdx147().by[c];return o?o.lv:'n1'}catch(e){return 'n1'}}
+function hard156(it){const wl=wLv156(it);if(wl!=='n5'&&wl!=='n4')return [];return [...new Set([...String(it.front||'')].filter(c=>/[一-龯]/.test(c)))].filter(c=>LVR156[kLv156(c)]<LVR156[wl])}
+{const _s=story151;story151=function(it,max){const L=_s(it,6);const H=hard156(it);return L.filter(([c])=>!H.includes(c)).slice(0,max||3)}}
+{const _h=hookHtml;hookHtml=function(it){const r=_h.apply(this,arguments);try{const H=hard156(it);if(!H.length)return r;const wl=wLv156(it).toUpperCase();
+ const d=document.createElement('div');d.innerHTML=r;const box=[];
+ d.querySelectorAll('.pic146 .pk146, .hv91, .kb91, .fam91').forEach(e=>box.push(e));
+ const pic=d.querySelector('.pic146');
+ const rd=it.reading&&it.reading!==it.front?it.reading:'';
+ const note=`<div class="nt156"><b>✅ Ở ${wl} bạn chỉ cần:</b> đọc được <span class="ja"><b>${esc(rd||it.front)}</b></span> và nhớ nghĩa <b>“${esc(it.back)}”</b>.<div class="small mute" style="margin-top:3px">Chữ Hán <span class="ja">${H.map(esc).join('・')}</span> thuộc cấp ${H.map(c=>kLv156(c).toUpperCase()).filter((v,i,a)=>a.indexOf(v)===i).join('/')} – chưa cần thuộc, sẽ học sau.</div></div>`;
+ const det=document.createElement('details');det.className='kx156';det.innerHTML=`<summary>🈶 Tìm hiểu thêm về chữ Hán <span class="tiny mute">(không bắt buộc)</span></summary>`;
+ box.forEach(e=>det.appendChild(e));
+ if(pic&&!pic.querySelector('.pw146'))pic.remove();
+ const first=d.firstElementChild;const tmp=document.createElement('div');tmp.innerHTML=note;
+ d.insertBefore(tmp.firstElementChild,d.firstChild);
+ const memo=d.querySelector('.memo91');if(memo)d.insertBefore(det,memo);else d.appendChild(det);
+ return d.innerHTML}catch(e){return r}}}
+(function(){const st=document.createElement('style');st.textContent=`.nt156{margin:10px 0;padding:10px 12px;border-radius:14px;background:#eefaf1;border:1.5px solid #bfe6c9;font-size:14.5px;line-height:1.5}
+.kx156{margin:10px 0;border:1.5px dashed #e3d3c3;border-radius:14px;padding:8px 12px;background:#fffdf9}.kx156>summary{cursor:pointer;font-weight:800;font-size:14px;color:#a0522d;list-style:none}.kx156>summary::-webkit-details-marker{display:none}.kx156>summary::before{content:'▸ ';}.kx156[open]>summary::before{content:'▾ '}.kx156[open]>summary{margin-bottom:8px}`;document.head.appendChild(st)})();
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
