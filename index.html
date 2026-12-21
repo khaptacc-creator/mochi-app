@@ -7201,5 +7201,37 @@ function hard156(it){const wl=wLv156(it);if(wl!=='n5'&&wl!=='n4')return [];retur
 (function(){const st=document.createElement('style');st.textContent=`.nt156{margin:10px 0;padding:10px 12px;border-radius:14px;background:#eefaf1;border:1.5px solid #bfe6c9;font-size:14.5px;line-height:1.5}
 .kx156{margin:10px 0;border:1.5px dashed #e3d3c3;border-radius:14px;padding:8px 12px;background:#fffdf9}.kx156>summary{cursor:pointer;font-weight:800;font-size:14px;color:#a0522d;list-style:none}.kx156>summary::-webkit-details-marker{display:none}.kx156>summary::before{content:'▸ ';}.kx156[open]>summary::before{content:'▾ '}.kx156[open]>summary{margin-bottom:8px}`;document.head.appendChild(st)})();
 
+/* v157: Furigana tự động cho mọi chữ Hán (bài học, câu hỏi, đề thi) – N5/N4 bật mặc định */
+const FG={d:null,ld:0,mx:8,ov:{'人':'ひと','毎':'まい','高':'たか','古':'ふる','多':'おお','一日中':'いちにちじゅう','一年中':'いちねんじゅう','世界中':'せかいじゅう','日本中':'にほんじゅう','午':'ご','曜':'よう','勉':'べん','買':'か','帰':'かえ','習':'なら','七時':'しちじ','九時':'くじ','四時':'よじ','四人':'よにん','七人':'しちにん','九人':'きゅうにん','四月':'しがつ','七月':'しちがつ','九月':'くがつ','四年':'よねん','一人':'ひとり','二人':'ふたり','一日':'ついたち','二日':'ふつか','三日':'みっか','四日':'よっか','五日':'いつか','六日':'むいか','七日':'なのか','八日':'ようか','九日':'ここのか','十日':'とおか','二十日':'はつか','一分':'いっぷん','三分':'さんぷん','四分':'よんぷん','六分':'ろっぷん','八分':'はっぷん','十分':'じゅっぷん','一本':'いっぽん','三本':'さんぼん','六本':'ろっぽん','八本':'はっぽん','十本':'じゅっぽん','一回':'いっかい','六回':'ろっかい','八回':'はっかい','十回':'じゅっかい','一階':'いっかい','三階':'さんがい','六階':'ろっかい','八階':'はっかい','一歳':'いっさい','八歳':'はっさい','十歳':'じゅっさい','二十歳':'はたち','何時':'なんじ','何人':'なんにん','何円':'なんえん','何回':'なんかい','何歳':'なんさい','何階':'なんがい','何月':'なんがつ','何日':'なんにち','何年':'なんねん','何本':'なんぼん','何枚':'なんまい','何曜日':'なんようび','何分':'なんぷん','何番':'なんばん','何語':'なにご','今日':'きょう','明日':'あした','昨日':'きのう','今朝':'けさ','今年':'ことし','大人':'おとな','上手':'じょうず','下手':'へた','一緒':'いっしょ','時計':'とけい'}};
+const FG_K=/[一-龯㐀-䶿々〆]/;
+function fgLoad(){if(FG.d||FG.ld)return;FG.ld=1;fetch('furi.json').then(r=>r.json()).then(j=>{FG.d=Object.assign(j,FG.ov);fgSoon()}).catch(()=>{FG.ld=0})}
+function fgCtxLv(){try{if(V&&V.view==='game'&&G){if(G.lv)return G.lv;const it=(G.qs&&G.qs[G.i])||(G.items&&G.items[0]);const p=String(it&&it.id||'').split(':')[0];const m={jv:'n5',kj:'n5',j4v:'n4',j4k:'n4',j3v:'n3',j3k:'n3',j2v:'n2',j2k:'n2',j1v:'n1',j1k:'n1'}[p];if(m)return m}
+ if(V&&V.view==='dr153')return DR.lv;if(V&&V.g){const g=goalBy(V.g);if(g)return g.id==='jlpt-n5'?'n5':g.target}const g=curGoal85('jp');if(g)return g.id==='jlpt-n5'?'n5':(g.target||'n5')}catch(e){}return 'n5'}
+function fgOn(){const m=S.furiMode||'auto';if(m==='off'||S.subj!=='jp')return false;if(m==='on')return true;const l=fgCtxLv();return l==='n5'||l==='n4'}
+function fgText(t){const D=FG.d;let out='',i=0,hit=0;while(i<t.length){const c=t[i];if(!FG_K.test(c)){let j=i;while(j<t.length&&!FG_K.test(t[j]))j++;out+=esc(t.slice(i,j));i=j;continue}
+ let done=0;for(let L=Math.min(FG.mx,t.length-i);L>=1;L--){const k=t.slice(i,i+L);let r=D[k];if(!r)continue;
+  if(k==='何'){const n=t[i+1]||'';r=/[でだのてとか]/.test(n)?'なん':'なに'}
+  out+=jaFuri(k,r,new Set());i+=L;hit=1;done=1;break}
+ if(!done){out+=esc(c);i++}}return hit?out:null}
+const FG_SKIP='ruby,rt,script,style,textarea,input,select,svg,u,.nf157,[data-nf],.kb91,.kc91,.sc151,.pk146,.kb147,.rr147,.rg147,.pe146,.fk146,header,.tabbar,.hv91';
+function fgDom(root){if(!root||!FG.d)return;const g=(typeof G!=='undefined'&&G)||null;const q=g&&g.Q&&g.Q[g.i];
+ if(V&&V.view==='kj147')return;if(g&&/meteor/i.test(g.mode||''))return;
+ const hint=[...root.querySelectorAll('.hint')].map(e=>e.textContent).join(' ');if(/Đọc đúng|cách đọc|Nghe cách đọc|Nghe từ tiếng Nhật|gõ lại|Hán tự/.test(hint))return;
+ const skipOpt=q&&(q.m==='mg2'||q.m==='mg1');
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const v=n.nodeValue;if(!v||!FG_K.test(v))return NodeFilter.FILTER_REJECT;const p=n.parentElement;if(!p||p.closest(FG_SKIP))return NodeFilter.FILTER_REJECT;if(skipOpt&&p.closest('.opt'))return NodeFilter.FILTER_REJECT;
+  if(v.trim().length===1&&!/\S\s*$/.test(p.textContent.replace(v,'')))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
+ const ns=[];while(w.nextNode())ns.push(w.currentNode);
+ ns.forEach(n=>{const h=fgText(n.nodeValue);if(!h)return;const s=document.createElement('span');s.className='fg157';s.dataset.kf=1;s.innerHTML=h;n.replaceWith(s)})}
+let fgT=0;function fgSoon(){if(fgT)return;fgT=requestAnimationFrame(()=>{fgT=0;try{if(!fgOn())return;if(!FG.d){fgLoad();return}const a=document.getElementById('app');fgObs.disconnect();fgDom(a);fgObs.observe(document.body,{childList:true,subtree:true,characterData:true})}catch(e){console.warn(e)}})}
+const fgObs=new MutationObserver(()=>fgSoon());fgObs.observe(document.body,{childList:true,subtree:true,characterData:true});
+{const _k=jaKnown;jaKnown=function(){try{if(fgOn())return new Set()}catch(e){}return _k.apply(this,arguments)}}
+const FG_LBL={auto:'Tự động (N5–N4)',on:'Luôn bật',off:'Tắt'};
+ACT.furiMode=()=>{const o=['auto','on','off'];S.furiMode=o[(o.indexOf(S.furiMode||'auto')+1)%3];save();toast('Furigana: '+FG_LBL[S.furiMode]);render()};
+{const _p=hm155;hm155=function(){_p.apply(this,arguments);try{const h=document.querySelector('.hm155 .hm-sec');if(h&&!h.querySelector('[data-act=furiMode]'))h.insertAdjacentHTML('beforeend',`<button class="btn ghost sm" data-act="furiMode" style="margin-left:auto">あ Furigana: ${FG_LBL[S.furiMode||'auto']}</button>`)}catch(e){}}}
+(function(){const st=document.createElement('style');st.textContent=`.hm155 .hm-sec{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fg157 ruby rt{font-size:.5em;font-weight:500;color:var(--mute);opacity:.9}.fg157{line-height:inherit}.card .fg157,.opt .fg157{line-height:1.9}.face.back .fg157 rt,.face.back ruby rt{color:rgba(255,255,255,.92)!important;font-size:.55em}.face.back .ex,.face.back [class*=ex]{line-height:2.1}`;document.head.appendChild(st)})();
+setTimeout(()=>{try{if(fgOn())fgLoad()}catch(e){}},300);
+
+{const _c=qCards;qCards=function(){const r=_c.apply(this,arguments);try{const it=G.qs[G.i];if(hard156(it).length)document.querySelectorAll('#fc .fk146').forEach(e=>e.remove())}catch(x){}return r}}
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
