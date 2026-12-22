@@ -7517,5 +7517,323 @@ body.gm163on{overflow:hidden}#gm163{position:fixed;inset:0;z-index:9000;backgrou
 .gmgot{margin:12px auto 4px;display:inline-block;background:#fff4d6;color:#8a5a00;font-weight:800;border-radius:99px;padding:6px 14px}
 .gmbtns{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}`;document.head.appendChild(st)})();
 
+/* v164: 🎮 Khu trò chơi kiểu arcade – 6 game hành động (Đánh quái, Bóng bay, Sushi, Ếch, Đua xe, Lật thẻ 3D) */
+const GA={cap:30};
+const GAMES164=[
+ {k:'boss',ic:'👹',t:'Đánh quái',d:'Trả lời nhanh để tung chiêu, hạ 5 con boss',c1:'#3a1c71',c2:'#d76d77',c3:'#ffaf7b'},
+ {k:'balloon',ic:'🎈',t:'Bắn bóng bay',d:'Bắn trúng bóng mang từ đúng trước khi bay mất',c1:'#1e3c72',c2:'#2a9df4',c3:'#7fe3ff'},
+ {k:'sushi',ic:'🍣',t:'Quán sushi',d:'Chọn đúng đĩa trên băng chuyền cho khách',c1:'#b3261e',c2:'#f7971e',c3:'#ffd200'},
+ {k:'frog',ic:'🐸',t:'Ếch qua sông',d:'Nhảy đúng lá sen, sai là… tõm!',c1:'#0b5345',c2:'#11998e',c3:'#38ef7d'},
+ {k:'race',ic:'🏎️',t:'Đua xe',d:'Đúng = tăng tốc. Về đích trước đối thủ!',c1:'#232526',c2:'#ff416c',c3:'#ff9a44'},
+ {k:'mem',ic:'🃏',t:'Lật thẻ 3D',d:'Nhớ vị trí, ghép 8 cặp thật nhanh',c1:'#4a00e0',c2:'#8e2de2',c3:'#f093fb'}];
+const GAB=k=>GAMES164.find(g=>g.k===k);
+/* ---------- tiện ích ---------- */
+function gaDay(){return gmToday163()}
+function gaBest(k,v){S.gaBest=S.gaBest||{};if(v!=null&&v>(S.gaBest[k]||0)){S.gaBest[k]=v;save();return true}return S.gaBest[k]||0}
+function gaSfx(t){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const T=AC.currentTime;
+ const tone=(f,d,ty,v,at,f2)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f,T+(at||0));if(f2)o.frequency.exponentialRampToValueAtTime(f2,T+(at||0)+d);g.gain.setValueAtTime(v||.15,T+(at||0));g.gain.exponentialRampToValueAtTime(.001,T+(at||0)+d);o.connect(g);g.connect(AC.destination);o.start(T+(at||0));o.stop(T+(at||0)+d+.02)};
+ const noise=(d,v,at)=>{const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=v||.25;s.connect(g);g.connect(AC.destination);s.start(T+(at||0))};
+ ({coin:()=>{tone(988,.08,'square',.08);tone(1319,.25,'square',.08,.08)},pop:()=>{noise(.12,.35);tone(600,.1,'triangle',.12,0,200)},
+  hit:()=>{noise(.15,.3);tone(220,.18,'sawtooth',.12,0,80)},bad:()=>{tone(180,.32,'sawtooth',.12,0,90)},jump:()=>tone(300,.22,'sine',.15,0,900),
+  splash:()=>{noise(.35,.3);tone(400,.3,'sine',.08,0,120)},boost:()=>{tone(200,.45,'sawtooth',.08,0,1200);noise(.3,.12)},
+  win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.12,i*.11)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',.12,i*.16)),
+  flip:()=>tone(700,.06,'triangle',.08),tick:()=>tone(1000,.04,'square',.05),go:()=>tone(880,.35,'square',.08)})[t]()}catch(e){}}
+function gaVib(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function gaPool(){const p=gmPool163();const f=p.filter(i=>[...String(i.front)].length<=8&&gaMean(i).length<=28&&!/[。？！?!]$/.test(i.front));return f.length>=8?f:p}
+function gaLab(i){return esc(i.front)}
+function gaMean(i){return esc(String(i.back).split(/[;；]/)[0])}
+function gaQ(n,aud){const p=GA.pool;let q;for(let t=0;t<20;t++){q=p[Math.floor(Math.random()*p.length)];if(q!==GA.lastQ)break}GA.lastQ=q;
+ const op=shuffle([q,...shuffle(p.filter(x=>x!==q&&x.front!==q.front&&gaMean(x)!==gaMean(q))).slice(0,(n||4)-1)]);
+ const au=aud&&q.speak&&Math.random()<.3;return {q,op,au,prompt:au?'🔊 Nghe và chọn':gaMean(q)}}
+function gaSay(q){try{if(q&&q.speak)say(q.speak,q.lang)}catch(e){}}
+/* ---------- khung & hiệu ứng ---------- */
+function gaHost(){clearInterval(GM163.tm);cancelAnimationFrame(GA.raf);clearTimeout(GA.to);let h=document.getElementById('ga164');if(!h){h=document.createElement('div');h.id='ga164';document.body.appendChild(h)}document.body.classList.add('gm163on');return h}
+function gaQuit(){cancelAnimationFrame(GA.raf);clearTimeout(GA.to);clearInterval(GA.iv);GA.run=0;const h=document.getElementById('ga164');if(h)h.remove();document.body.classList.remove('gm163on');try{render()}catch(e){}}
+function gaFloat(x,y,txt,cls){const st=GA.st;if(!st)return;const e=document.createElement('div');e.className='ga-fl '+(cls||'');e.style.left=x+'px';e.style.top=y+'px';e.innerHTML=txt;st.appendChild(e);setTimeout(()=>e.remove(),1100)}
+function gaBurst(x,y,cols,n,emo){const st=GA.st;if(!st)return;for(let i=0;i<(n||14);i++){const e=document.createElement('i');e.className='ga-pt';const a=Math.random()*Math.PI*2,d=40+Math.random()*70;
+ e.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;background:${emo?'none':cols[i%cols.length]};font-size:${emo?18:0}px`;if(emo)e.textContent=emo;st.appendChild(e);setTimeout(()=>e.remove(),800)}}
+function gaShake(){const st=GA.st;if(!st)return;st.classList.remove('ga-shk');void st.offsetWidth;st.classList.add('ga-shk')}
+function gaFlash(c){const st=GA.st;if(!st)return;const e=document.createElement('div');e.className='ga-flash';e.style.background=c;st.appendChild(e);setTimeout(()=>e.remove(),350)}
+function gaBanner(t,cls){const st=GA.st;if(!st)return;const e=document.createElement('div');e.className='ga-ban '+(cls||'');e.innerHTML=t;st.appendChild(e);setTimeout(()=>e.remove(),1300)}
+function gaRect(el){const r=el.getBoundingClientRect(),s=GA.st.getBoundingClientRect();return {x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2,w:r.width,h:r.height}}
+function gaHud(){const h=GA.hud;if(!h)return;const s=GA.s;h.innerHTML=`<span class="ga-sc">⭐ ${s.score|0}</span>${s.combo>=2?`<span class="ga-cb">🔥 x${s.combo}</span>`:''}${s.lives!=null?`<span class="ga-lv">${'❤️'.repeat(Math.max(0,s.lives))}${'🖤'.repeat(Math.max(0,(s.maxL||3)-s.lives))}</span>`:''}${s.extra||''}`}
+function gaFrame(k){const g=GAB(k);const h=gaHost();h.style.setProperty('--c1',g.c1);h.style.setProperty('--c2',g.c2);h.style.setProperty('--c3',g.c3);
+ h.innerHTML=`<div class="ga-top"><button class="ga-x" data-act="gaHub">‹</button><div class="ga-hud"></div><button class="ga-x" data-act="gaQuit">✕</button></div><div class="ga-st ga-${k}"></div>`;
+ GA.st=h.querySelector('.ga-st');GA.hud=h.querySelector('.ga-hud');return GA.st}
+/* ---------- sảnh trò chơi ---------- */
+function gaHub(){const h=gaHost();h.style.setProperty('--c1','#1b1040');h.style.setProperty('--c2','#3b1d7a');h.style.setProperty('--c3','#ff6fb5');const d=gaDay();const n=gaPool().length;
+ h.innerHTML=`<div class="ga-top"><span></span><div class="ga-hud"><span class="ga-sc">⚡ ${d.v}/${GA.cap} hôm nay</span></div><button class="ga-x" data-act="gaQuit">✕</button></div>
+ <div class="ga-hub"><div class="ga-hubt"><div class="ga-logo">ARCADE<span>MOCHI</span></div><div class="ga-hubs">Chơi bằng ${n} từ bạn đang học · mỗi game +1–5 ⚡ · tối đa ${GA.cap} ⚡/ngày</div></div>
+ <div class="ga-tiles">${GAMES164.map((g,i)=>`<button class="ga-tile" data-act="gaGo" data-k="${g.k}" style="--c1:${g.c1};--c2:${g.c2};--c3:${g.c3};animation-delay:${i*.06}s"><span class="ga-tic">${g.ic}</span><b>${g.t}</b><small>${g.d}</small><em>🏆 ${gaBest(g.k)}</em></button>`).join('')}</div></div>`}
+function gaIntro(k){if(gaPool().length<8){const h=gaHost();h.innerHTML=`<div class="ga-top"><button class="ga-x" data-act="gaHub">‹</button><span></span><button class="ga-x" data-act="gaQuit">✕</button></div><div class="ga-end"><div class="ga-endc"><div style="font-size:56px">📚</div><b>Cần học ít nhất 8 từ trong lộ trình để mở trò chơi.</b><div class="ga-btns"><button class="ga-btn" data-act="gaQuit">Về học tiếp</button></div></div></div>`;return}
+ GA.pool=gaPool();const g=GAB(k);const st=gaFrame(k);
+ st.innerHTML+=`<div class="ga-intro"><div class="ga-bigic">${g.ic}</div><div class="ga-ttl">${g.t}</div><div class="ga-how">${g.d}</div><div class="ga-bst">🏆 Kỷ lục: ${gaBest(k)}</div><button class="ga-play" data-act="gaStart" data-k="${k}">▶ CHƠI</button></div>`}
+function gaCount(cb){const st=GA.st;const e=document.createElement('div');e.className='ga-cnt';st.appendChild(e);let n=3;const t=()=>{if(n===0){e.textContent='BẮT ĐẦU!';gaSfx('go');setTimeout(()=>{e.remove();cb()},450);return}e.textContent=n;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');gaSfx('tick');n--;GA.to=setTimeout(t,650)};t()}
+function gaEnd(k,score,stars,xp,line){GA.run=0;cancelAnimationFrame(GA.raf);clearInterval(GA.iv);const rec=gaBest(k,Math.round(score));const got=xp>0?gmXP163(xp):0;gaSfx(stars?'win':'lose');if(stars>=2)try{confetti()}catch(e){}
+ const st=GA.st;const e=document.createElement('div');e.className='ga-end';
+ e.innerHTML=`<div class="ga-endc"><div class="ga-stars">${[1,2,3].map(i=>`<span class="${i<=stars?'on':''}" style="animation-delay:${.2+i*.22}s">★</span>`).join('')}</div>
+ <div class="ga-endt">${stars?(stars===3?'TUYỆT VỜI!':'HOÀN THÀNH!'):'THUA RỒI!'}</div><div class="ga-ends">${Math.round(score)}</div>${rec===true?'<div class="ga-rec">🏆 KỶ LỤC MỚI!</div>':`<div class="ga-mute">Kỷ lục: ${gaBest(k)}</div>`}
+ ${line?`<div class="ga-mute">${line}</div>`:''}<div class="ga-xp">${got?`+${got} ⚡ kinh nghiệm`:(xp>0?'Đã đủ 30 ⚡ trò chơi hôm nay':'Cố thêm chút để nhận ⚡ nhé!')}</div>
+ <div class="ga-btns"><button class="ga-btn" data-act="gaStart" data-k="${k}">↻ Chơi lại</button><button class="ga-btn gh" data-act="gaHub">Game khác</button></div></div>`;st.appendChild(e)}
+function gaWrong(q){try{mark(q,false)}catch(e){}}
+/* ---------- 1. ĐÁNH QUÁI ---------- */
+const BOSS164=[['🟢','Slime xanh',90],['👻','Ma trơi',120],['🦇','Dơi bóng đêm',150],['👹','Quỷ Oni',190],['🐉','Rồng lửa',240]];
+function gaBoss(){const st=GA.st;const pre=['jp','toeic','ielts','zh'].includes(S.subj)?S.subj:'jp';const s=GA.s={score:0,combo:0,stage:0,hp:100,maxL:null};
+ st.insertAdjacentHTML('beforeend',`<div class="bs-sky"><i></i><i></i><i></i></div><div class="bs-ground"></div>
+ <div class="bs-mon"><div class="bs-name"></div><div class="bs-bar"><i></i></div><div class="bs-emo"></div></div>
+ <div class="bs-hero"><img src="img/m/${pre}_s0.webp" alt=""><div class="bs-bar me"><i></i></div></div>
+ <div class="bs-panel"><div class="bs-timer"><i></i></div><div class="bs-q"></div><div class="bs-ops"></div></div>`);
+ const M=st.querySelector('.bs-mon'),E=M.querySelector('.bs-emo'),H=st.querySelector('.bs-hero'),TI=st.querySelector('.bs-timer i');
+ const setMon=()=>{const b=BOSS164[s.stage];s.mhp=s.mmax=b[2];E.textContent=b[0];M.querySelector('.bs-name').textContent=`Màn ${s.stage+1}/5 · ${b[1]}`;M.classList.remove('dead');M.classList.add('enter');setTimeout(()=>M.classList.remove('enter'),700);bars()};
+ const bars=()=>{M.querySelector('.bs-bar i').style.width=Math.max(0,s.mhp/s.mmax*100)+'%';H.querySelector('.bs-bar i').style.width=Math.max(0,s.hp)+'%';s.extra=`<span class="ga-lv">💖 ${Math.max(0,s.hp)}</span>`;gaHud()};
+ const T=()=>Math.max(4.5,9-s.stage*1.0);
+ const ask=()=>{if(!GA.run)return;const Q=s.Q=gaQ(4,true);s.lock=0;s.t0=performance.now();
+  st.querySelector('.bs-q').innerHTML=Q.au?`<button class="bs-au" data-act="gaA" data-v="au">🔊</button> Nghe và chọn từ đúng`:`Đâu là: <b>${Q.prompt}</b>?`;if(Q.au)gaSay(Q.q);
+  st.querySelector('.bs-ops').innerHTML=Q.op.map((o,i)=>`<button class="bs-op" data-act="gaA" data-v="${i}">${gaLab(o)}</button>`).join('')};
+ const shoot=(from,to,emo,cls,cb)=>{const a=gaRect(from),b=gaRect(to);const p=document.createElement('div');p.className='bs-proj '+cls;p.textContent=emo;p.style.left=a.x+'px';p.style.top=a.y+'px';st.appendChild(p);
+  requestAnimationFrame(()=>{p.style.transform=`translate(${b.x-a.x}px,${b.y-a.y}px) rotate(540deg) scale(1.3)`});setTimeout(()=>{p.remove();cb(b)},380)};
+ const monAtk=(why)=>{s.lock=1;s.combo=0;gaSfx('bad');M.classList.add('lunge');setTimeout(()=>M.classList.remove('lunge'),400);
+  shoot(E,H,'🔥','fire',b=>{s.hp-=22;gaShake();gaFlash('rgba(255,0,0,.35)');gaVib(120);gaFloat(b.x,b.y-30,'-22','dmg me');H.classList.add('hurt');setTimeout(()=>H.classList.remove('hurt'),400);bars();
+   if(s.hp<=0){H.classList.add('ko');return setTimeout(()=>gaEnd('boss',s.score,s.stage>=4?2:s.stage>=2?1:0,s.stage,`Hạ ${s.stage}/5 boss`),900)}setTimeout(ask,why==='w'?1100:500)})};
+ GA.onA=(v,el)=>{if(v==='au')return gaSay(s.Q.q);if(s.lock||!GA.run)return;s.lock=1;const Q=s.Q,ok=Q.op[+v]===Q.q;const bs=st.querySelectorAll('.bs-op');bs[Q.op.indexOf(Q.q)].classList.add('ok');
+  if(!ok){el.classList.add('no');gaWrong(Q.q);gaFloat(gaRect(el).x,gaRect(el).y,gaMean(Q.q),'hint');return monAtk('w')}
+  const sec=(performance.now()-s.t0)/1000;s.combo++;const crit=sec<2.5;let dmg=Math.round(24+Math.max(0,(T()-sec))*3)*(s.combo>=3?1.5:1)*(crit?1.4:1)|0;gaSfx('coin');gaSay(Q.q);
+  H.classList.add('atk');setTimeout(()=>H.classList.remove('atk'),300);
+  shoot(H.querySelector('img'),E,crit?'💥':'⭐','star',b=>{gaSfx('hit');s.mhp-=dmg;s.score+=dmg;M.classList.add('hit');setTimeout(()=>M.classList.remove('hit'),300);gaBurst(b.x,b.y,['#ffd54f','#ff8a65','#fff'],16);
+   gaFloat(b.x,b.y-40,(crit?'CHÍ MẠNG! ':'')+'-'+dmg,crit?'dmg crit':'dmg');if(s.combo>=3)gaFloat(b.x,b.y+20,'COMBO x'+s.combo,'cb');bars();
+   if(s.mhp<=0){M.classList.add('dead');gaBurst(b.x,b.y,['#ffd54f','#e040fb','#40c4ff','#69f0ae'],40);gaSfx('win');s.stage++;s.score+=100;s.hp=Math.min(100,s.hp+25);gaBanner('HẠ GỤC! 🎉');bars();
+    if(s.stage>=5)return setTimeout(()=>gaEnd('boss',s.score+s.hp*3,3,5,'Hạ cả 5 boss!'),1400);return setTimeout(()=>{setMon();ask()},1500)}setTimeout(ask,350)})};
+ const loop=()=>{if(!GA.run)return;if(!s.lock){const f=(performance.now()-s.t0)/1000/T();TI.style.width=Math.min(100,f*100)+'%';TI.classList.toggle('dan',f>.7);if(f>=1){const bs=st.querySelectorAll('.bs-op');bs[s.Q.op.indexOf(s.Q.q)].classList.add('ok');gaWrong(s.Q.q);gaBanner('HẾT GIỜ!','sm');monAtk('w')}}GA.raf=requestAnimationFrame(loop)};
+ setMon();ask();loop()}
+/* ---------- 2. BẮN BÓNG BAY ---------- */
+function gaBalloon(){const st=GA.st;const s=GA.s={score:0,combo:0,lives:3,wave:0,bl:[]};const COL=['#ff5c8a','#ffb300','#4fc3f7','#7c4dff','#66bb6a','#ff7043'];
+ st.insertAdjacentHTML('beforeend',`<div class="bl-sun"></div><div class="bl-cl c1">☁️</div><div class="bl-cl c2">☁️</div><div class="bl-cl c3">☁️</div><div class="bl-hill"></div><div class="bl-prompt"></div>`);
+ const P=st.querySelector('.bl-prompt');
+ const wave=()=>{if(!GA.run)return;s.wave++;const Q=s.Q=gaQ(4,true);s.done=0;P.innerHTML=Q.au?`<button class="bs-au" data-act="gaA" data-v="au">🔊</button> Bắn bóng có từ bạn nghe`:`Bắn bóng có từ: <b>${Q.prompt}</b>`;if(Q.au)gaSay(Q.q);P.classList.remove('in');void P.offsetWidth;P.classList.add('in');
+  const W=st.clientWidth,Hh=st.clientHeight,cols=shuffle([0,1,2,3]);const sp=Math.min(150,78+s.wave*5);
+  Q.op.forEach((o,i)=>{const e=document.createElement('button');e.className='bl-b';e.dataset.act='gaA';e.dataset.v=i;const c=COL[(s.wave+i)%COL.length];e.style.setProperty('--bc',c);e.innerHTML=`<span class="bl-lab">${gaLab(o)}</span><i class="bl-k"></i><svg class="bl-s" width="20" height="60"><path d="M10 0 Q2 15 10 30 T10 60" stroke="#fff8" fill="none" stroke-width="1.5"/></svg>`;
+   st.appendChild(e);const b={e,o,x:(cols[i]+.5)*W/4,y:Hh-60+Math.random()*90+i*22,v:sp*(0.85+Math.random()*.3),ph:Math.random()*6,c};s.bl.push(b)})};
+ const clear=(cb)=>{s.bl.forEach(b=>{b.v=520;b.fly=1});setTimeout(()=>{s.bl.forEach(b=>b.e.remove());s.bl=[];cb&&cb()},550)};
+ const lose=(why)=>{s.lives--;s.combo=0;gaShake();gaVib(100);gaSfx('bad');gaHud();const cb=s.bl.find(b=>b.o===s.Q.q);if(cb)cb.e.classList.add('glow');gaWrong(s.Q.q);
+  if(s.lives<=0){s.lock=1;return setTimeout(()=>clear(()=>gaEnd('balloon',s.score,s.score>=450?3:s.score>=250?2:s.score>=100?1:0,Math.min(5,Math.floor(s.score/90)),`${s.wave-1} lượt bóng`)),700)}
+  s.lock=1;setTimeout(()=>clear(()=>{s.lock=0;wave()}),why==='miss'?200:800)};
+ GA.onA=(v,el)=>{if(v==='au')return gaSay(s.Q.q);if(s.lock||!GA.run)return;const b=s.bl.find(x=>x.e===el.closest('.bl-b'));if(!b||b.dead)return;const r=gaRect(b.e);
+  if(b.o===s.Q.q){b.dead=1;s.lock=1;s.combo++;const pts=10*Math.min(5,s.combo);s.score+=pts;gaSfx('pop');setTimeout(()=>gaSfx('coin'),80);gaSay(b.o);b.e.classList.add('pop');gaBurst(r.x,r.y,[b.c,'#fff','#ffe082'],18);gaFloat(r.x,r.y-30,'+'+pts,'pts');if(s.combo>=3)gaFloat(r.x,r.y+10,'🔥 COMBO x'+s.combo,'cb');gaHud();
+   setTimeout(()=>{b.e.remove();clear(()=>{s.lock=0;wave()})},250)}
+  else{b.dead=1;b.e.classList.add('pop','bad');gaBurst(r.x,r.y,['#555','#999'],10);gaFloat(r.x,r.y-20,gaMean(b.o),'hint');lose('w')}};
+ let lt=performance.now();const loop=t=>{if(!GA.run)return;const dt=Math.min(.05,(t-lt)/1000);lt=t;
+  s.bl.forEach(b=>{if(b.dead&&!b.fly)return;b.y-=b.v*dt;b.ph+=dt*2;b.e.style.transform=`translate(${b.x-48+Math.sin(b.ph)*14}px,${b.y}px) rotate(${Math.sin(b.ph)*5}deg)`});
+  if(!s.lock){const c=s.bl.find(b=>b.o===s.Q.q);if(c&&c.y<-150)lose('miss')}GA.raf=requestAnimationFrame(loop)};
+ gaHud();wave();GA.raf=requestAnimationFrame(loop)}
+/* ---------- 3. QUÁN SUSHI ---------- */
+function gaSushi(){const st=GA.st;const s=GA.s={score:0,combo:0,lives:3,served:0,pl:[]};const CUS=['🐱','🐶','🐼','🦊','🐻','🐰','🐯','🐨'],FOOD=['🍣','🍤','🍙','🍱','🥟','🍡','🍥','🍘'];
+ st.insertAdjacentHTML('beforeend',`<div class="su-noren"><span>寿</span><span>司</span></div><div class="su-cus"><div class="su-bub"></div><div class="su-face"></div><div class="su-pat"><i></i></div></div><div class="su-counter"></div><div class="su-belt"><div class="su-tr"></div></div><div class="su-tip">Chạm vào đĩa đúng món khách gọi</div>`);
+ const C=st.querySelector('.su-cus'),F=C.querySelector('.su-face'),B=C.querySelector('.su-bub'),PI=C.querySelector('.su-pat i'),BT=st.querySelector('.su-belt');
+ const PAT=()=>Math.max(7,15-s.served*.5),SPD=()=>Math.min(170,95+s.served*5);
+ const newCus=()=>{if(!GA.run)return;const Q=s.Q=gaQ(4,true);s.p0=performance.now();s.lock=0;F.textContent=CUS[s.served%CUS.length];C.classList.remove('leave','happy','angry');C.classList.add('come');setTimeout(()=>C.classList.remove('come'),500);
+  B.innerHTML=Q.au?`<button class="bs-au" data-act="gaA" data-v="au">🔊</button>`:`Cho tôi: <b>${Q.prompt}</b>`;if(Q.au)gaSay(Q.q);s.need=0};
+ const spawn=()=>{const Q=s.Q;if(!Q)return;s.need++;let o;if(s.need%3===0||!s.pl.some(p=>p.o===Q.q))o=Math.random()<.6?Q.q:Q.op[Math.floor(Math.random()*4)];else o=Q.op[Math.floor(Math.random()*4)];if(!s.pl.some(p=>p.o===Q.q)&&s.need>=2)o=Q.q;
+  const e=document.createElement('button');e.className='su-pl';e.dataset.act='gaA';e.dataset.v='p';e.innerHTML=`<span class="su-f">${FOOD[Math.floor(Math.random()*FOOD.length)]}</span><span class="su-lab">${gaLab(o)}</span>`;BT.appendChild(e);s.pl.push({e,o,x:-130})};
+ const leave=(ang)=>{s.lock=1;C.classList.add(ang?'angry':'happy');F.textContent=ang?'😾':'😻';setTimeout(()=>{C.classList.add('leave');setTimeout(()=>{if(GA.run)newCus()},450)},ang?700:500)};
+ const lose=()=>{s.lives--;s.combo=0;gaSfx('bad');gaShake();gaVib(100);gaHud();gaWrong(s.Q.q);if(s.lives<=0){GA.run=0;setTimeout(()=>gaEnd('sushi',s.score,s.served>=16?3:s.served>=10?2:s.served>=5?1:0,Math.min(5,Math.floor(s.served/3)),`Phục vụ ${s.served} khách`),800)}};
+ GA.onA=(v,el)=>{if(v==='au')return gaSay(s.Q.q);if(s.lock||!GA.run)return;const p=s.pl.find(x=>x.e===el.closest('.su-pl'));if(!p||p.dead)return;const r=gaRect(p.e);
+  if(p.o===s.Q.q){p.dead=1;s.combo++;s.served++;const bonus=Math.round(Math.max(0,1-(performance.now()-s.p0)/1000/PAT())*20);const pts=10+bonus+(s.combo>=3?10:0);s.score+=pts;gaSfx('coin');gaSay(p.o);
+   const c=gaRect(F);p.e.style.transition='transform .35s ease-in,opacity .35s';p.e.style.transform=`translate(${p.x}px,0) translate(${c.x-r.x}px,${c.y-r.y}px) scale(.4)`;p.e.style.opacity='.2';setTimeout(()=>{p.e.remove();s.pl=s.pl.filter(x=>x!==p)},360);
+   gaFloat(c.x,c.y-50,'+'+pts+' 💰','pts');gaBurst(c.x,c.y,null,8,'💰');if(s.combo>=3)gaFloat(c.x,c.y+40,'🔥 x'+s.combo,'cb');gaHud();leave(false)}
+  else{p.dead=1;p.e.classList.add('drop');gaFloat(r.x,r.y-40,gaMean(p.o),'hint');setTimeout(()=>{p.e.remove();s.pl=s.pl.filter(x=>x!==p)},500);F.textContent='😾';C.classList.add('angry');setTimeout(()=>{if(!s.lock){C.classList.remove('angry');F.textContent=CUS[s.served%CUS.length]}},500);s.p0-=PAT()*1000*.3;s.combo=0;gaSfx('bad');gaShake();gaHud()}};
+ let lt=performance.now(),nx=0;const loop=t=>{if(!GA.run)return;const dt=Math.min(.05,(t-lt)/1000);lt=t;const W=BT.clientWidth;
+  const last=s.pl[s.pl.length-1];if(!s.lock&&(!last||last.x>14)&&t>nx){spawn();nx=t+300}
+  s.pl.forEach(p=>{if(p.dead)return;p.x+=SPD()*dt;p.e.style.transform=`translateX(${p.x}px)`;if(p.x>W+20){p.dead=1;p.e.remove()}});s.pl=s.pl.filter(p=>!(p.dead&&!p.e.isConnected));
+  if(!s.lock&&s.Q){const f=(performance.now()-s.p0)/1000/PAT();PI.style.width=Math.max(0,100-f*100)+'%';PI.classList.toggle('dan',f>.7);if(f>=1){lose();if(GA.run)leave(true)}}GA.raf=requestAnimationFrame(loop)};
+ gaHud();newCus();GA.raf=requestAnimationFrame(loop)}
+/* ---------- 4. ẾCH QUA SÔNG ---------- */
+function gaFrog(){const st=GA.st;const s=GA.s={score:0,combo:0,lives:3,rows:0};
+ st.insertAdjacentHTML('beforeend',`<div class="fr-water"></div><div class="fr-bank"></div><div class="fr-prompt"></div><div class="fr-row"></div><div class="fr-home"><div class="fr-pad me"></div></div><div class="fr-frog">🐸</div><div class="fr-time"><i></i></div><div class="fr-dist"></div>`);
+ const P=st.querySelector('.fr-prompt'),R=st.querySelector('.fr-row'),FG=st.querySelector('.fr-frog'),TI=st.querySelector('.fr-time i'),D=st.querySelector('.fr-dist');
+ const T=()=>Math.max(3.8,8-s.rows*.22);
+ const row=()=>{if(!GA.run)return;const Q=s.Q=gaQ(3,true);s.lock=0;s.t0=performance.now();P.innerHTML=Q.au?`<button class="bs-au" data-act="gaA" data-v="au">🔊</button> Nhảy lên lá có từ bạn nghe`:`Nhảy lên lá: <b>${Q.prompt}</b>`;if(Q.au)gaSay(Q.q);
+  R.innerHTML=Q.op.map((o,i)=>`<button class="fr-pad" data-act="gaA" data-v="${i}" style="animation-delay:${-i*1.3}s"><span>${gaLab(o)}</span></button>`).join('');R.classList.remove('in');void R.offsetWidth;R.classList.add('in');D.textContent=`🏁 ${s.rows} lá`};
+ const jumpTo=(el,ok)=>{const a=gaRect(FG),b=gaRect(el);FG.style.setProperty('--jx',(b.x-a.x)+'px');FG.style.setProperty('--jy',(b.y-a.y)+'px');FG.classList.remove('jump','sink');void FG.offsetWidth;FG.classList.add('jump');gaSfx('jump');
+  setTimeout(()=>{if(ok){gaBurst(b.x,b.y,['#b2ff59','#fff'],10);st.querySelector('.fr-water').classList.add('scroll');setTimeout(()=>{st.querySelector('.fr-water').classList.remove('scroll');FG.classList.remove('jump');row()},420)}
+   else{el.classList.add('sink');FG.classList.add('sink');gaSfx('splash');gaBurst(b.x,b.y,null,10,'💦');setTimeout(()=>{FG.classList.remove('jump','sink');if(s.lives<=0)return gaEnd('frog',s.score,s.rows>=20?3:s.rows>=12?2:s.rows>=5?1:0,Math.min(5,Math.floor(s.rows/4)),`Vượt ${s.rows} lá sen`);row()},900)}},480)};
+ const fail=()=>{s.lives--;s.combo=0;gaVib(120);gaHud();gaWrong(s.Q.q);const pads=R.querySelectorAll('.fr-pad');pads[s.Q.op.indexOf(s.Q.q)].classList.add('glow')};
+ GA.onA=(v,el)=>{if(v==='au')return gaSay(s.Q.q);if(s.lock||!GA.run)return;s.lock=1;const o=s.Q.op[+v];
+  if(o===s.Q.q){s.rows++;s.combo++;const pts=10+Math.round(Math.max(0,T()-(performance.now()-s.t0)/1000)*2)+(s.combo>=3?5:0);s.score+=pts;gaSay(o);gaFloat(gaRect(el).x,gaRect(el).y-50,'+'+pts,'pts');if(s.combo>=3&&s.combo%3===0)gaBanner('🔥 COMBO x'+s.combo,'sm');gaHud();jumpTo(el,true)}
+  else{gaFloat(gaRect(el).x,gaRect(el).y-50,gaMean(o),'hint');fail();jumpTo(el,false)}};
+ const loop=()=>{if(!GA.run)return;if(!s.lock&&s.Q){const f=(performance.now()-s.t0)/1000/T();TI.style.width=Math.max(0,100-f*100)+'%';TI.classList.toggle('dan',f>.7);if(f>=1){s.lock=1;fail();gaBanner('🐊 CÁ SẤU TỚI!','sm');gaSfx('bad');gaShake();setTimeout(()=>{if(s.lives<=0)return gaEnd('frog',s.score,s.rows>=20?3:s.rows>=12?2:s.rows>=5?1:0,Math.min(5,Math.floor(s.rows/4)),`Vượt ${s.rows} lá sen`);row()},1000)}}GA.raf=requestAnimationFrame(loop)};
+ gaHud();row();loop()}
+/* ---------- 5. ĐUA XE ---------- */
+function gaRace(){const st=GA.st;S.gaRaceLv=S.gaRaceLv||1;const lv=S.gaRaceLv;const s=GA.s={score:0,combo:0,me:0,ai:0,v:0,lock:0,spin:0,ok:0,lv};
+ const AIT=Math.max(38,70-lv*5);
+ st.insertAdjacentHTML('beforeend',`<div class="rc-track"><span class="rc-ic me">🏎️</span><span class="rc-ic ai">🚙</span><span class="rc-fin">🏁</span></div><div class="rc-sky"><i>🏙️</i><i>🌳</i><i>🏢</i><i>🌳</i><i>🏬</i></div>
+ <div class="rc-road"><div class="rc-lines"></div><div class="rc-car ai"><span>🚙</span></div><div class="rc-car me"><span>🏎️</span><i class="rc-fire">🔥</i></div></div><div class="rc-lv">Giải đua cấp ${lv}</div><div class="bs-panel rc-panel"><div class="bs-q"></div><div class="bs-ops three"></div></div>`);
+ const ME=st.querySelector('.rc-car.me'),AI=st.querySelector('.rc-car.ai'),LN=st.querySelector('.rc-lines'),SK=st.querySelector('.rc-sky'),IM=st.querySelector('.rc-ic.me'),IA=st.querySelector('.rc-ic.ai');
+ const ask=()=>{if(!GA.run)return;const Q=s.Q=gaQ(3,true);s.lock=0;s.t0=performance.now();st.querySelector('.bs-q').innerHTML=Q.au?`<button class="bs-au" data-act="gaA" data-v="au">🔊</button> Nghe và chọn`:`<b>${Q.prompt}</b>`;if(Q.au)gaSay(Q.q);
+  st.querySelector('.bs-ops').innerHTML=Q.op.map((o,i)=>`<button class="bs-op" data-act="gaA" data-v="${i}">${gaLab(o)}</button>`).join('')};
+ GA.onA=(v,el)=>{if(v==='au')return gaSay(s.Q.q);if(s.lock||!GA.run)return;s.lock=1;const Q=s.Q,ok=Q.op[+v]===Q.q;st.querySelectorAll('.bs-op')[Q.op.indexOf(Q.q)].classList.add('ok');
+  if(ok){const sec=(performance.now()-s.t0)/1000;s.combo++;s.ok++;const b=Math.max(4,9-sec)+(s.combo>=3?2:0);s.v+=b;s.score+=10+Math.round(b*2);gaSfx('boost');gaSay(Q.q);ME.classList.add('nitro');setTimeout(()=>ME.classList.remove('nitro'),900);const r=gaRect(ME);gaFloat(r.x,r.y-50,sec<2.5?'NITRO! 🔥':'+tốc độ','pts');setTimeout(ask,350)}
+  else{el.classList.add('no');gaWrong(Q.q);s.combo=0;s.v=Math.max(0,s.v-4);s.spin=1;ME.classList.add('spin');gaSfx('bad');gaShake();setTimeout(()=>{ME.classList.remove('spin');s.spin=0;ask()},1100)}gaHud()};
+ let lt=performance.now(),off=0;const loop=t=>{if(!GA.run)return;const dt=Math.min(.05,(t-lt)/1000);lt=t;
+  s.v=Math.max(0,s.v-dt*2.2);const my=(s.spin?0.3:1.2)+s.v*0.42;s.me+=my*dt;s.ai+=100/AIT*dt*(0.9+0.2*Math.sin(t/1700));
+  off=(off+(my*40)*dt)%80;LN.style.backgroundPosition=`${-off*6}px 0`;SK.style.transform=`translateX(${-(s.me*30)%400}px)`;
+  const W=st.clientWidth;const rel=Math.max(-.42,Math.min(.42,(s.me-s.ai)/25));ME.style.left=(50+rel*100)+'%';AI.style.left='50%';
+  IM.style.left=Math.min(100,s.me)+'%';IA.style.left=Math.min(100,s.ai)+'%';s.extra=`<span class="ga-lv">🏎️ ${Math.min(100,s.me)|0}% · 🚙 ${Math.min(100,s.ai)|0}%</span>`;if(Math.random()<.05)gaHud();
+  if(s.me>=100||s.ai>=100){const win=s.me>=s.ai;GA.run=0;s.score+=win?150+Math.round((s.me-s.ai)*5):0;gaBanner(win?'🏆 VỀ NHẤT!':'😵 VỀ NHÌ!');if(win)S.gaRaceLv=Math.min(7,lv+1);save();
+   return setTimeout(()=>gaEnd('race',s.score,win?(s.me-s.ai>15?3:s.me-s.ai>5?2:1):0,win?(s.me-s.ai>15?5:4):1,win?`Thắng giải cấp ${lv} → mở cấp ${Math.min(7,lv+1)}`:`Đúng ${s.ok} câu · thử lại nhé`),1200)}
+  GA.raf=requestAnimationFrame(loop)};gaHud();ask();GA.raf=requestAnimationFrame(loop)}
+/* ---------- 6. LẬT THẺ 3D ---------- */
+function gaMem(){const st=GA.st;const it=shuffle(GA.pool).slice(0,8);const cards=shuffle(it.flatMap((x,j)=>[{j,t:gaLab(x),ja:1},{j,t:gaMean(x)}]));const s=GA.s={score:0,combo:0,mv:0,open:[],done:new Set(),t0:performance.now(),it,cards};
+ st.insertAdjacentHTML('beforeend',`<div class="mm-grid">${cards.map((c,i)=>`<button class="mm-c" data-act="gaA" data-v="${i}" style="animation-delay:${i*.04}s"><div class="mm-in"><div class="mm-bk">❀</div><div class="mm-fr ${c.ja?'ja':''}">${c.t}</div></div></button>`).join('')}</div>`);
+ const els=[...st.querySelectorAll('.mm-c')];
+ GA.onA=(v)=>{v=+v;if(s.lock||s.open.includes(v)||s.done.has(cards[v].j))return;s.open.push(v);els[v].classList.add('fl');gaSfx('flip');if(cards[v].ja)gaSay(it[cards[v].j]);
+  if(s.open.length===2){s.mv++;const [a,b]=s.open;if(cards[a].j===cards[b].j){s.done.add(cards[a].j);s.combo++;const pts=20*Math.min(4,s.combo);s.score+=pts;s.open=[];[a,b].forEach(i=>els[i].classList.add('ok'));const r=gaRect(els[b]);gaSfx('coin');gaBurst(r.x,r.y,['#ffd54f','#f48fb1','#b388ff'],14);gaFloat(r.x,r.y-30,'+'+pts,'pts');
+    if(s.done.size===8){const sec=(performance.now()-s.t0)/1000;s.score+=Math.max(0,Math.round(120-sec));return setTimeout(()=>gaEnd('mem',s.score,s.mv<=12?3:s.mv<=16?2:1,s.mv<=12?4:s.mv<=16?3:2,`${s.mv} lượt · ${Math.round(sec)} giây`),700)}}
+   else{s.combo=0;s.lock=1;gaSfx('bad');setTimeout(()=>{[a,b].forEach(i=>els[i].classList.remove('fl'));s.open=[];s.lock=0},900)}}gaHud()};
+ GA.iv=setInterval(()=>{s.extra=`<span class="ga-lv">⏱ ${Math.round((performance.now()-s.t0)/1000)}s · ${s.mv} lượt</span>`;gaHud()},500)}
+const GAF={boss:gaBoss,balloon:gaBalloon,sushi:gaSushi,frog:gaFrog,race:gaRace,mem:gaMem};
+ACT.gaHub=()=>gaHub();ACT.gaQuit=()=>gaQuit();ACT.gaGo=d=>gaIntro(d.k);
+ACT.gaStart=d=>{GA.pool=gaPool();if(GA.pool.length<8)return gaIntro(d.k);gaFrame(d.k);GA.s={score:0};gaHud();GA.run=1;GA.onA=null;GA.k=d.k;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}gaCount(()=>{if(GA.run)GAF[d.k]()})};
+ACT.gaA=(d,el)=>{if(GA.onA)GA.onA(d.v,el)};
+ACT.gmOpen=ACT.gmMenu=()=>gaHub();ACT.gmGo=d=>gaIntro(GAF[d.k]?d.k:'boss');
+gmHome163=function(){const ap=$('#app');if(!ap||!V||V.view!=='home'||ap.querySelector('.gm163s'))return;const d=gaDay();
+ const html=`<div class="gm163s ga-home"><div class="ga-hhead"><div><b>🎮 Arcade Mochi</b><small>Học mà chơi · +${d.v}/${GA.cap} ⚡ hôm nay</small></div><button class="ga-hall" data-act="gaHub">Tất cả ›</button></div>
+ <div class="ga-hrow">${GAMES164.map((g,i)=>`<button class="ga-htile" data-act="gaGo" data-k="${g.k}" style="--c1:${g.c1};--c2:${g.c2};--c3:${g.c3}"><span class="ga-hic" style="animation-delay:${-i*.5}s">${g.ic}</span><b>${g.t}</b><em>🏆 ${gaBest(g.k)}</em></button>`).join('')}</div></div>`;
+ const gt=[...ap.querySelectorAll('.hm-sec')].find(h=>/Giải trí|Trò chơi/.test(h.textContent));
+ if(gt)gt.insertAdjacentHTML('afterend',html);else{const a=ap.querySelector('.hm155')||ap.querySelector('.h85-grid');a?a.insertAdjacentHTML('afterend',html):ap.insertAdjacentHTML('beforeend',html)}};
+(function(){const st=document.createElement('style');st.textContent=`
+#ga164{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 0%,var(--c3) 0%,var(--c2) 35%,var(--c1) 100%);color:#fff;overflow:hidden;font-family:inherit;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#ga164 button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+.ga-top{position:absolute;left:0;right:0;top:0;z-index:50;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+.ga-x{width:40px;height:40px;border-radius:14px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:20px;font-weight:800;backdrop-filter:blur(6px);cursor:pointer;flex:none}
+.ga-hud{flex:1;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;font-weight:900}
+.ga-hud span{background:rgba(0,0,0,.28);border-radius:99px;padding:5px 12px;font-size:14px;text-shadow:0 1px 2px #0006}.ga-cb{background:linear-gradient(90deg,#ff6a00,#ee0979)!important;animation:gaPulse .6s infinite alternate}
+.ga-st{position:absolute;inset:0;overflow:hidden}.ga-shk{animation:gaShk .35s}
+@keyframes gaShk{20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,5px)}}
+@keyframes gaPulse{to{transform:scale(1.08)}}
+.ga-fl{position:absolute;z-index:60;transform:translate(-50%,-50%);font-weight:900;font-size:22px;pointer-events:none;white-space:nowrap;text-shadow:0 2px 0 #0005,0 0 12px #0004;animation:gaFl 1.1s ease-out forwards}
+.ga-fl.pts{color:#fff59d;font-size:26px}.ga-fl.cb{color:#ffab40;font-size:18px}.ga-fl.dmg{color:#fff;font-size:30px;-webkit-text-stroke:1.5px #d50000}.ga-fl.crit{color:#ffeb3b;font-size:34px;-webkit-text-stroke:1.5px #bf360c}.ga-fl.me{color:#ff5252;-webkit-text-stroke:0}
+.ga-fl.hint{font-size:15px;background:#000a;border-radius:10px;padding:4px 10px;color:#fff}
+@keyframes gaFl{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-170%) scale(1)}}
+.ga-pt{position:absolute;z-index:55;width:9px;height:9px;border-radius:50%;pointer-events:none;animation:gaPt .8s ease-out forwards}
+@keyframes gaPt{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.ga-flash{position:absolute;inset:0;z-index:58;pointer-events:none;animation:gaFa .35s forwards}@keyframes gaFa{to{opacity:0}}
+.ga-ban{position:absolute;left:50%;top:38%;z-index:62;transform:translate(-50%,-50%);font-size:40px;font-weight:900;white-space:nowrap;color:#fff;-webkit-text-stroke:2px #6a1b9a;text-shadow:0 5px 0 #4a148c,0 0 30px #fff8;animation:gaBan 1.3s forwards;pointer-events:none}
+.ga-ban.sm{font-size:28px}@keyframes gaBan{0%{transform:translate(-50%,-50%) scale(0) rotate(-12deg)}20%{transform:translate(-50%,-50%) scale(1.2) rotate(3deg)}30%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+.ga-cnt{position:absolute;left:50%;top:45%;z-index:70;transform:translate(-50%,-50%);font-size:110px;font-weight:900;color:#fff;-webkit-text-stroke:3px #0004;text-shadow:0 8px 0 #0003}.ga-cnt.pop{animation:gaCnt .6s}
+@keyframes gaCnt{0%{transform:translate(-50%,-50%) scale(2.4);opacity:0}40%{transform:translate(-50%,-50%) scale(.9);opacity:1}}
+/* sảnh */
+.ga-hub{position:absolute;inset:0;overflow:auto;padding:70px 14px 30px}.ga-hubt{text-align:center;margin-bottom:16px}
+.ga-logo{font-size:40px;font-weight:900;letter-spacing:2px;line-height:1;color:#fff;text-shadow:0 4px 0 #ff2e93,0 8px 22px #ff2e9399;font-style:italic}.ga-logo span{display:block;font-size:20px;letter-spacing:10px;color:#ffe066;text-shadow:0 2px 0 #c2185b}
+.ga-hubs{opacity:.85;font-size:13px;margin-top:8px}
+.ga-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:680px;margin:0 auto}@media(min-width:700px){.ga-tiles{grid-template-columns:repeat(3,1fr)}}
+.ga-tile{position:relative;border:0;border-radius:22px;padding:16px 12px 14px;min-height:178px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:4px;cursor:pointer;overflow:hidden;
+ background:linear-gradient(150deg,var(--c3),var(--c2) 55%,var(--c1));box-shadow:0 6px 0 rgba(0,0,0,.25),0 12px 24px rgba(0,0,0,.3);animation:gaIn .45s backwards;transition:transform .12s}
+.ga-tile:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}.ga-tile::after{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.15)}
+.ga-tic{font-size:54px;filter:drop-shadow(0 4px 4px #0004);animation:gaBob 2s ease-in-out infinite}.ga-tile b{font-size:18px;font-weight:900;text-shadow:0 2px 0 #0003}.ga-tile small{font-size:12px;opacity:.92;line-height:1.35}
+.ga-tile em{font-style:normal;margin-top:auto;font-size:12px;font-weight:800;background:rgba(0,0,0,.25);border-radius:99px;padding:3px 9px;align-self:flex-start}
+@keyframes gaIn{from{opacity:0;transform:translateY(20px) scale(.9)}}@keyframes gaBob{50%{transform:translateY(-6px) rotate(-4deg)}}
+.ga-intro{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;background:rgba(0,0,0,.35);backdrop-filter:blur(3px)}
+.ga-bigic{font-size:110px;filter:drop-shadow(0 10px 12px #0006);animation:gaBob 1.6s ease-in-out infinite}.ga-ttl{font-size:36px;font-weight:900;-webkit-text-stroke:1px #0003;text-shadow:0 4px 0 #0004}.ga-how{max-width:320px;opacity:.95}.ga-bst{font-weight:800;color:#ffe066}
+.ga-play{margin-top:14px;border:0;border-radius:99px;padding:16px 46px;font-size:22px;font-weight:900;color:#5d2a00;background:linear-gradient(180deg,#ffe066,#ffb300);box-shadow:0 6px 0 #c77800,0 12px 24px #0006;cursor:pointer;animation:gaPulse .8s infinite alternate}
+.ga-end{position:absolute;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(10,0,30,.55);backdrop-filter:blur(4px);animation:gaFa2 .3s}@keyframes gaFa2{from{opacity:0}}
+.ga-endc{background:linear-gradient(180deg,#fff,#f3e8ff);color:#3b1d5e;border-radius:28px;padding:22px 20px;width:min(340px,88vw);text-align:center;box-shadow:0 10px 0 #0003,0 20px 50px #0008;animation:gaIn .4s}
+.ga-stars{font-size:52px;letter-spacing:4px;line-height:1}.ga-stars span{color:#ddd;display:inline-block}.ga-stars span.on{color:#ffc107;text-shadow:0 3px 0 #e65100;animation:gaStar .5s backwards}
+@keyframes gaStar{from{transform:scale(0) rotate(-180deg)}70%{transform:scale(1.4)}}
+.ga-endt{font-size:26px;font-weight:900;margin-top:6px;color:#7b1fa2}.ga-ends{font-size:48px;font-weight:900;color:#e91e63;line-height:1.1}.ga-rec{display:inline-block;background:#ffeb3b;color:#7a4f00;font-weight:900;border-radius:99px;padding:4px 12px;animation:gaPulse .5s infinite alternate}
+.ga-mute{color:#7e6a95;font-size:13px;margin-top:4px}.ga-xp{margin:12px auto 0;display:inline-block;background:linear-gradient(90deg,#ffe066,#ffb300);color:#5d2a00;font-weight:900;border-radius:99px;padding:7px 16px}
+.ga-btns{display:flex;gap:10px;justify-content:center;margin-top:16px}.ga-btn{border:0;border-radius:16px;padding:12px 18px;font-weight:900;font-size:16px;color:#fff;background:linear-gradient(180deg,#ec407a,#c2185b);box-shadow:0 5px 0 #880e4f;cursor:pointer}.ga-btn.gh{background:linear-gradient(180deg,#9575cd,#5e35b1);box-shadow:0 5px 0 #311b92}
+.bs-au{border:0;background:#fff3;color:#fff;border-radius:50%;width:38px;height:38px;font-size:20px;cursor:pointer;vertical-align:middle}
+/* đánh quái */
+.ga-boss{background:linear-gradient(180deg,#1a0b3d 0%,#4a1c6b 45%,#a03b6b 70%,#e07a5f 100%)}
+.bs-sky i{position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;box-shadow:40px 60px #fff,120px 30px #fffa,200px 90px #fff,300px 50px #fff8,80px 140px #fff6,260px 160px #fff,340px 120px #fffa,20px 200px #fff7;animation:gaTw 2s infinite alternate}
+.bs-sky i:nth-child(2){left:30%;top:20px;animation-delay:.7s}.bs-sky i:nth-child(3){left:60%;top:50px;animation-delay:1.3s}@keyframes gaTw{to{opacity:.3}}
+.bs-ground{position:absolute;left:-10%;right:-10%;bottom:28%;height:120px;background:radial-gradient(ellipse at 50% 0,#6d3b7a,#2b1240 70%);border-radius:50% 50% 0 0}
+.bs-mon{position:absolute;right:8%;top:15%;width:46%;text-align:center;z-index:5}.bs-emo{font-size:min(28vw,150px);line-height:1.1;filter:drop-shadow(0 0 25px #ff4081aa) drop-shadow(0 10px 6px #0006);animation:gaBob 1.8s ease-in-out infinite}
+.bs-name{font-weight:900;font-size:14px;text-shadow:0 2px 0 #0006}.bs-bar{height:12px;background:#0006;border-radius:9px;overflow:hidden;margin:4px auto 6px;width:90%;border:2px solid #fff6}.bs-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff1744,#ff9100);transition:width .3s}
+.bs-bar.me i{background:linear-gradient(90deg,#00e676,#76ff03)}
+.bs-mon.hit .bs-emo{animation:gaHit .3s;filter:brightness(3) drop-shadow(0 0 30px #fff)}@keyframes gaHit{30%{transform:translateX(16px) rotate(8deg) scale(.92)}}
+.bs-mon.lunge .bs-emo{animation:gaLunge .4s}@keyframes gaLunge{40%{transform:translate(-40px,20px) scale(1.2)}}
+.bs-mon.dead .bs-emo{animation:gaDie .9s forwards}@keyframes gaDie{to{transform:scale(0) rotate(360deg);opacity:0}}.bs-mon.enter .bs-emo{animation:gaEnter .7s}@keyframes gaEnter{from{transform:translateY(-200px) scale(.3);opacity:0}}
+.bs-hero{position:absolute;left:5%;top:41%;width:34%;max-width:170px;z-index:6}.bs-hero img{width:100%;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 4px #ff80ab,0 10px 20px #0007;animation:gaBob 2.2s ease-in-out infinite;background:#fff}
+.bs-hero.atk img{animation:gaAtk .3s}@keyframes gaAtk{50%{transform:translateX(24px) rotate(10deg) scale(1.08)}}.bs-hero.hurt img{animation:gaHurt .4s;filter:sepia(1) saturate(5) hue-rotate(-50deg)}@keyframes gaHurt{30%{transform:translateX(-14px) rotate(-8deg)}}
+.bs-hero.ko img{transform:rotate(90deg);filter:grayscale(1);transition:.5s}
+.bs-proj{position:absolute;z-index:30;font-size:40px;transform-origin:center;transition:transform .38s cubic-bezier(.4,-0.3,.6,1);margin:-24px 0 0 -20px;pointer-events:none}.bs-proj.fire{font-size:46px}
+.bs-panel{position:absolute;left:0;right:0;bottom:0;z-index:20;padding:12px 12px max(14px,env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(0,0,0,.55) 25%);}
+.bs-timer{height:8px;border-radius:9px;background:#0006;overflow:hidden;margin:0 auto 8px;max-width:520px}.bs-timer i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd54f,#ff6d00)}.bs-timer i.dan,.fr-time i.dan,.su-pat i.dan{background:#ff1744;animation:gaPulse .3s infinite alternate}
+.bs-q{text-align:center;font-size:17px;margin-bottom:10px;text-shadow:0 2px 2px #0008}.bs-q b{font-size:20px;color:#ffe066}
+.bs-ops{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:0 auto}.bs-ops.three{grid-template-columns:1fr 1fr 1fr}
+.bs-op{border:0;border-radius:16px;min-height:60px;padding:8px;font-size:20px;font-weight:900;color:#3b1d5e;background:linear-gradient(180deg,#fff,#e8dcff);box-shadow:0 5px 0 #7e57c2;cursor:pointer;transition:transform .08s}
+.bs-op:active{transform:translateY(3px);box-shadow:0 2px 0 #7e57c2}.bs-op.ok{background:linear-gradient(180deg,#b9f6ca,#69f0ae);box-shadow:0 5px 0 #00a152}.bs-op.no{background:linear-gradient(180deg,#ffcdd2,#ff8a80);box-shadow:0 5px 0 #c62828;animation:gaShk .3s}
+/* bóng bay */
+.ga-balloon{background:linear-gradient(180deg,#4facfe 0%,#8fd3fe 55%,#c2f0ff 100%)}
+.bl-sun{position:absolute;right:10%;top:12%;width:80px;height:80px;border-radius:50%;background:radial-gradient(#fff59d,#ffca28);box-shadow:0 0 60px #fff59d}
+.bl-cl{position:absolute;font-size:70px;opacity:.95;animation:gaCl 26s linear infinite}.bl-cl.c1{top:18%}.bl-cl.c2{top:40%;font-size:50px;animation-duration:34s;animation-delay:-12s}.bl-cl.c3{top:62%;font-size:90px;animation-duration:40s;animation-delay:-25s}
+@keyframes gaCl{from{left:-25%}to{left:110%}}
+.bl-hill{position:absolute;left:-20%;right:-20%;bottom:-60px;height:180px;background:radial-gradient(ellipse at 30% 0,#7ed957,#3fa34d);border-radius:50% 50% 0 0;z-index:1}
+.bl-prompt,.fr-prompt{position:absolute;left:12px;right:12px;top:62px;z-index:25;text-align:center;background:rgba(255,255,255,.92);color:#1d3557;border-radius:18px;padding:10px 12px;font-size:16px;box-shadow:0 6px 0 #0002}
+.bl-prompt b,.fr-prompt b{font-size:20px;color:#e63946}.bl-prompt .bs-au,.fr-prompt .bs-au,.su-bub .bs-au{background:#e63946}.bl-prompt.in{animation:gaIn .35s}
+.bl-b{position:absolute;left:0;top:0;width:96px;height:118px;border:0;padding:0;background:none;z-index:10;cursor:pointer}
+.bl-b::before{content:'';position:absolute;left:0;top:0;width:96px;height:112px;border-radius:50% 50% 48% 48%/55% 55% 45% 45%;background:radial-gradient(circle at 32% 28%,#fff9 0 10%,transparent 26%),radial-gradient(circle at 50% 60%,var(--bc),color-mix(in srgb,var(--bc),#000 25%));box-shadow:inset -8px -10px 0 #0001}
+.bl-k{position:absolute;left:42px;top:108px;width:12px;height:10px;background:var(--bc);clip-path:polygon(50% 0,100% 100%,0 100%)}.bl-s{position:absolute;left:38px;top:116px}
+.bl-lab{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;width:96px;height:104px;padding:6px;font-size:17px;font-weight:900;color:#fff;text-shadow:0 2px 0 #0005,0 0 6px #0006;line-height:1.15;word-break:break-word}
+.bl-b.pop::before{animation:gaPop .25s forwards}.bl-b.pop .bl-lab,.bl-b.pop .bl-k,.bl-b.pop .bl-s{opacity:0}@keyframes gaPop{to{transform:scale(1.6);opacity:0}}
+.bl-b.glow::before{box-shadow:0 0 0 5px #fff,0 0 30px 8px #ffeb3b}
+/* sushi */
+.ga-sushi{background:linear-gradient(180deg,#fde7c8 0%,#f6d2a2 40%,#8d5524 40.2%,#6b3e1a 100%)}
+.su-noren{position:absolute;left:0;right:0;top:54px;height:46px;display:flex;justify-content:center;gap:6px;z-index:2}.su-noren span{width:56px;background:#c62828;color:#fff;font-size:26px;font-weight:900;text-align:center;line-height:46px;border-radius:0 0 10px 10px;box-shadow:0 4px 0 #8e0000}
+.su-cus{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:5;text-align:center;width:min(320px,86%)}.su-face{font-size:100px;line-height:1;filter:drop-shadow(0 6px 4px #0004)}
+.su-cus.come{animation:gaCome .5s}.su-cus.leave{animation:gaLeave .45s forwards}.su-cus.happy .su-face{animation:gaJoy .5s}.su-cus.angry .su-face{animation:gaShk .4s}
+@keyframes gaCome{from{transform:translateX(150%)}}@keyframes gaLeave{to{transform:translateX(-250%);opacity:0}}@keyframes gaJoy{50%{transform:translateY(-24px) scale(1.15)}}
+.su-bub{position:relative;background:#fff;color:#4e342e;border-radius:18px;padding:10px 14px;font-size:16px;margin-bottom:8px;box-shadow:0 5px 0 #0002}.su-bub b{font-size:20px;color:#c62828}
+.su-bub::after{content:'';position:absolute;left:50%;bottom:-10px;margin-left:-10px;border:10px solid transparent;border-top-color:#fff;border-bottom:0}
+.su-pat{height:10px;background:#0003;border-radius:9px;overflow:hidden;margin-top:6px}.su-pat i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#43a047,#c0ca33)}
+.su-counter{position:absolute;left:0;right:0;top:calc(40% - 14px);height:28px;background:linear-gradient(180deg,#d7a86e,#a0703c);z-index:4;box-shadow:0 6px 10px #0005}
+.su-belt{position:absolute;left:0;right:0;top:58%;height:120px;background:#37474f;border-top:8px solid #90a4ae;border-bottom:8px solid #90a4ae;z-index:3;overflow:hidden}
+.su-tr{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#455a64 0 30px,#37474f 30px 60px);animation:gaBelt 1s linear infinite}@keyframes gaBelt{to{background-position:60px 0}}
+.su-pl{position:absolute;left:0;top:8px;width:120px;height:100px;border:0;padding:0;cursor:pointer;background:radial-gradient(ellipse at 50% 70%,#fff 0 58%,#e0e0e0 60%,#bdbdbd 64%,transparent 66%);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.su-f{font-size:40px;line-height:1;filter:drop-shadow(0 3px 2px #0004)}.su-lab{margin-top:2px;background:#fff;color:#3e2723;font-weight:900;font-size:15px;padding:2px 8px;border-radius:9px;box-shadow:0 2px 0 #0003;max-width:116px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.su-pl.drop{transition:transform .5s ease-in,opacity .5s;opacity:0}.su-tip{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));text-align:center;font-weight:800;color:#ffe0b2;font-size:14px}
+/* ếch */
+.ga-frog{background:#0277bd}.fr-water{position:absolute;inset:0;background:radial-gradient(circle at 20% 30%,#4fc3f7 0 6%,transparent 7%) 0 0/140px 120px,radial-gradient(circle at 70% 70%,#29b6f6 0 5%,transparent 6%) 0 0/110px 100px,linear-gradient(180deg,#0288d1,#01579b);animation:gaWave 6s linear infinite}
+.fr-water.scroll{animation:gaWave 6s linear infinite,gaScroll .42s}@keyframes gaWave{to{background-position:140px 120px,-110px 100px,0 0}}@keyframes gaScroll{50%{filter:brightness(1.15)}}
+.fr-bank{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,#8bc34a,#558b2f);border-radius:40% 40% 0 0/30px 30px 0 0}
+.fr-row{position:absolute;left:0;right:0;top:34%;display:flex;justify-content:space-around;z-index:5;padding:0 6px}.fr-row.in .fr-pad{animation:gaIn .4s backwards,gaDrift 4s ease-in-out infinite}
+.fr-pad{width:30%;max-width:130px;aspect-ratio:1;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 40% 35%,#9ccc65,#558b2f 70%);box-shadow:0 8px 0 #1b5e20aa,inset 0 -6px 0 #0002;position:relative;clip-path:polygon(50% 50%,58% 0,100% 0,100% 100%,0 100%,0 0,42% 0);display:flex;align-items:center;justify-content:center}
+.fr-pad span{background:#fffde7;color:#1b5e20;font-weight:900;font-size:17px;padding:4px 8px;border-radius:12px;box-shadow:0 3px 0 #0003;max-width:92%;word-break:break-word}
+@keyframes gaDrift{50%{transform:translate(8px,6px) rotate(6deg)}}.fr-pad.sink{animation:gaSink .8s forwards!important}@keyframes gaSink{to{transform:scale(.2) translateY(40px);opacity:0}}.fr-pad.glow{box-shadow:0 0 0 5px #fff,0 0 30px 10px #ffeb3b}
+.fr-home{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:120px;z-index:4}.fr-home .fr-pad{width:120px;max-width:none}
+.fr-frog{position:absolute;left:50%;bottom:calc(9% + 30px);transform:translateX(-50%);font-size:64px;z-index:15;filter:drop-shadow(0 6px 3px #0005)}
+.fr-frog.jump{animation:gaJump .48s ease-in-out forwards}@keyframes gaJump{0%{transform:translate(-50%,0)}50%{transform:translate(calc(-50% + var(--jx)*.5),calc(var(--jy)*.5 - 90px)) scale(1.35)}100%{transform:translate(calc(-50% + var(--jx)),var(--jy))}}
+.fr-frog.sink{animation:gaJumpSink .9s forwards}@keyframes gaJumpSink{0%{transform:translate(calc(-50% + var(--jx)),var(--jy))}100%{transform:translate(calc(-50% + var(--jx)),calc(var(--jy) + 40px)) scale(.2);opacity:0}}
+.fr-time{position:absolute;left:20px;right:20px;top:calc(62px + 74px);height:10px;background:#0005;border-radius:9px;overflow:hidden;z-index:25}.fr-time i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c6ff00,#76ff03)}
+.fr-dist{position:absolute;right:14px;bottom:3%;font-weight:900;font-size:18px;color:#fff;text-shadow:0 2px 0 #1b5e20;z-index:6}
+/* đua xe */
+.ga-race{background:linear-gradient(180deg,#ff9a8b 0%,#ff6a88 30%,#ff99ac 52%)}
+.rc-track{position:absolute;left:56px;right:56px;top:66px;height:14px;background:#0004;border-radius:9px;z-index:10}.rc-ic{position:absolute;top:-14px;font-size:22px;transform:translateX(-50%) scaleX(-1);transition:left .2s}.rc-ic.ai{top:6px;font-size:18px}.rc-fin{position:absolute;right:-24px;top:-10px;font-size:24px}
+.rc-lv{position:absolute;left:0;right:0;top:96px;text-align:center;font-weight:900;font-size:15px;text-shadow:0 2px 0 #0004}
+.rc-sky{position:absolute;left:0;bottom:56%;display:flex;gap:70px;font-size:64px;width:200%;padding-left:20px;opacity:.9}
+.rc-road{position:absolute;left:0;right:0;top:44%;height:170px;background:linear-gradient(180deg,#8d8d8d 0 6px,#424242 6px calc(100% - 6px),#8d8d8d calc(100% - 6px));z-index:5}
+.rc-lines{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:repeating-linear-gradient(90deg,#fff 0 40px,transparent 40px 80px)}
+.rc-car{position:absolute;transform:translateX(-50%);transition:left .25s;font-size:70px;line-height:1}.rc-car span{display:inline-block;transform:scaleX(-1)}.rc-car.ai{top:6px}.rc-car.me{top:84px}
+.rc-car.me span{animation:gaRum .15s infinite alternate}@keyframes gaRum{to{transform:scaleX(-1) translateY(-2px)}}
+.rc-fire{position:absolute;left:-30px;top:22px;font-size:34px;font-style:normal;opacity:0;transform:rotate(-90deg)}.rc-car.nitro .rc-fire{opacity:1;animation:gaPulse .1s infinite alternate}
+.rc-car.spin span{animation:gaSpin .55s 2 linear}@keyframes gaSpin{to{transform:scaleX(-1) rotate(360deg)}}
+/* lật thẻ */
+.ga-mem{background:linear-gradient(160deg,#4a00e0,#8e2de2 60%,#f093fb)}
+.mm-grid{position:absolute;left:10px;right:10px;top:64px;bottom:14px;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:8px;max-width:560px;margin:0 auto;perspective:900px}
+.mm-c{border:0;padding:0;background:none;cursor:pointer;animation:gaIn .4s backwards}.mm-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s}
+.mm-c.fl .mm-in,.mm-c.ok .mm-in{transform:rotateY(180deg)}.mm-bk,.mm-fr{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px}
+.mm-bk{background:repeating-linear-gradient(45deg,#ff4081 0 10px,#f50057 10px 20px);color:#fff;font-size:30px;border:3px solid #fff;box-shadow:0 5px 0 #0003}
+.mm-fr{transform:rotateY(180deg);background:#fff;color:#4a148c;font-weight:900;font-size:13.5px;line-height:1.2;border:3px solid #e1bee7;word-break:break-word}.mm-fr.ja{font-size:19px}
+.mm-c.ok .mm-fr{background:linear-gradient(180deg,#b9f6ca,#69f0ae);border-color:#fff;animation:gaJoy .5s}
+/* trang chủ */
+.ga-home{margin:6px 0 14px;border-radius:24px;padding:14px 12px;background:radial-gradient(120% 120% at 100% 0,#ff6fb5,#6a3cc9 45%,#1b1040);color:#fff;box-shadow:0 8px 24px #3b1d7a55;position:relative;overflow:hidden}
+.ga-home::before{content:'';position:absolute;inset:0;background:radial-gradient(#fff3 1px,transparent 1.5px) 0 0/18px 18px;opacity:.5}
+.ga-hhead{position:relative;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.ga-hhead b{font-size:19px;font-weight:900;display:block;font-style:italic;text-shadow:0 2px 0 #ff2e93}.ga-hhead small{opacity:.85;font-size:12px}
+.ga-hall{border:0;background:#fff;color:#6a3cc9;font-weight:900;border-radius:99px;padding:7px 14px;cursor:pointer}
+.ga-hrow{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}@media(min-width:760px){.ga-hrow{grid-template-columns:repeat(6,1fr)}}
+.ga-htile{border:0;border-radius:18px;padding:10px 4px 8px;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(150deg,var(--c3),var(--c2) 55%,var(--c1));box-shadow:0 4px 0 #0004;transition:transform .1s}
+.ga-htile:active{transform:translateY(3px);box-shadow:0 1px 0 #0004}.ga-hic{font-size:38px;filter:drop-shadow(0 3px 3px #0004);animation:gaBob 2s ease-in-out infinite}.ga-htile b{font-size:13px;font-weight:900;text-shadow:0 1px 0 #0004}.ga-htile em{font-style:normal;font-size:10.5px;font-weight:800;background:#0003;border-radius:99px;padding:1px 7px}`;document.head.appendChild(st)})();
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
