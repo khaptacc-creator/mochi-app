@@ -8623,5 +8623,869 @@ const st=document.createElement('style');st.textContent=`.mw-ih.e-hurt image{fil
 ['chibi_m','chibi_f','p_atk','p_skill','e_happy','e_cheer','e_sad'].forEach(k=>{const i=new Image();i.src=IM+k+'.webp'});
 })();
 
+/* ===== v169: Japanese Life – 日本での生活 (RPG mô phỏng cuộc sống) ===== */
+/* Japanese Life – dữ liệu NPC, địa điểm, tình huống 1–10
+ Node: [ja, vi, biểu cảm, choices|null, opts]   Choice: [ja, vi, next, chất lượng 0-2, hiệu ứng "f2t1m1c1", opts]
+ {漢字|かな} = furigana. Hiệu ứng: f thân thiết, t tin tưởng, m quen biết, c tự tin. */
+const JL_NPC={
+ yuki:{n:'Yuki',jn:'山田ユキ',v:'F',role:'Sinh viên ĐH, bạn hỗ trợ (buddy) ở trường tiếng Nhật',bg:'Sinh viên năm 3 ở Tokyo, thích anime, âm nhạc và cà phê',sty:'Thân thiện, lịch sự nhẹ (です/ます), dần dần thân mật',like:['anime','âm nhạc','cà phê'],pers:['vui vẻ','tò mò','nhiệt tình'],sch:{m:'station',a:'cafe',e:'park'},look:{hair:'#7a4a2a',style:'long',eye:'#6b3f22',cloth:'#f7c6d3',acc:'clip',skin:'#ffe3d2'}},
+ tanaka:{n:'Bà Tanaka',jn:'田中さん',v:'W',role:'Hàng xóm lớn tuổi ở căn hộ bên cạnh',bg:'Sống ở khu này 40 năm, rất chu đáo, hơi nói nhanh',sty:'Lịch sự, ấm áp, hay dặn dò',like:['trồng hoa','nấu ăn'],pers:['tốt bụng','chu đáo'],sch:{m:'apart',a:'shotengai',e:'apart'},look:{hair:'#d9d9de',style:'bun',eye:'#5a4632',cloth:'#9bb7a3',acc:'glasses',skin:'#ffe1cc',old:1}},
+ ishii:{n:'Anh Ishii',jn:'石井さん',v:'M',role:'Nhân viên công ty bất động sản',bg:'Làm nghề môi giới 8 năm, nói kính ngữ chuẩn mực',sty:'Kính ngữ phục vụ khách',like:['bóng chày'],pers:['nghiêm túc','tận tâm'],sch:{m:'fudosan',a:'fudosan',e:'fudosan'},look:{hair:'#2b2b33',style:'short',eye:'#3a2a20',cloth:'#2f3b59',acc:'tie',skin:'#ffdcc4'}},
+ mika:{n:'Mika',jn:'店員ミカ',v:'T',role:'Nhân viên quán cà phê "Mochi Café"',bg:'Làm thêm ở quán cà phê, rất thích pha latte art',sty:'Ngôn ngữ phục vụ (いらっしゃいませ, 〜でございます)',like:['latte art','bánh ngọt'],pers:['dễ thương','nhanh nhẹn'],sch:{m:'cafe',a:'cafe',e:'cafe'},look:{hair:'#3b2a22',style:'pony',eye:'#4a3020',cloth:'#7b5a44',acc:'apron',skin:'#ffe4d4'}},
+ kenta:{n:'Kenta',jn:'店員ケンタ',v:'M',role:'Nhân viên cửa hàng tiện lợi',bg:'Sinh viên làm ca ở konbini, nói nhanh theo đúng mẫu câu',sty:'Mẫu câu konbini',like:['game'],pers:['nhanh nhẹn','hơi ngại'],sch:{m:'konbini',a:'konbini',e:'konbini'},look:{hair:'#5a3b26',style:'messy',eye:'#3a2a20',cloth:'#4aa36b',acc:'cap',skin:'#ffdcc4'}},
+ satou:{n:'Trưởng phòng Satō',jn:'佐藤部長',v:'M',role:'Trưởng phòng của bạn ở công ty',bg:'Nghiêm khắc nhưng công bằng, coi trọng báo cáo – liên lạc – thảo luận (報連相)',sty:'Lịch sự, ngắn gọn; bạn cần dùng kính ngữ',like:['golf','trà xanh'],pers:['nghiêm khắc','công bằng'],sch:{m:'office',a:'office',e:'office'},look:{hair:'#3d3d44',style:'side',eye:'#2e2620',cloth:'#2a2f3d',acc:'tie',skin:'#f8d6bd',old:1}},
+ aoi:{n:'Aoi',jn:'青木アオイ',v:'F',role:'Đồng nghiệp cùng phòng',bg:'Vào công ty trước bạn 2 năm, hay giúp đỡ người mới',sty:'Lịch sự thân thiện, đôi khi thân mật',like:['du lịch','ramen'],pers:['hoạt bát','tốt bụng'],sch:{m:'office',a:'office',e:'shotengai'},look:{hair:'#1f1c2b',style:'bob',eye:'#2e2a40',cloth:'#e8eef8',acc:'lanyard',skin:'#ffe3d2'}},
+ mori:{n:'Nhân viên ga Mori',jn:'駅員の森さん',v:'M',role:'Nhân viên nhà ga',bg:'Làm ở ga 10 năm, rất rành các tuyến tàu',sty:'Lịch sự phục vụ',like:['tàu hỏa'],pers:['bình tĩnh','tận tình'],sch:{m:'station',a:'station',e:'station'},look:{hair:'#2b2b33',style:'short',eye:'#3a2a20',cloth:'#21406b',acc:'hat',skin:'#f8d6bd'}},
+ haru:{n:'Haru',jn:'春斗',v:'M',role:'Chàng trai người Nhật hay chạy bộ ở công viên',bg:'Lập trình viên, muốn học tiếng Việt, thích bóng đá và chụp ảnh',sty:'Thân mật (thể ngắn) khi đã quen',like:['bóng đá','chụp ảnh','chạy bộ'],pers:['cởi mở','hài hước'],sch:{m:'park',a:'office',e:'park'},look:{hair:'#4a3020',style:'messy',eye:'#3a2a20',cloth:'#5aa0d8',acc:'',skin:'#ffdcc4'}},
+ rina:{n:'Rina',jn:'受付のリナ',v:'T',role:'Nhân viên lễ tân (tiệm tóc / cửa hàng điện máy)',bg:'Nhân viên lễ tân chuyên nghiệp',sty:'Kính ngữ phục vụ',like:['làm đẹp'],pers:['chuyên nghiệp'],sch:{m:'denki',a:'denki',e:'denki'},look:{hair:'#c98a4b',style:'long',eye:'#6b4a2a',cloth:'#ffffff',acc:'scarf',skin:'#ffe4d4'}},
+ obasan:{n:'Người qua đường',jn:'通行人',v:'W',role:'Một người phụ nữ đi đường',bg:'Người dân địa phương',sty:'Lịch sự',like:[],pers:['tốt bụng'],sch:{m:'shotengai',a:'shotengai',e:'park'},look:{hair:'#6b4a35',style:'bob',eye:'#4a3828',cloth:'#c9a3d9',acc:'bag',skin:'#ffe1cc'}},
+};
+/* Khu & địa điểm. lock = chưa mở ở bản này */
+const JL_DIST=[
+ {k:'res',n:'Khu dân cư',jn:'住宅街',d:'Nhà ở, hàng xóm, cuộc sống thường ngày',sc:'res',pl:['apart','fudosan']},
+ {k:'shop',n:'Khu mua sắm',jn:'商店街',d:'Quán cà phê, cửa hàng, siêu thị',sc:'shop',pl:['cafe','konbini','denki','shotengai']},
+ {k:'biz',n:'Khu văn phòng',jn:'オフィス街',d:'Công ty, văn phòng, công việc',sc:'office',pl:['office']},
+ {k:'tra',n:'Khu nhà ga',jn:'駅前',d:'Ga tàu, xe buýt, quầy hỏi đáp',sc:'station',pl:['station']},
+ {k:'soc',n:'Khu giao lưu',jn:'公園',d:'Công viên, lễ hội, nơi gặp gỡ',sc:'park',pl:['park']},
+ {k:'edu',n:'Khu học đường',jn:'学園',d:'Trường học, thư viện, câu lạc bộ',sc:'school',pl:[],lock:'Mở ở giai đoạn sau'},
+];
+const JL_PLACE={apart:{n:'Căn hộ Sakura',jn:'さくらアパート',sc:'room',d:'res'},fudosan:{n:'Bất động sản Mochi',jn:'もち不動産',sc:'realtor',d:'res'},
+ cafe:{n:'Mochi Café',jn:'もちカフェ',sc:'cafe',d:'shop'},konbini:{n:'Cửa hàng tiện lợi',jn:'コンビニ',sc:'konbini',d:'shop'},denki:{n:'Điện máy & tiệm tóc',jn:'電気屋・美容院',sc:'shopin',d:'shop'},shotengai:{n:'Phố mua sắm',jn:'商店街',sc:'street',d:'shop'},
+ office:{n:'Công ty Mochi Tech',jn:'もちテック',sc:'office',d:'biz'},station:{n:'Ga Sakura',jn:'さくら駅',sc:'station',d:'tra'},park:{n:'Công viên ven sông',jn:'川沿いの公園',sc:'park',d:'soc'}};
+const JL_GROUP=['Bắt đầu cuộc sống','Cuộc sống thường ngày','Công việc','Quan hệ xã hội','Tình huống bất ngờ'];
+const JL_SC=[];function JLS(id,o){o.id=id;JL_SC.push(o)}
+
+/* ===== Nhóm 1 – Bắt đầu cuộc sống ===== */
+JLS('s01',{g:0,t:'Giới thiệu bản thân',pl:'station',npc:'yuki',lv:'N5',goal:'Gặp Yuki – bạn hỗ trợ – ở ga và giới thiệu bản thân',req:[],
+voc:[['留学生','りゅうがくせい','du học sinh'],['初めて','はじめて','lần đầu'],['緊張','きんちょう','hồi hộp'],['案内','あんない','hướng dẫn, dẫn đường'],['楽しみ','たのしみ','mong chờ']],
+gr:[['〜から来ました','Tôi đến từ ~ (nói quê quán)'],['〜は初めてですか','~ có phải lần đầu không?'],['いえいえ、まだまだです','Câu khiêm tốn khi được khen']],
+n:{
+a:['あの…すみません、{留学生|りゅうがくせい}の{方|かた}ですか？','À… xin lỗi, bạn có phải là du học sinh không?','n',[
+ ['はい、そうです。はじめまして！','Vâng, đúng vậy. Rất vui được gặp bạn!','b',2,'f1m2',{k:['はい','そう','はじめまして']}],
+ ['はい。あの、ユキさんですか？','Vâng. À, bạn là Yuki phải không?','b2',2,'m2t1',{k:['ユキ','ゆき']}],
+ ['すみません、もう{一度|いちど}お{願|ねが}いします。','Xin lỗi, bạn nói lại lần nữa được không?','a2',1,'c1',{k:['もう一度','もういちど','ゆっくり']}]]],
+a2:['ゆっくり{言|い}いますね。りゅう・がく・せい、ですか？','Mình nói chậm nhé. Bạn là du – học – sinh phải không?','smile',[
+ ['はい、{留学生|りゅうがくせい}です！','Vâng, tôi là du học sinh!','b',2,'f1m1c1'],
+ ['はい、そうです。ありがとうございます。','Vâng, đúng vậy. Cảm ơn bạn.','b',2,'t1m1']]],
+b:['よかった！{山田|やまだ}ユキです。{日本語学校|にほんごがっこう}のバディです。よろしくお{願|ねが}いします。','May quá! Mình là Yamada Yuki, bạn hỗ trợ của trường tiếng Nhật. Rất mong được giúp đỡ.','happy',[
+ ['ベトナムから{来|き}ました。よろしくお{願|ねが}いします。','Tôi đến từ Việt Nam. Rất mong được giúp đỡ.','c',2,'f1m2',{mem:'Đến từ Việt Nam',flag:'from_vn',k:['ベトナム']}],
+ ['よろしく！','Chào nhé!','c',1,'f1',{fb:'Lần đầu gặp nên nói đầy đủ よろしくお願いします; よろしく！ chỉ dùng với bạn thân.'}],
+ ['{日本語|にほんご}を{勉強|べんきょう}しています。よろしくお{願|ねが}いします。','Tôi đang học tiếng Nhật. Rất mong được giúp đỡ.','c',2,'m2t1',{mem:'Đang học tiếng Nhật',k:['勉強','べんきょう']}]]],
+b2:['はい、ユキです！よく{分|わ}かりましたね。よろしくお{願|ねが}いします。','Đúng rồi, mình là Yuki! Bạn nhận ra giỏi thật. Rất mong được giúp đỡ.','happy',null,{same:'b'}],
+c:['{日本|にほん}は{初|はじ}めてですか？','Đây là lần đầu bạn đến Nhật à?','n',[
+ ['はい、{初|はじ}めてです。ちょっと{緊張|きんちょう}しています。','Vâng, lần đầu. Tôi hơi hồi hộp.','d1',2,'t2',{mem:'Lần đầu đến Nhật, hơi hồi hộp',k:['初めて','はじめて','緊張']}],
+ ['いいえ、{二回目|にかいめ}です。','Không, đây là lần thứ hai.','d2',2,'m1',{mem:'Đã từng đến Nhật một lần',k:['二回','にかい']}],
+ ['はい！とても{楽|たの}しみです！','Vâng! Tôi rất háo hức!','d3',2,'f2',{k:['楽しみ','たのしみ']}]]],
+d1:['{大丈夫|だいじょうぶ}ですよ。{何|なん}でも{聞|き}いてくださいね。','Không sao đâu. Có gì cứ hỏi mình nhé.','smile',[
+ ['ありがとうございます。{助|たす}かります。','Cảm ơn bạn. Bạn giúp tôi nhiều lắm.','e',2,'t2'],
+ ['じゃあ、アパートまで{案内|あんない}してくれますか？','Vậy bạn dẫn tôi tới căn hộ được không?','e',2,'f1m1',{k:['案内','あんない','アパート']}]]],
+d2:['そうなんですか！じゃあ、{日本語|にほんご}も{上手|じょうず}ですね。','Vậy à! Thế thì tiếng Nhật của bạn chắc giỏi lắm.','wow',[
+ ['いえいえ、まだまだです。','Đâu có, tôi còn kém lắm.','e',2,'t2f1',{fb:'Chuẩn văn hóa Nhật: khi được khen, đáp lại khiêm tốn.',k:['まだまだ','いえいえ']}],
+ ['はい、{上手|じょうず}です！','Vâng, tôi giỏi!','e',0,'',{fb:'Khi được khen, người Nhật thường khiêm tốn: いえいえ、まだまだです。'}]]],
+d3:['いいですね！{一緒|いっしょ}にいろいろ{行|い}きましょう！','Hay quá! Mình cùng đi nhiều nơi nhé!','happy',[
+ ['はい、ぜひ！','Vâng, nhất định rồi!','e',2,'f2'],
+ ['ユキさんのおすすめは{何|なん}ですか？','Bạn có gợi ý nơi nào không?','e',2,'f1m1',{k:['おすすめ']}]]],
+e:['じゃあ、アパートまで{一緒|いっしょ}に{行|い}きましょう。こちらです！','Vậy mình cùng đi tới căn hộ nhé. Lối này!','happy',null,{end:1}],
+}});
+
+JLS('s02',{g:0,t:'Tìm và thuê nhà',pl:'fudosan',npc:'ishii',lv:'N5',goal:'Nói được mong muốn về căn hộ (giá, vị trí) và xem phòng',req:['s01'],
+voc:[['部屋','へや','căn phòng'],['家賃','やちん','tiền thuê nhà'],['駅から近い','えきからちかい','gần ga'],['内見','ないけん','đi xem phòng'],['契約','けいやく','hợp đồng']],
+gr:[['〜がいいです','Tôi muốn ~ (nêu mong muốn)'],['〜くらい','Khoảng ~'],['〜てもいいですか','Tôi ~ có được không?']],
+n:{
+a:['いらっしゃいませ。どのようなお{部屋|へや}をお{探|さが}しですか？','Xin chào quý khách. Quý khách đang tìm phòng như thế nào ạ?','smile',[
+ ['{駅|えき}から{近|ちか}い{部屋|へや}がいいです。','Tôi muốn phòng gần ga.','b1',2,'m1t1',{flag:'want_near',k:['駅','えき','近い','ちかい']}],
+ ['{安|やす}い{部屋|へや}がいいです。','Tôi muốn phòng rẻ.','b2',2,'m1',{flag:'want_cheap',k:['安い','やすい']}],
+ ['{部屋|へや}をください。','Cho tôi phòng.','a2',0,'',{fb:'部屋をください nghe như mua đồ. Nên nói rõ mong muốn: 〜部屋がいいです / 部屋を探しています。'}]]],
+a2:['ええと…はい、お{部屋|へや}ですね。ご{希望|きぼう}はありますか？たとえば、{駅|えき}の{近|ちか}くとか…','À… vâng, phòng ạ. Quý khách có mong muốn gì không? Ví dụ gần ga…','think',[
+ ['{駅|えき}から{近|ちか}いのがいいです。','Tôi muốn chỗ gần ga.','b1',2,'m1c1',{flag:'want_near'}],
+ ['{家賃|やちん}が{安|やす}いのがいいです。','Tôi muốn tiền thuê rẻ.','b2',2,'m1c1',{flag:'want_cheap'}]]],
+b1:['{駅|えき}から{歩|ある}いて5{分|ふん}のお{部屋|へや}がございます。{家賃|やちん}は{七万円|ななまんえん}です。','Có một phòng cách ga 5 phút đi bộ. Tiền thuê là 70.000 yên ạ.','n',[
+ ['ちょっと{高|たか}いですね。もう{少|すこ}し{安|やす}い{部屋|へや}はありますか？','Hơi đắt nhỉ. Có phòng rẻ hơn chút không ạ?','b2',2,'t1c1',{k:['高い','たかい','安い','やすい']}],
+ ['いいですね。{見|み}てもいいですか？','Được đấy. Tôi xem phòng được không?','c',2,'t1m1',{k:['見て','みて']}]]],
+b2:['こちらは{駅|えき}から15{分|ふん}ですが、{家賃|やちん}は{五万円|ごまんえん}です。','Phòng này cách ga 15 phút, nhưng tiền thuê là 50.000 yên ạ.','n',[
+ ['15{分|ふん}なら{大丈夫|だいじょうぶ}です。{見|み}てもいいですか？','15 phút thì không sao. Tôi xem được không?','c',2,'t1m1',{flag:'cheap_room'}],
+ ['{自転車|じてんしゃ}を{置|お}くところはありますか？','Có chỗ để xe đạp không ạ?','b3',2,'m2',{k:['自転車','じてんしゃ']}]]],
+b3:['はい、{無料|むりょう}の{駐輪場|ちゅうりんじょう}がございます。','Vâng, có bãi để xe đạp miễn phí ạ.','smile',[
+ ['いいですね！{見|み}てもいいですか？','Tốt quá! Tôi xem phòng được không?','c',2,'t1f1',{flag:'cheap_room'}]]],
+c:['もちろんです。では、{今|いま}から{内見|ないけん}に{行|い}きましょう。…こちらがお{部屋|へや}です。いかがですか？','Tất nhiên ạ. Vậy bây giờ mình đi xem phòng nhé. …Đây là căn phòng. Quý khách thấy sao ạ?','smile',[
+ ['{明|あか}るくて、きれいですね。ここにします。','Sáng sủa và sạch đẹp quá. Tôi chọn chỗ này.','e1',2,'t2f1',{k:['ここにします','きれい','明るい']}],
+ ['ちょっと{考|かんが}えてもいいですか？','Tôi suy nghĩ thêm một chút được không?','e2',2,'t1',{k:['考え','かんがえ']}]]],
+e1:['ありがとうございます！では、{契約|けいやく}の{書類|しょるい}を{準備|じゅんび}しますね。','Cảm ơn quý khách! Vậy tôi sẽ chuẩn bị giấy tờ hợp đồng ạ.','happy',null,{end:1,et:'Có nhà mới!'}],
+e2:['もちろんです。{今日|きょう}{中|じゅう}にお{返事|へんじ}をいただけると{助|たす}かります。','Tất nhiên ạ. Nếu quý khách trả lời trong hôm nay thì tốt quá.','smile',null,{end:1,et:'Cân nhắc kỹ'}],
+}});
+
+JLS('s03',{g:0,t:'Làm quen với hàng xóm',pl:'apart',npc:'tanaka',lv:'N5',goal:'Chào hàng xóm khi chuyển đến và tặng quà nhỏ',req:['s02'],
+voc:[['隣','となり','bên cạnh'],['引っ越す','ひっこす','chuyển nhà'],['つまらないものですが','つまらないものですが','chút quà mọn (khiêm tốn)'],['困る','こまる','gặp khó khăn'],['お世話になります','おせわになります','mong được giúp đỡ']],
+gr:[['〜に引っ越してきました','Tôi vừa chuyển đến ~'],['何かあったら〜','Nếu có chuyện gì thì ~']],
+n:{
+a:['はーい。…あら、どちら{様|さま}ですか？','Vâng~. …Ồ, cháu là ai thế?','wow',[
+ ['{隣|となり}に{引|ひ}っ{越|こ}してきました。よろしくお{願|ねが}いします。','Cháu vừa chuyển đến phòng bên cạnh. Mong bác giúp đỡ.','b',2,'m2t1',{k:['隣','となり','引っ越','ひっこ']}],
+ ['こんにちは！{新|あたら}しい{人|ひと}です！','Xin chào! Cháu là người mới!','b',1,'f1',{fb:'Nên nói rõ: 隣に引っ越してきました (Cháu vừa chuyển đến bên cạnh).'}]]],
+b:['まあ、{新|あたら}しい{方|かた}ね！{田中|たなか}です。どちらから？','Ồ, người mới hả! Bác là Tanaka. Cháu từ đâu đến?','happy',[
+ ['ベトナムから{来|き}ました。','Cháu đến từ Việt Nam.','c',2,'m1f1',{mem:'Đến từ Việt Nam',k:['ベトナム']}],
+ ['{東京|とうきょう}の{日本語学校|にほんごがっこう}に{通|かよ}っています。','Cháu đang học ở trường tiếng Nhật tại Tokyo.','c',2,'m2',{mem:'Học ở trường tiếng Nhật',k:['学校','がっこう']}]]],
+c:['そう！{遠|とお}くから{大変|たいへん}だったでしょう。','Vậy à! Từ xa đến chắc vất vả lắm nhỉ.','smile',[
+ ['あの、これ、つまらないものですが…','À, đây là chút quà mọn…','d1',2,'t2f2',{flag:'gift',mem:'Tặng quà khi chuyển đến',fb:'Tặng quà nhỏ khi chuyển nhà (引っ越しの挨拶) là phép lịch sự rất được quý ở Nhật.',k:['つまらない','どうぞ','プレゼント']}],
+ ['はい、でも{楽|たの}しいです。','Vâng, nhưng cháu thấy vui ạ.','d2',2,'f1'],
+ ['いいえ、{大丈夫|だいじょうぶ}です。','Không, không sao ạ.','d2',1,'',{fb:'Câu đúng nhưng hơi cụt; thêm cảm xúc như 楽しいです cho tự nhiên.'}]]],
+d1:['まあ、ご{丁寧|ていねい}にありがとう！{何|なに}か{困|こま}ったら、いつでも{言|い}ってね。','Ôi, cháu chu đáo quá, cảm ơn nhé! Có gì khó khăn cứ nói với bác bất cứ lúc nào.','happy',[
+ ['ありがとうございます。これからお{世話|せわ}になります。','Cảm ơn bác. Từ nay mong bác giúp đỡ.','e',2,'t2'],
+ ['あの、ゴミはどこに{出|だ}しますか？','À, cháu đổ rác ở đâu ạ?','d3',2,'m2c1',{k:['ゴミ','ごみ']}]]],
+d2:['えらいわね。{何|なに}か{困|こま}ったら、いつでも{言|い}ってね。','Giỏi quá. Có gì khó khăn cứ nói với bác nhé.','smile',[
+ ['ありがとうございます。よろしくお{願|ねが}いします。','Cảm ơn bác. Mong bác giúp đỡ.','e',2,'t1'],
+ ['あの、ゴミはどこに{出|だ}しますか？','À, cháu đổ rác ở đâu ạ?','d3',2,'m2c1']]],
+d3:['ゴミ{置|お}き{場|ば}は{一階|いっかい}よ。{曜日|ようび}が{決|き}まっているから、{今度|こんど}{教|おし}えるわね。','Chỗ để rác ở tầng 1. Mỗi loại có ngày riêng, lần sau bác chỉ cho nhé.','n',[
+ ['{助|たす}かります。ありがとうございます！','Bác giúp cháu nhiều quá. Cảm ơn bác!','e',2,'t2',{flag:'gomi_talk'}]]],
+e:['こちらこそ、よろしくね。','Bác cũng vậy, mong được làm quen nhé.','happy',null,{end:1}],
+}});
+
+JLS('s04',{g:0,t:'Đăng ký internet',pl:'denki',npc:'rina',lv:'N4',goal:'Đăng ký gói internet cho căn hộ mới',req:['s03'],
+voc:[['申し込む','もうしこむ','đăng ký'],['工事','こうじ','thi công, lắp đặt'],['料金','りょうきん','cước phí'],['身分証明書','みぶんしょうめいしょ','giấy tờ tùy thân'],['在留カード','ざいりゅうカード','thẻ cư trú']],
+gr:[['〜たいんですが','Tôi muốn ~ (mở lời lịch sự)'],['〜はいつですか','~ là khi nào?'],['〜でお願いします','Cho tôi chọn ~']],
+n:{
+a:['いらっしゃいませ。ご{用件|ようけん}をお{伺|うかが}いします。','Xin chào quý khách. Quý khách cần gì ạ?','smile',[
+ ['インターネットを{申|もう}し{込|こ}みたいんですが…','Tôi muốn đăng ký internet…','b',2,'t1m1',{k:['インターネット','申し込','もうしこ','ネット']}],
+ ['インターネット、ください。','Cho tôi internet.','b',1,'',{fb:'Dùng 〜たいんですが để mở lời lịch sự: インターネットを申し込みたいんですが。'}]]],
+b:['かしこまりました。お{住|す}まいはマンションですか、{一軒家|いっけんや}ですか？','Vâng ạ. Nhà của quý khách là chung cư hay nhà riêng ạ?','n',[
+ ['アパートです。','Là căn hộ (apartment) ạ.','c',2,'m1',{k:['アパート','マンション']}],
+ ['すみません、「いっけんや」は{何|なん}ですか？','Xin lỗi, "ikkenya" là gì ạ?','b2',2,'c1',{k:['何ですか','なんですか']}]]],
+b2:['{一軒家|いっけんや}は、{家族|かぞく}が{住|す}む{一つ|ひとつ}の{家|いえ}のことです。','Ikkenya là một ngôi nhà riêng mà một gia đình ở ạ.','smile',[
+ ['わかりました。アパートです。','Tôi hiểu rồi. Nhà tôi là căn hộ.','c',2,'m1c1']]],
+c:['では、こちらの{月|つき}4,000{円|えん}のプランがおすすめです。{工事|こうじ}が{必要|ひつよう}です。','Vậy tôi gợi ý gói 4.000 yên/tháng này ạ. Cần lắp đặt đường dây.','n',[
+ ['{工事|こうじ}はいつですか？','Khi nào lắp đặt ạ?','d',2,'m1',{k:['いつ','工事']}],
+ ['もっと{安|やす}いプランはありますか？','Có gói nào rẻ hơn không ạ?','c2',2,'t1c1',{k:['安い','やすい']}]]],
+c2:['Wi-Fiルーターだけのプランなら{月|つき}3,000{円|えん}ですが、{少|すこ}し{遅|おそ}いです。','Nếu chỉ dùng router Wi-Fi thì 3.000 yên/tháng, nhưng hơi chậm ạ.','think',[
+ ['じゃあ、4,000{円|えん}のプランでお{願|ねが}いします。','Vậy cho tôi gói 4.000 yên.','d',2,'t1',{flag:'net_fast'}],
+ ['{安|やす}いプランでお{願|ねが}いします。','Cho tôi gói rẻ ạ.','f',2,'t1',{flag:'net_cheap'}]]],
+d:['{工事|こうじ}は{来週|らいしゅう}の{土曜日|どようび}になります。{在留|ざいりゅう}カードはお{持|も}ちですか？','Lắp đặt vào thứ Bảy tuần sau ạ. Quý khách có mang thẻ cư trú không ạ?','n',[
+ ['はい、これです。','Vâng, đây ạ.','f',2,'t1'],
+ ['すみません、{今日|きょう}は{忘|わす}れました。','Xin lỗi, hôm nay tôi quên mang.','e2',1,'',{fb:'Lần sau nhớ mang 在留カード – giấy tờ cần cho hầu hết thủ tục ở Nhật.'}]]],
+f:['ありがとうございます。お{申|もう}し{込|こ}みが{完了|かんりょう}しました。','Cảm ơn quý khách. Đã đăng ký xong ạ.','happy',null,{end:1,et:'Có internet!'}],
+e2:['では、{次回|じかい}お{持|も}ちください。お{待|ま}ちしております。','Vậy lần sau quý khách mang theo nhé. Chúng tôi chờ quý khách ạ.','smile',null,{end:1,et:'Phải quay lại'}],
+}});
+
+/* ===== Nhóm 2 – Cuộc sống thường ngày ===== */
+JLS('s05',{g:1,t:'Gọi món ở quán cà phê',pl:'cafe',npc:'mika',lv:'N5',goal:'Gọi đồ uống, chọn cỡ và nơi dùng',req:['s01'],
+voc:[['店内','てんない','dùng tại quán'],['持ち帰り','もちかえり','mang về'],['サイズ','サイズ','cỡ'],['ホット / アイス','ホット / アイス','nóng / đá'],['お会計','おかいけい','thanh toán']],
+gr:[['〜をください / 〜をお願いします','Cho tôi ~'],['〜で','Chọn ~ (店内で、Mで…)']],
+n:{
+a:['いらっしゃいませ！ご{注文|ちゅうもん}はお{決|き}まりですか？','Xin chào quý khách! Quý khách đã chọn được món chưa ạ?','happy',[
+ ['カフェラテをください。','Cho tôi một cà phê latte.','b',2,'m1',{flag:'latte',k:['ラテ','らて']}],
+ ['おすすめは{何|なん}ですか？','Món nào được gợi ý ạ?','a2',2,'f1m1',{k:['おすすめ']}],
+ ['コーヒー！','Cà phê!','b',1,'',{fb:'Thêm をください hoặc をお願いします cho lịch sự.'}]]],
+a2:['{今月|こんげつ}のおすすめは、さくらラテです！','Món gợi ý tháng này là Sakura latte ạ!','happy',[
+ ['じゃあ、それをお{願|ねが}いします。','Vậy cho tôi món đó.','b',2,'f2',{flag:'sakura',mem:'Thích thử món mới (Sakura latte)'}],
+ ['{普通|ふつう}のコーヒーをください。','Cho tôi cà phê thường.','b',2,'m1']]],
+b:['かしこまりました。ホットとアイス、どちらになさいますか？','Vâng ạ. Quý khách dùng nóng hay đá ạ?','smile',[
+ ['ホットでお{願|ねが}いします。','Cho tôi nóng.','c',2,'m1',{k:['ホット','ほっと']}],
+ ['アイスでお{願|ねが}いします。','Cho tôi đá.','c',2,'m1',{k:['アイス','あいす']}]]],
+c:['サイズはいかがなさいますか？','Quý khách chọn cỡ nào ạ?','n',[
+ ['Mでお{願|ねが}いします。','Cho tôi cỡ M.','d',2,'m1',{k:['M','エム']}],
+ ['{一番|いちばん}{小|ちい}さいのをください。','Cho tôi cỡ nhỏ nhất.','d',2,'m1c1',{k:['小さい','ちいさい']}]]],
+d:['{店内|てんない}でお{召|め}し{上|あ}がりですか？','Quý khách dùng tại quán ạ?','n',[
+ ['はい、{店内|てんない}で。','Vâng, dùng tại quán.','e1',2,'m1',{k:['店内','てんない','はい']}],
+ ['いいえ、{持|も}ち{帰|かえ}りで。','Không, mang về.','e2',2,'m1',{k:['持ち帰り','もちかえり','テイクアウト']}],
+ ['すみません、もう{一度|いちど}お{願|ねが}いします。','Xin lỗi, chị nói lại được không?','d2',1,'c1']]],
+d2:['ここで{飲|の}みますか？{持|も}って{帰|かえ}りますか？','Quý khách uống ở đây hay mang về ạ?','smile',[
+ ['ここで{飲|の}みます。','Tôi uống ở đây.','e1',2,'m1c1'],['{持|も}って{帰|かえ}ります。','Tôi mang về.','e2',2,'m1c1']]],
+e1:['{550円|ごひゃくごじゅうえん}です。お{席|せき}までお{持|も}ちしますね！','550 yên ạ. Tôi sẽ mang ra bàn cho quý khách nhé!','happy',null,{end:1,et:'Ngồi lại quán'}],
+e2:['{550円|ごひゃくごじゅうえん}です。ありがとうございました！','550 yên ạ. Cảm ơn quý khách!','happy',null,{end:1,et:'Mang về'}],
+}});
+
+JLS('s06',{g:1,t:'Mua hàng ở cửa hàng tiện lợi',pl:'konbini',npc:'kenta',lv:'N5',goal:'Mua cơm hộp, trả lời các câu hỏi quen thuộc ở konbini',req:['s01'],
+voc:[['温める','あたためる','hâm nóng'],['袋','ふくろ','túi'],['お箸','おはし','đũa'],['ポイントカード','ポイントカード','thẻ tích điểm'],['レシート','レシート','hóa đơn']],
+gr:[['〜はいいです / 大丈夫です','Không cần ~ (từ chối nhẹ nhàng)'],['〜お願いします','Vâng, làm giúp tôi']],
+n:{
+a:['いらっしゃいませ。お{弁当|べんとう}、{温|あたた}めますか？','Xin chào. Cơm hộp có cần hâm nóng không ạ?','n',[
+ ['はい、お{願|ねが}いします。','Vâng, nhờ anh.','b',2,'m1',{k:['はい','お願い']}],
+ ['いいえ、{大丈夫|だいじょうぶ}です。','Không, không cần ạ.','b',2,'m1',{k:['大丈夫','だいじょうぶ','いいえ']}],
+ ['え？…すみません、ゆっくりお{願|ねが}いします。','Hả? …Xin lỗi, anh nói chậm giúp tôi.','a2',1,'c1',{k:['ゆっくり','もう一度']}]]],
+a2:['あ、すみません。お{弁当|べんとう}を、{電子|でんし}レンジで、{温|あたた}めますか？','À, xin lỗi. Cơm hộp, có hâm bằng lò vi sóng không ạ?','smile',[
+ ['はい、お{願|ねが}いします。','Vâng, nhờ anh.','b',2,'m1c1'],['いいえ、いいです。','Không cần ạ.','b',2,'m1c1']]],
+b:['お{箸|はし}はおつけしますか？','Có lấy đũa không ạ?','n',[
+ ['はい、{一膳|いちぜん}お{願|ねが}いします。','Vâng, cho tôi một đôi.','c',2,'m1',{k:['はい','お願い']}],
+ ['いいえ、{結構|けっこう}です。','Không, không cần ạ.','c',2,'m1',{k:['結構','けっこう','いいえ']}]]],
+c:['{袋|ふくろ}はご{利用|りよう}ですか？3{円|えん}です。','Quý khách có dùng túi không ạ? 3 yên ạ.','n',[
+ ['いいえ、エコバッグがあります。','Không, tôi có túi riêng.','d',2,'t1m1',{mem:'Mang túi riêng (eco-bag)',k:['エコバッグ','いいえ','大丈夫']}],
+ ['はい、お{願|ねが}いします。','Vâng, cho tôi túi.','d',2,'m1']]],
+d:['ポイントカードはお{持|も}ちですか？','Quý khách có thẻ tích điểm không ạ?','n',[
+ ['いいえ、{持|も}っていません。','Không, tôi không có.','e',2,'m1',{k:['いいえ','持っていません','ないです']}],
+ ['ポイントカードは{何|なん}ですか？','Thẻ tích điểm là gì vậy ạ?','d2',2,'f1c1']]],
+d2:['{買|か}い{物|もの}でポイントがたまるカードです。{無料|むりょう}で{作|つく}れますよ。','Là thẻ tích điểm khi mua sắm. Làm miễn phí đó ạ.','smile',[
+ ['じゃあ、{作|つく}りたいです。','Vậy tôi muốn làm một thẻ.','e',2,'f1t1',{flag:'pointcard'}],
+ ['{今日|きょう}はいいです。','Hôm nay thôi ạ.','e',2,'m1']]],
+e:['{合計|ごうけい}で{598円|ごひゃくきゅうじゅうはちえん}です。ありがとうございました。','Tổng cộng 598 yên. Cảm ơn quý khách.','happy',null,{end:1}],
+}});
+
+JLS('s07',{g:1,t:'Hỏi đường',pl:'shotengai',npc:'obasan',lv:'N5',goal:'Hỏi đường đến bưu điện và xác nhận lại chỉ dẫn',req:['s01'],
+voc:[['郵便局','ゆうびんきょく','bưu điện'],['まっすぐ','まっすぐ','đi thẳng'],['角','かど','góc đường'],['右 / 左','みぎ / ひだり','phải / trái'],['曲がる','まがる','rẽ']],
+gr:[['〜はどこですか','~ ở đâu?'],['〜を右に曲がって','Rẽ phải ở ~ rồi…'],['〜ですね？','Xác nhận lại thông tin']],
+n:{
+a:['…はい？{何|なに}かお{困|こま}りですか？','…Vâng? Cháu cần giúp gì à?','n',[
+ ['すみません、{郵便局|ゆうびんきょく}はどこですか？','Xin lỗi, bưu điện ở đâu ạ?','b',2,'m1',{k:['郵便局','ゆうびんきょく','どこ']}],
+ ['あの、{郵便局|ゆうびんきょく}に{行|い}きたいんですが…','À, cháu muốn đến bưu điện…','b',2,'m1t1',{k:['行きたい','いきたい']}],
+ ['{郵便局|ゆうびんきょく}！','Bưu điện!','b',0,'',{fb:'Nên mở đầu bằng すみません rồi hỏi 〜はどこですか。'}]]],
+b:['{郵便局|ゆうびんきょく}ね。この{道|みち}をまっすぐ{行|い}って、{二|ふた}つ{目|め}の{角|かど}を{右|みぎ}に{曲|ま}がってください。','Bưu điện hả. Cháu đi thẳng đường này, đến góc thứ hai thì rẽ phải nhé.','n',[
+ ['{二|ふた}つ{目|め}の{角|かど}を{右|みぎ}ですね？','Góc thứ hai rẽ phải ạ?','c',2,'t1c1',{k:['右','みぎ','二つ目']}],
+ ['すみません、もう{一度|いちど}ゆっくりお{願|ねが}いします。','Xin lỗi, bác nói chậm lại lần nữa được không?','b2',2,'c1',{k:['もう一度','ゆっくり']}],
+ ['{左|ひだり}ですね？','Rẽ trái ạ?','b3',1,'',{fb:'Nghe kỹ: 右 (みぎ) = phải, 左 (ひだり) = trái.'}]]],
+b2:['まっすぐ{行|い}って…{二|ふた}つ{目|め}の{角|かど}を…{右|みぎ}です。','Đi thẳng… đến góc thứ hai… rẽ phải.','smile',[
+ ['まっすぐ、{二|ふた}つ{目|め}を{右|みぎ}ですね。','Đi thẳng, góc thứ hai rẽ phải ạ.','c',2,'t1c2']]],
+b3:['いいえ、{右|みぎ}ですよ。こっち。','Không, bên phải cơ. Bên này này.','think',[
+ ['あ、{右|みぎ}ですね。すみません。','À, bên phải ạ. Cháu xin lỗi.','c',2,'c1']]],
+c:['そうそう。{右|みぎ}に{曲|ま}がると、{赤|あか}いポストが{見|み}えますよ。','Đúng rồi. Rẽ phải là thấy hòm thư màu đỏ đó.','smile',[
+ ['{歩|ある}いて{何分|なんぷん}ぐらいですか？','Đi bộ mất khoảng mấy phút ạ?','d',2,'m1',{k:['何分','なんぷん']}],
+ ['ご{親切|しんせつ}にありがとうございます。','Cảm ơn bác đã tận tình.','e',2,'t2']]],
+d:['5{分|ふん}ぐらいかな。','Chắc khoảng 5 phút thôi.','n',[
+ ['わかりました。ありがとうございました！','Cháu hiểu rồi. Cảm ơn bác ạ!','e',2,'t1']]],
+e:['いえいえ。{気|き}をつけてね。','Không có gì. Đi cẩn thận nhé.','happy',null,{end:1}],
+}});
+
+JLS('s08',{g:1,t:'Đặt lịch hẹn',pl:'denki',npc:'rina',lv:'N4',goal:'Gọi điện đặt lịch cắt tóc, chọn ngày giờ phù hợp',req:['s05'],
+voc:[['予約','よやく','đặt trước'],['空いている','あいている','còn trống'],['都合','つごう','sự tiện (thời gian)'],['カット','カット','cắt tóc'],['変更','へんこう','thay đổi']],
+gr:[['〜を予約したいんですが','Tôi muốn đặt ~'],['〜は空いていますか','~ có trống không?'],['〜はちょっと…','Từ chối khéo (giờ đó hơi…)']],
+n:{
+a:['お{電話|でんわ}ありがとうございます。ヘアサロン・モチでございます。','Cảm ơn quý khách đã gọi. Đây là Hair Salon Mochi ạ.','smile',[
+ ['カットの{予約|よやく}をしたいんですが…','Tôi muốn đặt lịch cắt tóc…','b',2,'m1t1',{k:['予約','よやく','カット']}],
+ ['{髪|かみ}を{切|き}りたいです。','Tôi muốn cắt tóc.','b',1,'m1',{fb:'Qua điện thoại nên nói: カットの予約をしたいんですが… (Tôi muốn đặt lịch cắt tóc).'}]]],
+b:['ありがとうございます。ご{希望|きぼう}の{日|ひ}にちはございますか？','Cảm ơn quý khách. Quý khách muốn ngày nào ạ?','n',[
+ ['{土曜日|どようび}の{午後|ごご}は{空|あ}いていますか？','Chiều thứ Bảy còn trống không ạ?','c',2,'m1',{k:['土曜','どよう','午後']}],
+ ['{明日|あした}は{空|あ}いていますか？','Ngày mai còn trống không ạ?','c2',2,'m1',{k:['明日','あした']}]]],
+c:['{土曜日|どようび}は3{時|じ}と5{時|じ}が{空|あ}いております。','Thứ Bảy còn trống lúc 3 giờ và 5 giờ ạ.','n',[
+ ['3{時|じ}でお{願|ねが}いします。','Cho tôi lúc 3 giờ.','d',2,'m1',{k:['3時','さんじ']}],
+ ['5{時|じ}でお{願|ねが}いします。','Cho tôi lúc 5 giờ.','d',2,'m1',{k:['5時','ごじ']}]]],
+c2:['{申|もう}し{訳|わけ}ございません、{明日|あした}は{予約|よやく}がいっぱいです。{土曜日|どようび}はいかがですか？','Thành thật xin lỗi, ngày mai đã kín lịch. Thứ Bảy thì sao ạ?','sad',[
+ ['じゃあ、{土曜日|どようび}の3{時|じ}はどうですか？','Vậy 3 giờ thứ Bảy được không ạ?','d',2,'m1c1'],
+ ['{土曜日|どようび}はちょっと…{日曜日|にちようび}は？','Thứ Bảy thì hơi… Chủ nhật thì sao?','c3',2,'m1c1',{k:['日曜','にちよう']}]]],
+c3:['{日曜日|にちようび}の11{時|じ}なら{空|あ}いております。','Chủ nhật lúc 11 giờ thì còn trống ạ.','smile',[
+ ['では、11{時|じ}でお{願|ねが}いします。','Vậy cho tôi 11 giờ.','d',2,'m1']]],
+d:['かしこまりました。お{名前|なまえ}とお{電話番号|でんわばんごう}をお{願|ねが}いします。','Vâng ạ. Xin quý khách cho biết tên và số điện thoại.','n',[
+ ['はい。{名前|なまえ}と{番号|ばんごう}はメールで{送|おく}ってもいいですか？','Vâng. Tôi gửi tên và số qua email được không?','e',2,'t1',{k:['メール']}],
+ ['すみません、{電話番号|でんわばんごう}をもう{一度|いちど}{言|い}います。','Xin lỗi, tôi sẽ nói lại số điện thoại một lần nữa.','e',1,'c1']]],
+e:['はい、{大丈夫|だいじょうぶ}です。ご{予約|よやく}お{待|ま}ちしております。','Vâng, được ạ. Chúng tôi chờ quý khách.','happy',null,{end:1}],
+}});
+
+/* ===== Nhóm 3 – Công việc ===== */
+JLS('s09',{g:2,t:'Gặp đồng nghiệp mới',pl:'office',npc:'aoi',lv:'N4',goal:'Chào hỏi đồng nghiệp ngày đầu đi làm',req:['s04'],
+voc:[['同僚','どうりょう','đồng nghiệp'],['担当','たんとう','phụ trách'],['分からないこと','わからないこと','điều chưa hiểu'],['ランチ','ランチ','bữa trưa'],['頑張ります','がんばります','tôi sẽ cố gắng']],
+gr:[['本日からお世話になります','Từ hôm nay mong được giúp đỡ (chào ngày đầu)'],['〜を担当しています','Tôi phụ trách ~'],['〜ませんか','Rủ: ~ không?']],
+n:{
+a:['あ、{今日|きょう}から{来|く}る{新|あたら}しい{方|かた}ですね。{青木|あおき}です。','À, bạn là người mới bắt đầu từ hôm nay nhỉ. Mình là Aoki.','smile',[
+ ['{本日|ほんじつ}からお{世話|せわ}になります。よろしくお{願|ねが}いいたします。','Từ hôm nay mong chị giúp đỡ. Rất mong được làm việc cùng.','b',2,'t2m1',{k:['お世話','おせわ','よろしく']}],
+ ['はじめまして。よろしくお{願|ねが}いします。','Rất vui được gặp. Mong chị giúp đỡ.','b',2,'m1'],
+ ['こんにちは。{新人|しんじん}です。','Xin chào. Tôi là người mới.','b',1,'',{fb:'Ngày đầu đi làm nên dùng câu chuẩn: 本日からお世話になります。'}]]],
+b:['{青木|あおき}です。{営業|えいぎょう}を{担当|たんとう}しています。{前|まえ}は{何|なに}をしていましたか？','Mình là Aoki, phụ trách kinh doanh. Trước đây bạn làm gì?','n',[
+ ['ベトナムでエンジニアをしていました。','Tôi làm kỹ sư ở Việt Nam.','c',2,'m2',{mem:'Từng làm kỹ sư ở Việt Nam',k:['エンジニア']}],
+ ['{日本語学校|にほんごがっこう}で{勉強|べんきょう}していました。','Tôi học ở trường tiếng Nhật.','c',2,'m2',{mem:'Học trường tiếng Nhật trước khi đi làm'}]]],
+c:['そうなんですね。{分|わ}からないことがあったら、{何|なん}でも{聞|き}いてください。','Vậy à. Có gì chưa hiểu cứ hỏi mình nhé.','happy',[
+ ['ありがとうございます。{一生懸命|いっしょうけんめい}{頑張|がんば}ります。','Cảm ơn chị. Tôi sẽ cố gắng hết sức.','d',2,'t2',{k:['頑張','がんば']}],
+ ['じゃあ、コピー{機|き}の{使|つか}い{方|かた}を{教|おし}えてください。','Vậy chị chỉ tôi cách dùng máy photocopy được không?','d',2,'m1f1',{k:['コピー','教えて']}]]],
+d:['もうすぐお{昼|ひる}ですね。よかったら、{一緒|いっしょ}にランチに{行|い}きませんか？','Sắp trưa rồi. Nếu được thì đi ăn trưa cùng không?','happy',[
+ ['ぜひ！どこに{行|い}きますか？','Nhất định rồi! Mình đi đâu ạ?','e1',2,'f3',{flag:'lunch_aoi',k:['ぜひ','行きます']}],
+ ['すみません、{今日|きょう}はお{弁当|べんとう}があるので…また{今度|こんど}お{願|ねが}いします。','Xin lỗi, hôm nay tôi mang cơm hộp… Hẹn lần sau ạ.','e2',2,'t1',{k:['弁当','今度']}]]],
+e1:['{近|ちか}くにおいしいラーメン{屋|や}があるんです。{行|い}きましょう！','Gần đây có quán ramen ngon lắm. Đi thôi!','happy',null,{end:1,et:'Bữa trưa đầu tiên'}],
+e2:['わかりました。じゃあ、また{今度|こんど}！','Hiểu rồi. Vậy lần sau nhé!','smile',null,{end:1,et:'Hẹn lần sau'}],
+}});
+
+JLS('s10',{g:2,t:'Báo cáo công việc',pl:'office',npc:'satou',lv:'N4',goal:'Báo cáo tiến độ cho trưởng phòng theo thứ tự: kết luận → lý do → đề xuất',req:['s09'],
+voc:[['報告','ほうこく','báo cáo'],['進捗','しんちょく','tiến độ'],['予定','よてい','dự kiến'],['遅れる','おくれる','bị trễ'],['締め切り','しめきり','hạn chót']],
+gr:[['〜についてご報告します','Tôi xin báo cáo về ~'],['〜の予定です','Dự kiến ~'],['〜ので','Vì ~ (nêu lý do)']],
+n:{
+a:['ああ、{例|れい}の{資料|しりょう}はどうなっている？','À, tài liệu hôm trước tới đâu rồi?','n',[
+ ['{資料|しりょう}についてご{報告|ほうこく}します。{今|いま}、{八割|はちわり}できています。','Tôi xin báo cáo về tài liệu. Hiện tại đã xong 80%.','b',2,'t2',{k:['報告','ほうこく','八割','80']}],
+ ['まだです。すみません。','Chưa xong ạ. Xin lỗi.','a2',1,'',{fb:'Nên báo tiến độ cụ thể (bao nhiêu %, khi nào xong) thay vì chỉ nói まだです。'}]]],
+a2:['まだ、か。どこまでできている？','Chưa à. Xong đến đâu rồi?','think',[
+ ['{八割|はちわり}ぐらいできています。','Đã xong khoảng 80% ạ.','b',2,'t1c1'],
+ ['グラフ{以外|いがい}はできています。','Đã xong trừ phần biểu đồ ạ.','b',2,'t1c1',{k:['グラフ']}]]],
+b:['そうか。{締|し}め{切|き}りは{金曜日|きんようび}だけど、{間|ま}に{合|あ}う？','Vậy à. Hạn là thứ Sáu, kịp không?','n',[
+ ['はい、{木曜日|もくようび}に{提出|ていしゅつ}する{予定|よてい}です。','Vâng, tôi dự kiến nộp vào thứ Năm.','c1',2,'t2c1',{flag:'report_ok',k:['木曜','もくよう','予定']}],
+ ['データが{遅|おく}れているので、{少|すこ}し{難|むずか}しいかもしれません。','Vì dữ liệu bị chậm nên có thể hơi khó ạ.','c2',2,'t2',{flag:'report_risk',fb:'Báo sớm rủi ro là điều người Nhật rất coi trọng (報連相).',k:['遅れ','おくれ','難しい']}]]],
+c1:['よし。{完成|かんせい}したら、すぐ{見|み}せてくれ。','Tốt. Xong thì cho tôi xem ngay nhé.','smile',[
+ ['かしこまりました。','Vâng, tôi hiểu rồi ạ.','e',2,'t1'],
+ ['はい、わかりました。','Vâng, tôi hiểu rồi.','e',2,'t1',{fb:'Với cấp trên, かしこまりました/承知しました trang trọng hơn わかりました。'}]]],
+c2:['{早|はや}めに{言|い}ってくれて{助|たす}かる。どうしたらいいと{思|おも}う？','Nói sớm thế là tốt. Cậu nghĩ nên làm thế nào?','think',[
+ ['{山本|やまもと}さんにデータを{手伝|てつだ}ってもらってもいいですか？','Tôi nhờ anh Yamamoto giúp phần dữ liệu được không ạ?','e',2,'t2c1',{k:['手伝','てつだ']}],
+ ['{締|し}め{切|き}りを{月曜日|げつようび}にしていただけませんか？','Có thể dời hạn sang thứ Hai được không ạ?','e',2,'t1c1',{k:['月曜','げつよう']}]]],
+e:['わかった。{引|ひ}き{続|つづ}き、よろしく{頼|たの}む。','Được rồi. Tiếp tục nhờ cậu nhé.','smile',null,{end:1}],
+}});
+
+JLS('s11',{g:2,t:'Xin nghỉ phép',pl:'office',npc:'satou',lv:'N4',goal:'Xin nghỉ một ngày, nêu lý do và cách bàn giao công việc',req:['s10'],
+voc:[['休み','やすみ','ngày nghỉ'],['有給','ゆうきゅう','nghỉ phép có lương'],['用事','ようじ','việc riêng'],['引き継ぎ','ひきつぎ','bàn giao'],['申請','しんせい','nộp đơn xin']],
+gr:[['〜ていただけないでしょうか','Không biết có thể ~ được không ạ (rất lịch sự)'],['〜ので、〜','Vì ~ nên ~']],
+n:{
+a:['ん？どうした？','Hửm? Có chuyện gì vậy?','n',[
+ ['{部長|ぶちょう}、{今|いま}、{少|すこ}しよろしいでしょうか。','Trưởng phòng, bây giờ tôi xin phép một chút được không ạ?','b',2,'t2',{fb:'Mở lời rất chuẩn khi làm phiền cấp trên.',k:['よろしい','少し']}],
+ ['{休|やす}みたいです。','Tôi muốn nghỉ.','b2',0,'',{fb:'Quá đột ngột với cấp trên. Mở lời: 少しよろしいでしょうか rồi mới xin nghỉ.'}]]],
+b:['ああ、いいよ。','Ừ, được.','n',[
+ ['{来週|らいしゅう}の{金曜日|きんようび}に{休|やす}みをいただけないでしょうか。','Không biết tôi có thể xin nghỉ thứ Sáu tuần sau được không ạ?','c',2,'t2',{k:['休み','やすみ','金曜']}],
+ ['{来週|らいしゅう}の{金曜日|きんようび}、{休|やす}んでもいいですか？','Thứ Sáu tuần sau tôi nghỉ được không ạ?','c',1,'t1',{fb:'Đúng nhưng hơi thân mật; 休みをいただけないでしょうか lịch sự hơn với cấp trên.'}]]],
+b2:['…{休|やす}み？いつ？','…Nghỉ à? Khi nào?','think',[
+ ['すみません。{来週|らいしゅう}の{金曜日|きんようび}です。','Xin lỗi ạ. Thứ Sáu tuần sau ạ.','c',1,'c1']]],
+c:['{金曜日|きんようび}か。{何|なに}かあるの？','Thứ Sáu à. Có việc gì sao?','n',[
+ ['{国|くに}から{家族|かぞく}が{来|く}るので、{空港|くうこう}に{迎|むか}えに{行|い}きたいんです。','Vì gia đình từ quê sang nên tôi muốn ra sân bay đón ạ.','d',2,'t2f1',{mem:'Gia đình sang Nhật thăm',k:['家族','かぞく','空港']}],
+ ['{少|すこ}し{用事|ようじ}がありまして…','Tôi có chút việc riêng ạ…','d',2,'t1',{k:['用事','ようじ']}]]],
+d:['そうか。{仕事|しごと}は{大丈夫|だいじょうぶ}？','Vậy à. Công việc ổn chứ?','n',[
+ ['はい、{木曜日|もくようび}までに{終|お}わらせて、{青木|あおき}さんに{引|ひ}き{継|つ}ぎをしておきます。','Vâng, tôi sẽ xong trước thứ Năm và bàn giao cho chị Aoki.','e1',2,'t3',{flag:'handover',k:['引き継','ひきつ','青木']}],
+ ['たぶん{大丈夫|だいじょうぶ}です。','Chắc là ổn ạ.','e2',1,'',{fb:'Nên nói rõ kế hoạch bàn giao (引き継ぎ) để cấp trên yên tâm.'}]]],
+e1:['それなら{問題|もんだい}ない。{申請|しんせい}を{出|だ}しておいて。','Vậy thì không vấn đề gì. Cậu nộp đơn đi nhé.','smile',null,{end:1,et:'Được duyệt nghỉ'}],
+e2:['うーん…じゃあ、{引|ひ}き{継|つ}ぎをちゃんとしてから{申請|しんせい}して。','Ừm… vậy bàn giao đàng hoàng rồi hãy nộp đơn.','think',null,{end:1,et:'Duyệt có điều kiện'}],
+}});
+
+JLS('s12',{g:2,t:'Xin lỗi vì mắc lỗi',pl:'office',npc:'satou',lv:'N4',goal:'Xin lỗi vì gửi nhầm tài liệu, giải thích và đưa ra cách khắc phục',req:['s10'],
+voc:[['申し訳ありません','もうしわけありません','thành thật xin lỗi'],['間違える','まちがえる','nhầm lẫn'],['確認','かくにん','kiểm tra'],['今後','こんご','từ nay về sau'],['気をつける','きをつける','chú ý']],
+gr:[['〜てしまいました','Lỡ ~ mất rồi (hối tiếc)'],['今後は〜ようにします','Từ nay tôi sẽ cố gắng ~']],
+n:{
+a:['ちょっと。お{客様|きゃくさま}に{送|おく}った{見積書|みつもりしょ}、{金額|きんがく}が{違|ちが}うぞ。','Này. Bảng báo giá gửi khách bị sai số tiền đấy.','angry',[
+ ['{大変|たいへん}{申|もう}し{訳|わけ}ありません。{私|わたし}のミスです。','Tôi thành thật xin lỗi. Đó là lỗi của tôi.','b',2,'t2',{k:['申し訳','もうしわけ','すみません']}],
+ ['えっ、でもシステムが…','Hả, nhưng mà hệ thống…','a2',0,'',{fb:'Ở Nhật, xin lỗi trước rồi mới giải thích. Đổ lỗi ngay sẽ mất lòng tin.'}],
+ ['すみません！','Xin lỗi ạ!','b',1,'t1',{fb:'Với lỗi nghiêm trọng, 申し訳ありません trang trọng hơn すみません。'}]]],
+a2:['{言|い}い{訳|わけ}はいい。まず、どうする？','Không cần biện minh. Trước tiên, làm gì đây?','angry',[
+ ['{申|もう}し{訳|わけ}ありません。すぐに{直|なお}します。','Thành thật xin lỗi. Tôi sửa ngay ạ.','b',1,'t1']]],
+b:['どうして{間違|まちが}えたんだ？','Tại sao lại nhầm?','n',[
+ ['{古|ふる}いファイルを{使|つか}ってしまいました。','Tôi đã lỡ dùng file cũ ạ.','c',2,'t2',{k:['古い','ファイル','しまいました']}],
+ ['{確認|かくにん}が{足|た}りませんでした。','Tôi đã kiểm tra chưa kỹ ạ.','c',2,'t2',{k:['確認','かくにん']}]]],
+c:['で、どうする？','Vậy giờ xử lý sao?','n',[
+ ['すぐに{正|ただ}しい{見積書|みつもりしょ}を{作|つく}って、お{客様|きゃくさま}にお{詫|わ}びのメールを{送|おく}ります。','Tôi sẽ làm ngay bảng báo giá đúng và gửi email xin lỗi khách hàng.','d',2,'t3',{flag:'fix_plan',k:['メール','作って','正しい']}],
+ ['どうしたらいいですか？','Tôi nên làm gì ạ?','c2',1,'',{fb:'Nên tự đề xuất cách khắc phục trước khi hỏi cấp trên.'}]]],
+c2:['{自分|じぶん}で{考|かんが}えてみて。','Cậu thử tự nghĩ xem.','think',[
+ ['{正|ただ}しい{見積書|みつもりしょ}を{送|おく}り{直|なお}して、お{詫|わ}びします。','Tôi gửi lại bảng báo giá đúng và xin lỗi khách ạ.','d',2,'t2c1']]],
+d:['よし。{今後|こんご}は{気|き}をつけるように。','Được. Từ nay phải chú ý đấy.','n',[
+ ['はい。{今後|こんご}は{送|おく}る{前|まえ}に{必|かなら}ずダブルチェックします。','Vâng. Từ nay tôi sẽ luôn kiểm tra kỹ hai lần trước khi gửi.','e',2,'t3',{k:['チェック','確認','気をつけ']}],
+ ['はい、{気|き}をつけます。','Vâng, tôi sẽ chú ý.','e',2,'t1']]],
+e:['うん。{誰|だれ}でもミスはある。{同|おな}じミスをしなければいい。','Ừ. Ai cũng có lúc sai. Miễn đừng lặp lại là được.','smile',null,{end:1}],
+}});
+
+/* ===== Nhóm 4 – Quan hệ xã hội ===== */
+JLS('s13',{g:3,t:'Làm quen với người Nhật',pl:'park',npc:'haru',lv:'N5',goal:'Bắt chuyện với Haru ở công viên và trao đổi liên lạc',req:['s05'],
+voc:[['よく来る','よくくる','hay đến'],['ジョギング','ジョギング','chạy bộ'],['趣味','しゅみ','sở thích'],['連絡先','れんらくさき','thông tin liên lạc'],['交換','こうかん','trao đổi']],
+gr:[['よく〜んですか','Bạn hay ~ à?'],['〜ませんか','Rủ / đề nghị'],['〜てもいいですか','Xin phép']],
+n:{
+a:['…ふう。あ、こんにちは。いい{天気|てんき}ですね。','…Phù. À, chào bạn. Trời đẹp nhỉ.','smile',[
+ ['そうですね！{気持|きも}ちいいですね。','Đúng vậy! Dễ chịu thật.','b',2,'f2',{k:['そうですね','気持ち','きもち']}],
+ ['こんにちは。よくここで{走|はし}るんですか？','Chào bạn. Bạn hay chạy bộ ở đây à?','b2',2,'m2',{k:['走る','はしる','よく']}],
+ ['はい。','Vâng.','b',1,'',{fb:'Câu trả lời quá ngắn khiến hội thoại dừng lại. Thử thêm: そうですね！気持ちいいですね。'}]]],
+b:['{僕|ぼく}、{毎朝|まいあさ}ここでジョギングしてるんです。{春斗|はると}です。','Mình sáng nào cũng chạy bộ ở đây. Mình là Haruto.','happy',null,{same:'b2'}],
+b2:['うん、{毎朝|まいあさ}です。{春斗|はると}って{言|い}います。ハルでいいですよ。もしかして、{留学生|りゅうがくせい}ですか？','Ừ, sáng nào cũng chạy. Mình tên Haruto, gọi Haru được rồi. Bạn là du học sinh hả?','happy',[
+ ['はい、ベトナムから{来|き}ました。','Vâng, tôi đến từ Việt Nam.','c',2,'m2f1',{mem:'Đến từ Việt Nam',k:['ベトナム']}],
+ ['いいえ、{会社員|かいしゃいん}です。{日本|にほん}で{働|はたら}いています。','Không, tôi là nhân viên công ty, đang làm việc ở Nhật.','c',2,'m2',{mem:'Đi làm ở Nhật',k:['会社員','働い']}]]],
+c:['へえ！{僕|ぼく}、ベトナム{料理|りょうり}が{大好|だいす}きなんです。フォーとか！','Ồ! Mình rất thích món Việt. Phở chẳng hạn!','wow',[
+ ['{本当|ほんとう}ですか？うれしいです！','Thật á? Vui quá!','d',2,'f2'],
+ ['おいしいフォーのお{店|みせ}、{知|し}っていますよ。','Mình biết một quán phở ngon đó.','d2',2,'f2m1',{flag:'pho_shop',k:['フォー','お店']}]]],
+d:['いつかベトナム{語|ご}も{勉強|べんきょう}したいなあ。','Một ngày nào đó mình cũng muốn học tiếng Việt.','smile',[
+ ['じゃあ、{日本語|にほんご}とベトナム{語|ご}を{教|おし}え{合|あ}いませんか？','Vậy mình dạy nhau tiếng Nhật và tiếng Việt nhé?','e1',2,'f3t1',{flag:'lang_exchange',mem:'Hẹn trao đổi ngôn ngữ (Nhật–Việt)',k:['教え合','おしえあ']}],
+ ['{簡単|かんたん}ですよ。がんばってください！','Dễ mà. Cố lên nhé!','e2',1,'f1',{fb:'Tiếng Việt khó với người Nhật; câu này hơi hời hợt. Thử đề nghị giúp đỡ để kết bạn.'}]]],
+d2:['{本当|ほんとう}？{今度|こんど}{連|つ}れて{行|い}ってください！','Thật hả? Lần sau dẫn mình đi nhé!','happy',[
+ ['もちろん！{連絡先|れんらくさき}を{交換|こうかん}しませんか？','Tất nhiên! Mình trao đổi liên lạc nhé?','e1',2,'f2t2',{flag:'haru_line',k:['連絡先','れんらくさき','LINE']}]]],
+e1:['ぜひ！LINE、{交換|こうかん}しましょう！','Nhất định! Trao đổi LINE nhé!','happy',null,{end:1,et:'Người bạn Nhật'}],
+e2:['ありがとう。じゃあ、またここで！','Cảm ơn nhé. Hẹn gặp lại ở đây!','smile',null,{end:1,et:'Gặp lại ở công viên'}],
+}});
+
+JLS('s14',{g:3,t:'Nói chuyện về sở thích',pl:'cafe',npc:'yuki',lv:'N4',goal:'Trò chuyện về sở thích với Yuki và hỏi ngược lại',req:['s05','s01'],
+voc:[['趣味','しゅみ','sở thích'],['休みの日','やすみのひ','ngày nghỉ'],['はまる','はまる','mê, nghiện'],['最近','さいきん','gần đây'],['〜のこと','〜のこと','chuyện về ~']],
+gr:[['〜ことです','Sở thích là việc ~ (danh từ hóa)'],['〜たことがあります','Đã từng ~'],['〜んですか','Hỏi với sự quan tâm']],
+n:{
+a:['あ、{来|き}てくれたんだ！ねえ、{休|やす}みの{日|ひ}は{何|なに}をしてるの？','A, bạn đến rồi! Này, ngày nghỉ bạn hay làm gì?','happy',[
+ ['アニメを{見|み}ることです。','Mình thích xem anime.','b1',2,'f2m1',{mem:'Thích xem anime',flag:'like_anime',k:['アニメ']}],
+ ['{料理|りょうり}をするのが{好|す}きです。','Mình thích nấu ăn.','b2',2,'f1m1',{mem:'Thích nấu ăn',flag:'like_cook',k:['料理','りょうり']}],
+ ['{特|とく}にないです。','Không có gì đặc biệt.','a2',1,'',{fb:'Câu đúng nhưng khiến hội thoại khựng lại. Hãy kể một sở thích dù nhỏ.'}]]],
+a2:['そうなんだ。じゃあ、{最近|さいきん}{楽|たの}しかったことは？','Vậy à. Thế gần đây có gì vui không?','think',[
+ ['{先週|せんしゅう}、{友達|ともだち}とカラオケに{行|い}きました。','Tuần trước mình đi karaoke với bạn.','b3',2,'f1m1',{mem:'Thích karaoke',k:['カラオケ']}]]],
+b1:['えっ、{私|わたし}もアニメ{大好|だいす}き！{何|なに}を{見|み}てるの？','Hả, mình cũng mê anime lắm! Bạn đang xem gì?','wow',[
+ ['{最近|さいきん}は、スポーツのアニメにはまっています。','Gần đây mình mê anime thể thao.','c',2,'f2',{k:['はまって','スポーツ']}],
+ ['ユキさんのおすすめを{教|おし}えてください！','Yuki giới thiệu cho mình với!','c',2,'f2m1',{k:['おすすめ']}]]],
+b2:['すごい！どんな{料理|りょうり}を{作|つく}るの？','Giỏi thế! Bạn nấu món gì?','wow',[
+ ['ベトナムの{春巻|はるま}きをよく{作|つく}ります。','Mình hay làm nem cuốn Việt Nam.','c',2,'f2m1',{mem:'Hay làm nem cuốn',k:['春巻','はるまき']}],
+ ['{今度|こんど}、{一緒|いっしょ}に{作|つく}りませんか？','Lần sau mình cùng nấu nhé?','c',2,'f3',{k:['一緒','いっしょ']}]]],
+b3:['いいなあ！{何|なに}を{歌|うた}ったの？','Thích ghê! Bạn hát bài gì?','happy',[
+ ['アニメの{歌|うた}を{歌|うた}いました。','Mình hát bài hát anime.','c',2,'f2',{flag:'like_anime'}]]],
+c:['{楽|たの}しそう！','Nghe vui quá!','happy',[
+ ['ユキさんの{趣味|しゅみ}は{何|なん}ですか？','Còn sở thích của Yuki là gì?','d',2,'f2m2',{fb:'Hỏi ngược lại giúp cuộc trò chuyện cân bằng – rất tự nhiên!',k:['趣味','しゅみ','ユキさん']}],
+ ['はい、とても{楽|たの}しいです。','Vâng, rất vui.','d2',1,'f1',{fb:'Thử hỏi ngược lại: ユキさんの趣味は何ですか？'}]]],
+d:['{私|わたし}は{音楽|おんがく}かな。ギターを{弾|ひ}くの。','Mình thì chắc là âm nhạc. Mình chơi guitar.','smile',[
+ ['すごい！いつか{聞|き}きたいです。','Giỏi quá! Một ngày nào đó mình muốn nghe.','e',2,'f2t1',{flag:'yuki_guitar'}],
+ ['ギターを{弾|ひ}いたことはありません。{難|むずか}しいですか？','Mình chưa từng chơi guitar. Có khó không?','e',2,'f1m1',{k:['ギター']}]]],
+d2:['ふふ。あ、{私|わたし}の{趣味|しゅみ}はギターなんだ。','Hihi. À, sở thích của mình là guitar đó.','smile',[
+ ['そうなんですか！すごいですね。','Vậy à! Giỏi thật.','e',2,'f1']]],
+e:['{今度|こんど}、ライブハウスに{一緒|いっしょ}に{行|い}こうよ！','Lần sau mình cùng đi live house nhé!','happy',null,{end:1}],
+}});
+
+JLS('s15',{g:3,t:'Rủ bạn đi chơi',pl:'park',npc:'haru',lv:'N4',goal:'Rủ Haru đi lễ hội pháo hoa, thống nhất ngày giờ và chỗ hẹn',req:['s13'],
+voc:[['花火大会','はなびたいかい','lễ hội pháo hoa'],['都合','つごう','thời gian thuận tiện'],['待ち合わせ','まちあわせ','chỗ / giờ hẹn gặp'],['浴衣','ゆかた','yukata'],['楽しみ','たのしみ','mong chờ']],
+gr:[['〜に行きませんか','Đi ~ cùng không?'],['〜はどうですか','~ thì sao?'],['〜にしましょう','Chốt ~ nhé']],
+n:{
+a:['お、{来|き}たね！{今日|きょう}も{走|はし}る？','Ồ, đến rồi à! Hôm nay chạy tiếp không?','happy',[
+ ['ハルさん、{土曜日|どようび}に{花火大会|はなびたいかい}に{行|い}きませんか？','Haru ơi, thứ Bảy đi lễ hội pháo hoa không?','b',2,'f2',{k:['花火','はなび','行きませんか']}],
+ ['{今週末|こんしゅうまつ}、{暇|ひま}ですか？','Cuối tuần này bạn rảnh không?','a2',2,'m1',{k:['暇','ひま','週末']}]]],
+a2:['{土曜日|どようび}なら{暇|ひま}だよ。どうして？','Thứ Bảy thì rảnh. Sao thế?','n',[
+ ['{花火大会|はなびたいかい}があるので、{一緒|いっしょ}に{行|い}きませんか？','Có lễ hội pháo hoa, mình đi cùng nhé?','b',2,'f2c1']]],
+b:['{花火|はなび}！いいね、{行|い}こう！{何時|なんじ}にする？','Pháo hoa! Hay đó, đi thôi! Mấy giờ nhỉ?','happy',[
+ ['6{時|じ}はどうですか？','6 giờ thì sao?','c',2,'m1',{k:['6時','ろくじ','どう']}],
+ ['{早|はや}めに{行|い}って、{屋台|やたい}も{見|み}ませんか？','Đi sớm rồi xem cả các quầy hàng nhé?','c2',2,'f2',{flag:'yatai',k:['屋台','やたい']}]]],
+c2:['いいね！じゃあ、5{時|じ}にしよう。','Hay đó! Vậy hẹn 5 giờ nhé.','happy',[
+ ['はい、5{時|じ}にしましょう。','Vâng, 5 giờ nhé.','c',2,'m1']]],
+c:['オッケー。どこで{待|ま}ち{合|あ}わせる？','OK. Hẹn gặp ở đâu?','n',[
+ ['さくら{駅|えき}の{改札|かいさつ}で{会|あ}いましょう。','Gặp nhau ở cửa soát vé ga Sakura nhé.','d',2,'t1m1',{k:['駅','えき','改札']}],
+ ['ハルさんが{決|き}めてください。','Haru quyết định đi.','d2',1,'',{fb:'Người rủ nên chủ động đề xuất chỗ hẹn.'}]]],
+d2:['じゃあ…{駅|えき}の{改札|かいさつ}はどう？','Vậy… cửa soát vé ở ga nhé?','think',[
+ ['いいですね。そうしましょう。','Được đó. Vậy nhé.','d',2,'m1']]],
+d:['{了解|りょうかい}！あ、{浴衣|ゆかた}、{着|き}ていく？','Rõ! À, bạn mặc yukata đi không?','smile',[
+ ['{着|き}てみたいです！','Mình muốn thử mặc!','e',2,'f2',{flag:'yukata',mem:'Muốn mặc yukata đi lễ hội'}],
+ ['{持|も}っていないので、{普通|ふつう}の{服|ふく}で{行|い}きます。','Mình không có nên mặc đồ thường.','e',2,'m1']]],
+e:['{楽|たの}しみだね！じゃあ、{土曜日|どようび}に！','Háo hức ghê! Vậy hẹn thứ Bảy nhé!','happy',null,{end:1}],
+}});
+
+JLS('s16',{g:3,t:'Từ chối lời mời lịch sự',pl:'office',npc:'aoi',lv:'N4',goal:'Từ chối buổi nhậu tối nay mà vẫn giữ quan hệ tốt',req:['s09'],
+voc:[['飲み会','のみかい','buổi nhậu'],['せっかく','せっかく','đã cất công (mà…)'],['残念','ざんねん','tiếc'],['また誘ってください','またさそってください','lần sau lại rủ nhé'],['先約','せんやく','hẹn trước']],
+gr:[['せっかくですが、〜','Bạn đã có lòng nhưng ~'],['〜はちょっと…','Bỏ lửng để từ chối khéo'],['〜ので','Nêu lý do nhẹ nhàng']],
+n:{
+a:['ねえ、{今夜|こんや}、チームで{飲|の}み{会|かい}があるんだけど、{来|こ}ない？','Này, tối nay cả nhóm đi nhậu, bạn đến không?','happy',[
+ ['せっかくですが、{今夜|こんや}はちょっと…','Chị có lòng rủ nhưng tối nay thì hơi…','b',2,'t2f1',{fb:'Cách từ chối rất Nhật: せっかくですが + bỏ lửng ちょっと…',k:['せっかく','ちょっと']}],
+ ['{行|い}きません。','Tôi không đi.','b2',0,'',{fb:'Quá thẳng, có thể khiến người rủ ngại. Dùng: せっかくですが、今夜はちょっと…'}],
+ ['{行|い}きたいです！','Tôi muốn đi!','alt',2,'f2',{flag:'nomikai_yes'}]]],
+b:['そっか、{何|なに}か{予定|よてい}あるの？','Vậy à, bạn có kế hoạch gì sao?','n',[
+ ['{先約|せんやく}があるので、すみません。','Tôi có hẹn trước rồi, xin lỗi chị.','c',2,'t1',{k:['先約','せんやく','約束']}],
+ ['{明日|あした}{朝|あさ}{早|はや}いので、{今日|きょう}は{早|はや}く{帰|かえ}りたいんです。','Mai tôi phải dậy sớm nên hôm nay muốn về sớm.','c',2,'t2',{k:['早い','はやい','帰り']}]]],
+b2:['え…あ、そう。','Hả… à, vậy à.','sad',[
+ ['すみません、{今日|きょう}は{用事|ようじ}があるんです。','Xin lỗi, hôm nay tôi có việc ạ.','c',1,'c1']]],
+c:['わかった、{残念|ざんねん}！','Hiểu rồi, tiếc ghê!','smile',[
+ ['ぜひ、また{誘|さそ}ってください！','Lần sau nhất định lại rủ tôi nhé!','e',2,'f2t1',{k:['誘って','さそって','また']}],
+ ['{次|つぎ}は{行|い}きます。','Lần sau tôi sẽ đi.','e',2,'f1']]],
+alt:['やった！じゃあ、7{時|じ}に{駅前|えきまえ}の{居酒屋|いざかや}ね！','Tuyệt! Vậy 7 giờ ở quán nhậu trước ga nhé!','happy',[
+ ['はい！{楽|たの}しみにしています。','Vâng! Tôi rất mong chờ.','e2',2,'f2']]],
+e:['うん、{今度|こんど}は{絶対|ぜったい}ね！お{疲|つか}れさま！','Ừ, lần sau nhất định nhé! Vất vả rồi!','happy',null,{end:1,et:'Từ chối khéo'}],
+e2:['じゃあ、{後|あと}でね！','Vậy lát gặp nhé!','happy',null,{end:1,et:'Đi nhậu cùng nhóm'}],
+}});
+
+/* ===== Nhóm 5 – Tình huống bất ngờ ===== */
+JLS('s17',{g:4,t:'Đi nhầm tàu',pl:'station',npc:'mori',lv:'N4',goal:'Nhận ra đi nhầm tàu, hỏi nhân viên ga cách quay lại đúng tuyến',req:['s07'],
+voc:[['乗り間違える','のりまちがえる','đi nhầm tàu'],['反対','はんたい','ngược chiều'],['乗り換え','のりかえ','đổi tàu'],['ホーム','ホーム','sân ga'],['各駅停車','かくえきていしゃ','tàu dừng mọi ga']],
+gr:[['〜てしまいました','Lỡ ~ rồi'],['〜にはどうやって行けばいいですか','Đi ~ thế nào thì được?'],['〜番線','Sân ga số ~']],
+n:{
+a:['お{客様|きゃくさま}、どうされましたか？','Quý khách có chuyện gì vậy ạ?','n',[
+ ['すみません、{電車|でんしゃ}を{乗|の}り{間違|まちが}えてしまいました。','Xin lỗi, tôi đã lỡ đi nhầm tàu.','b',2,'t1',{k:['間違','まちが','乗り']}],
+ ['{新宿|しんじゅく}に{行|い}きたいんですが…','Tôi muốn đi Shinjuku…','b',2,'m1',{k:['新宿','しんじゅく']}],
+ ['{助|たす}けて！','Giúp tôi với!','a2',0,'',{fb:'助けて dùng khi nguy hiểm. Hỏi đường dùng すみません、〜に行きたいんですが…'}]]],
+a2:['だ、{大丈夫|だいじょうぶ}ですか？','Q-quý khách ổn chứ ạ?','wow',[
+ ['すみません、{新宿|しんじゅく}に{行|い}きたいんですが、{反対|はんたい}の{電車|でんしゃ}に{乗|の}りました。','Xin lỗi, tôi muốn đi Shinjuku nhưng lại lên tàu ngược chiều.','b',2,'c1']]],
+b:['どちらまで{行|い}かれますか？','Quý khách muốn đi đến đâu ạ?','n',[
+ ['{新宿|しんじゅく}です。{反対|はんたい}の{電車|でんしゃ}に{乗|の}ってしまいました。','Đến Shinjuku ạ. Tôi lỡ lên tàu ngược chiều.','c',2,'m1'],
+ ['{新宿|しんじゅく}にはどうやって{行|い}けばいいですか？','Đi Shinjuku thì đi thế nào ạ?','c',2,'m1c1',{k:['どうやって']}]]],
+c:['では、{向|む}かいの3{番線|ばんせん}から{上|のぼ}りの{電車|でんしゃ}に{乗|の}ってください。','Vậy quý khách đi tàu chiều lên ở sân ga số 3 đối diện ạ.','smile',[
+ ['3{番線|ばんせん}ですね。{切符|きっぷ}はこのままで{大丈夫|だいじょうぶ}ですか？','Sân số 3 ạ. Vé này giữ nguyên dùng được không ạ?','d',2,'t2c1',{k:['3番線','切符','きっぷ']}],
+ ['すみません、「のぼり」は{何|なん}ですか？','Xin lỗi, "nobori" là gì ạ?','c2',2,'c1']]],
+c2:['{東京|とうきょう}の{中心|ちゅうしん}に{向|む}かう{方向|ほうこう}のことです。','Là hướng đi về phía trung tâm Tokyo ạ.','smile',[
+ ['わかりました。3{番線|ばんせん}ですね。','Tôi hiểu rồi. Sân số 3 ạ.','d',2,'m1c1']]],
+d:['はい、{大丈夫|だいじょうぶ}ですよ。{次|つぎ}の{電車|でんしゃ}は2{分後|ふんご}です。','Vâng, không sao ạ. Chuyến tiếp theo 2 phút nữa đến.','smile',[
+ ['ご{親切|しんせつ}にありがとうございます！','Cảm ơn anh rất nhiều!','e',2,'t2'],['{助|たす}かりました！','Anh đã cứu tôi!','e',2,'t1f1']]],
+e:['お{気|き}をつけて。','Quý khách đi cẩn thận ạ.','smile',null,{end:1}],
+}});
+
+JLS('s18',{g:4,t:'Làm mất ví',pl:'station',npc:'mori',lv:'N4',goal:'Báo mất ví, mô tả đặc điểm và để lại liên lạc',req:['s17'],
+voc:[['財布','さいふ','ví'],['落とす','おとす','đánh rơi'],['忘れ物','わすれもの','đồ bỏ quên'],['色','いろ','màu'],['見つかる','みつかる','được tìm thấy']],
+gr:[['〜をなくしてしまいました','Tôi lỡ làm mất ~'],['〜くて、〜','Nối tính từ (đen và nhỏ…)'],['〜たら、連絡します','Nếu ~ thì sẽ liên lạc']],
+n:{
+a:['はい、{忘|わす}れ{物|もの}センターです。','Vâng, trung tâm đồ thất lạc xin nghe ạ.','n',[
+ ['すみません、{財布|さいふ}をなくしてしまいました。','Xin lỗi, tôi lỡ làm mất ví.','b',2,'t1',{k:['財布','さいふ']}],
+ ['{財布|さいふ}がありません！','Ví của tôi không có!','b',1,'',{fb:'Nói rõ hơn: 財布をなくしてしまいました (Tôi lỡ làm mất ví).'}]]],
+b:['どこでなくされましたか？','Quý khách làm mất ở đâu ạ?','n',[
+ ['たぶん、{電車|でんしゃ}の{中|なか}だと{思|おも}います。','Tôi nghĩ có lẽ là trên tàu.','c',2,'m1',{k:['電車','でんしゃ']}],
+ ['よく{分|わ}かりません。さっきまでありました。','Tôi không rõ. Lúc nãy vẫn còn.','c',2,'m1']]],
+c:['どんな{財布|さいふ}ですか？','Ví như thế nào ạ?','n',[
+ ['{黒|くろ}くて、{小|ちい}さい{財布|さいふ}です。','Ví màu đen, nhỏ.','d',2,'m1c1',{k:['黒','くろ','小さい']}],
+ ['{茶色|ちゃいろ}の{長|なが}い{財布|さいふ}です。{猫|ねこ}のキーホルダーがついています。','Ví dài màu nâu, có móc khóa hình mèo.','d',2,'m2c1',{k:['茶色','ちゃいろ','猫']}]]],
+d:['{中|なか}には{何|なに}が{入|はい}っていますか？','Bên trong có gì ạ?','n',[
+ ['{在留|ざいりゅう}カードと、{現金|げんきん}が{三千円|さんぜんえん}ぐらいです。','Thẻ cư trú và khoảng 3.000 yên tiền mặt.','e',2,'t1',{k:['在留カード','現金','円']}],
+ ['クレジットカードも{入|はい}っています。どうしよう…','Có cả thẻ tín dụng nữa. Làm sao đây…','d2',2,'t1',{k:['クレジット']}]]],
+d2:['クレジットカードは、まずカード{会社|がいしゃ}に{連絡|れんらく}して{止|と}めてください。','Thẻ tín dụng thì trước tiên hãy liên lạc công ty thẻ để khóa lại ạ.','n',[
+ ['わかりました。すぐ{電話|でんわ}します。','Tôi hiểu rồi. Tôi sẽ gọi ngay.','e',2,'t2c1']]],
+e:['{見|み}つかったら、ご{連絡|れんらく}します。こちらにお{電話番号|でんわばんごう}をお{願|ねが}いします。','Nếu tìm thấy chúng tôi sẽ liên lạc. Xin quý khách ghi số điện thoại vào đây ạ.','smile',[
+ ['はい。よろしくお{願|ねが}いします。','Vâng. Nhờ anh giúp ạ.','f',2,'t2']]],
+f:['…あ！{今|いま}、{連絡|れんらく}が{来|き}ました。{終点|しゅうてん}の{駅|えき}で{見|み}つかったそうです！','…A! Vừa có liên lạc. Nghe nói đã tìm thấy ở ga cuối ạ!','wow',[
+ ['{本当|ほんとう}ですか！ありがとうございます！','Thật ạ! Cảm ơn anh nhiều lắm!','g',2,'t2f2']]],
+g:['よかったですね。{日本|にほん}では、{落|お}とし{物|もの}がよく{見|み}つかるんですよ。','May quá. Ở Nhật, đồ đánh rơi thường được tìm thấy lắm ạ.','happy',null,{end:1,et:'Tìm lại được ví'}],
+}});
+
+JLS('s19',{g:4,t:'Không hiểu lời người khác',pl:'apart',npc:'tanaka',lv:'N5',goal:'Nhờ bà Tanaka nói chậm / giải thích lại quy tắc đổ rác',req:['s03'],
+voc:[['燃えるゴミ','もえるゴミ','rác cháy được'],['燃えないゴミ','もえないゴミ','rác không cháy được'],['資源ゴミ','しげんゴミ','rác tái chế'],['ゆっくり','ゆっくり','chậm rãi'],['つまり','つまり','tóm lại là']],
+gr:[['もう少しゆっくり話していただけますか','Bác có thể nói chậm hơn chút được không ạ?'],['〜は何ですか','~ là gì?'],['つまり、〜ということですか','Nghĩa là ~ phải không?']],
+n:{
+a:['あ、ちょうどよかった。ゴミのことなんだけど、{燃|も}えるゴミは{月木|げつもく}で、{燃|も}えないのは{第二水曜|だいにすいよう}、{資源|しげん}は{金曜|きんよう}の{朝|あさ}8{時|じ}までね。','À, đúng lúc quá. Chuyện rác ấy mà, rác cháy được thứ Hai–Năm, rác không cháy thứ Tư tuần thứ hai, rác tái chế sáng thứ Sáu trước 8 giờ nhé.','n',[
+ ['すみません、もう{少|すこ}しゆっくり{話|はな}していただけますか？','Xin lỗi, bác có thể nói chậm hơn một chút được không ạ?','b',2,'t2c2',{k:['ゆっくり','もう少し']}],
+ ['はい、はい。','Vâng, vâng.','x',0,'',{fb:'Gật đầu khi không hiểu rất dễ gây rắc rối. Hãy nhờ: もう少しゆっくり話していただけますか？'}],
+ ['すみません、「しげん」は{何|なん}ですか？','Xin lỗi, "shigen" là gì ạ?','b2',2,'c2',{k:['しげん','何ですか']}]]],
+x:['じゃあ、{明日|あした}の{燃|も}えないゴミ、よろしくね。','Vậy mai nhớ đổ rác không cháy nhé.','smile',[
+ ['あの…すみません、{実|じつ}はよく{分|わ}かりませんでした。','À… xin lỗi bác, thật ra cháu chưa hiểu lắm.','b',2,'t2c2',{fb:'Dám nói mình chưa hiểu là kỹ năng quan trọng!'}],
+ ['はい、わかりました。','Vâng, cháu hiểu rồi.','z',0,'']]],
+b:['あら、ごめんなさいね。{燃|も}える、ゴミは…{月曜日|げつようび}と、{木曜日|もくようび}。','Ôi, xin lỗi nhé. Rác… cháy được… là thứ Hai, và thứ Năm.','smile',[
+ ['{月曜日|げつようび}と{木曜日|もくようび}ですね。','Thứ Hai và thứ Năm ạ.','c',2,'t1c1',{k:['月曜','木曜']}],
+ ['{紙|かみ}に{書|か}いていただけませんか？','Bác viết ra giấy giúp cháu được không ạ?','c2',2,'t2',{k:['書いて','かいて','紙']}]]],
+b2:['{資源|しげん}ゴミは、ペットボトルや{缶|かん}のことよ。','Rác tái chế là chai nhựa, lon các thứ đó.','smile',[
+ ['わかりました。もう{一度|いちど}、{曜日|ようび}をゆっくりお{願|ねが}いします。','Cháu hiểu rồi. Bác nói chậm lại các ngày giúp cháu nhé.','b',2,'t1c1']]],
+c:['そうそう。ペットボトルや{缶|かん}は{金曜日|きんようび}ね。','Đúng rồi. Chai nhựa, lon thì thứ Sáu nhé.','smile',[
+ ['つまり、ペットボトルは{金曜日|きんようび}の{朝|あさ}ということですね？','Nghĩa là chai nhựa đổ sáng thứ Sáu phải không ạ?','e',2,'t2c2',{flag:'gomi_ok',k:['つまり','金曜']}],
+ ['ありがとうございます。よく{分|わ}かりました。','Cảm ơn bác. Cháu hiểu rõ rồi.','e',2,'t1']]],
+c2:['いいわよ。はい、どうぞ。カレンダーにしておいたわ。','Được chứ. Đây, bác làm thành lịch luôn rồi.','happy',[
+ ['{本当|ほんとう}に{助|たす}かります！','Bác giúp cháu nhiều quá!','e',2,'t2f2',{flag:'gomi_ok',mem:'Được bà Tanaka viết lịch đổ rác'}]]],
+z:['…（{次|つぎ}の{日|ひ}）あら？それ、{今日|きょう}じゃないわよ…','…(Hôm sau) Ơ? Hôm nay đâu phải ngày đổ loại đó…','sad',null,{end:1,et:'Đổ rác nhầm ngày',bad:1}],
+e:['えらいわね。わからないことは{何|なん}でも{聞|き}いてね。','Giỏi lắm. Có gì chưa hiểu cứ hỏi bác nhé.','happy',null,{end:1,et:'Hiểu quy tắc rác'}],
+}});
+
+JLS('s20',{g:4,t:'Nhờ người khác giúp đỡ',pl:'park',npc:'obasan',lv:'N5',goal:'Nhờ người lạ chụp giúp một tấm ảnh và cảm ơn',req:['s07'],
+voc:[['写真','しゃしん','ảnh'],['撮る','とる','chụp'],['お願いできますか','おねがいできますか','có thể nhờ được không'],['ボタン','ボタン','nút'],['もう一枚','もういちまい','thêm một tấm']],
+gr:[['〜ていただけませんか','Có thể ~ giúp tôi được không ạ?'],['〜を押すだけです','Chỉ cần bấm ~']],
+n:{
+a:['（{桜|さくら}がきれいだ。{誰|だれ}かに{写真|しゃしん}を{頼|たの}もう。）','(Hoa anh đào đẹp quá. Nhờ ai đó chụp ảnh thôi.)','n',[
+ ['すみません、{写真|しゃしん}を{撮|と}っていただけませんか？','Xin lỗi, chị có thể chụp giúp tôi tấm ảnh được không ạ?','b',2,'t2',{k:['写真','しゃしん','撮って']}],
+ ['すみません、ちょっとお{願|ねが}いできますか？','Xin lỗi, cho tôi nhờ một chút được không ạ?','a2',2,'t1',{k:['お願い']}],
+ ['{写真|しゃしん}、{撮|と}って。','Chụp ảnh đi.','b',0,'',{fb:'Với người lạ cần lịch sự: 写真を撮っていただけませんか？'}]]],
+a2:['はい、なんでしょう？','Vâng, có chuyện gì vậy?','smile',[
+ ['{桜|さくら}と{一緒|いっしょ}に{写真|しゃしん}を{撮|と}っていただけませんか？','Chị chụp giúp tôi tấm ảnh cùng hoa anh đào được không ạ?','b',2,'t2c1']]],
+b:['いいですよ。どこを{押|お}せばいいですか？','Được chứ. Bấm vào đâu vậy?','smile',[
+ ['この{白|しろ}いボタンを{押|お}すだけです。','Chỉ cần bấm nút trắng này thôi ạ.','c',2,'t1c1',{k:['ボタン','押す']}],
+ ['ここです。','Ở đây ạ.','c',1,'',{fb:'Thêm chi tiết giúp người kia dễ hiểu: この白いボタンを押すだけです。'}]]],
+c:['はい、チーズ！…どうですか？','Nào, cười lên! …Thế nào?','happy',[
+ ['ありがとうございます！すみません、もう{一枚|いちまい}お{願|ねが}いできますか？','Cảm ơn chị! Xin lỗi, chị chụp thêm một tấm được không ạ?','d',2,'t1f1',{k:['もう一枚','いちまい']}],
+ ['きれいに{撮|と}れています。ありがとうございました！','Chụp đẹp quá. Cảm ơn chị nhiều!','e',2,'t2']]],
+d:['いいですよ。…はい、もう{一枚|いちまい}！','Được thôi. …Nào, thêm tấm nữa!','happy',[
+ ['{本当|ほんとう}にありがとうございました！','Thật sự cảm ơn chị!','e',2,'t2']]],
+e:['いいえ。いい{思|おも}い{出|で}になりますように。','Không có gì. Mong là sẽ thành kỷ niệm đẹp nhé.','happy',null,{end:1}],
+}});
+
+/* ---------- Japanese Life: hình vẽ NPC & bối cảnh (vector, tự vẽ) ---------- */
+const JLA={};
+JLA.face=function(k,e){const P=(JL_NPC[k]||{}).look||{};e=e||'n';const hc=P.hair||'#333',sk=P.skin||'#ffe0cc',cl=P.cloth||'#88a',ey=P.eye||'#333',st=P.style||'short';
+ const dk=c=>{try{const n=parseInt(c.slice(1),16);const f=x=>Math.max(0,Math.round(x*.72));return '#'+[f(n>>16),f(n>>8&255),f(n&255)].map(v=>v.toString(16).padStart(2,'0')).join('')}catch(_){return c}};
+ const hd=dk(hc);let back='',front='',acc='',body='';
+ // tóc sau
+ if(st==='long')back=`<path d="M38 92 Q34 40 100 30 Q166 40 162 92 L168 205 Q100 225 32 205 Z" fill="${hc}"/>`;
+ if(st==='pony')back=`<path d="M150 70 Q190 110 168 190 Q158 150 140 120Z" fill="${hc}"/>`;
+ if(st==='bun')back=`<circle cx="100" cy="26" r="22" fill="${hc}"/><circle cx="100" cy="26" r="22" fill="none" stroke="${hd}" stroke-width="2"/>`;
+ if(st==='bob')back=`<path d="M36 95 Q36 34 100 32 Q164 34 164 95 L160 140 Q100 150 40 140Z" fill="${hc}"/>`;
+ // thân
+ body=`<path d="M28 230 Q32 168 100 160 Q168 168 172 230Z" fill="${cl}"/><path d="M84 150 h32 v22 q-16 10 -32 0Z" fill="${sk}"/><path d="M84 168 q16 12 32 0" stroke="${dk(sk)}" stroke-width="1.5" fill="none" opacity=".4"/>`;
+ if(P.acc==='tie')body+=`<path d="M86 164 L100 176 L114 164 L120 230 L80 230Z" fill="#fff"/><path d="M96 176 h8 l4 34 -8 10 -8 -10Z" fill="#c4384a"/>`;
+ if(P.acc==='apron')body+=`<path d="M70 178 Q100 186 130 178 L136 230 L64 230Z" fill="#f4efe6"/><text x="100" y="212" font-size="13" text-anchor="middle" fill="#7b5a44">☕</text>`;
+ if(P.acc==='lanyard')body+=`<path d="M86 166 L100 205 L114 166" stroke="#3d6fd6" stroke-width="3" fill="none"/><rect x="91" y="203" width="18" height="22" rx="3" fill="#fff" stroke="#3d6fd6"/>`;
+ if(P.acc==='scarf')body+=`<path d="M78 166 Q100 182 122 166 L118 180 Q100 192 82 180Z" fill="#e86a8a"/>`;
+ if(P.acc==='bag')body+=`<path d="M60 172 L120 230" stroke="#8a5a3a" stroke-width="5"/>`;
+ if(cl==='#21406b')body+=`<rect x="120" y="186" width="20" height="8" rx="2" fill="#f2c94c"/>`;
+ // đầu
+ const head=`<ellipse cx="100" cy="98" rx="60" ry="64" fill="${sk}"/><ellipse cx="42" cy="104" rx="8" ry="12" fill="${sk}"/><ellipse cx="158" cy="104" rx="8" ry="12" fill="${sk}"/>`;
+ // mắt
+ const eyeY=104,closed=e==='happy';
+ const eye=(x)=>closed?`<path d="M${x-13} ${eyeY+2} Q${x} ${eyeY-10} ${x+13} ${eyeY+2}" stroke="#2a2030" stroke-width="4" fill="none" stroke-linecap="round"/>`
+  :`<ellipse cx="${x}" cy="${eyeY}" rx="12" ry="${e==='wow'?17:15}" fill="#fff"/><ellipse cx="${x}" cy="${eyeY+2}" rx="9.5" ry="${e==='wow'?14:12.5}" fill="${ey}"/><ellipse cx="${x}" cy="${eyeY+4}" rx="5" ry="7" fill="#1a1420"/><circle cx="${x-4}" cy="${eyeY-4}" r="3.6" fill="#fff"/><circle cx="${x+4}" cy="${eyeY+7}" r="1.6" fill="#fff" opacity=".8"/><path d="M${x-13} ${eyeY-13} Q${x} ${eyeY-19} ${x+13} ${eyeY-12}" stroke="#2a2030" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+ let brow='';const by=eyeY-26;
+ if(e==='angry')brow=`<path d="M62 ${by} L86 ${by+8}" stroke="${hd}" stroke-width="4" stroke-linecap="round"/><path d="M138 ${by} L114 ${by+8}" stroke="${hd}" stroke-width="4" stroke-linecap="round"/>`;
+ else if(e==='sad'||e==='think')brow=`<path d="M64 ${by+6} L86 ${by}" stroke="${hd}" stroke-width="3.5" stroke-linecap="round"/><path d="M136 ${by+6} L114 ${by}" stroke="${hd}" stroke-width="3.5" stroke-linecap="round"/>`;
+ else brow=`<path d="M64 ${by+2} Q75 ${by-4} 86 ${by+1}" stroke="${hd}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M114 ${by+1} Q125 ${by-4} 136 ${by+2}" stroke="${hd}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+ const my=134;const mouth={happy:`<path d="M86 ${my-2} Q100 ${my+16} 114 ${my-2}Z" fill="#b8404f"/><path d="M92 ${my+6} Q100 ${my+11} 108 ${my+6}" fill="#ff8a9a"/>`,
+  smile:`<path d="M88 ${my} Q100 ${my+9} 112 ${my}" stroke="#7a3040" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  sad:`<path d="M90 ${my+6} Q100 ${my-2} 110 ${my+6}" stroke="#7a3040" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  angry:`<path d="M88 ${my+4} L112 ${my+2}" stroke="#7a3040" stroke-width="3.5" stroke-linecap="round"/>`,
+  wow:`<ellipse cx="100" cy="${my+3}" rx="7" ry="9" fill="#b8404f"/>`,
+  think:`<path d="M92 ${my+3} Q102 ${my} 110 ${my+5}" stroke="#7a3040" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M150 70 q6 10 0 16 q-6 -6 0 -16Z" fill="#8fd3ff"/>`,
+  n:`<path d="M92 ${my+1} Q100 ${my+5} 108 ${my+1}" stroke="#7a3040" stroke-width="3" fill="none" stroke-linecap="round"/>`}[e]||'';
+ const blush=(e==='happy'||e==='smile'||e==='wow')?`<ellipse cx="66" cy="124" rx="11" ry="6" fill="#ff8fa3" opacity=".45"/><ellipse cx="134" cy="124" rx="11" ry="6" fill="#ff8fa3" opacity=".45"/>`:'';
+ // tóc trước
+ const fr={long:`<path d="M38 96 Q36 30 100 28 Q164 30 162 96 Q150 66 128 58 Q120 76 98 62 Q86 78 64 64 Q50 78 38 96Z" fill="${hc}"/>`,
+  pony:`<path d="M40 92 Q40 30 100 28 Q160 30 160 92 Q146 60 120 56 Q104 70 84 58 Q62 70 40 92Z" fill="${hc}"/>`,
+  bun:`<path d="M40 90 Q42 34 100 34 Q158 34 160 90 Q150 58 100 54 Q50 58 40 90Z" fill="${hc}"/>`,
+  bob:`<path d="M38 100 Q38 30 100 30 Q162 30 162 100 Q156 64 136 60 L130 74 L118 60 L104 76 L92 60 L78 74 L66 60 Q46 66 38 100Z" fill="${hc}"/>`,
+  short:`<path d="M42 92 Q38 32 100 30 Q162 32 158 92 Q150 58 124 56 Q112 70 92 58 Q72 70 56 62 Q46 72 42 92Z" fill="${hc}"/>`,
+  side:`<path d="M42 92 Q40 32 100 30 Q160 32 158 88 Q148 56 126 52 Q86 54 64 70 Q50 76 42 92Z" fill="${hc}"/><path d="M60 62 Q100 44 150 60" stroke="${hd}" stroke-width="2" fill="none" opacity=".5"/>`,
+  messy:`<path d="M40 94 L30 70 L46 72 Q40 30 100 26 L112 14 L118 28 Q160 32 162 94 L170 76 Q150 56 132 58 L128 74 L112 60 L100 76 L88 60 L76 76 L66 62 Q48 70 40 94Z" fill="${hc}"/>`}[st]||'';
+ if(P.acc==='glasses')acc+=`<g fill="none" stroke="#6a4a3a" stroke-width="3"><rect x="58" y="90" width="34" height="28" rx="9"/><rect x="108" y="90" width="34" height="28" rx="9"/><path d="M92 102 h16"/></g>`;
+ if(P.acc==='clip')acc+=`<g transform="translate(140 60)"><circle r="7" fill="#ff7aa2"/><circle cx="-9" cy="5" r="6" fill="#ff9dbb"/><circle r="3" fill="#fff3"/></g>`;
+ if(P.acc==='cap')acc+=`<path d="M38 70 Q100 10 162 70 Q100 58 38 70Z" fill="#4aa36b"/><path d="M40 70 Q100 62 168 76 L176 84 Q100 70 36 78Z" fill="#2f7a4c"/>`;
+ if(P.acc==='hat')acc+=`<path d="M40 64 Q100 6 160 64Z" fill="#21406b"/><rect x="34" y="60" width="132" height="12" rx="5" fill="#16305a"/><circle cx="100" cy="44" r="7" fill="#f2c94c"/>`;
+ if(P.old)acc+=`<path d="M60 128 q6 4 10 0" stroke="#d9a58a" stroke-width="1.5" fill="none"/><path d="M130 128 q6 4 10 0" stroke="#d9a58a" stroke-width="1.5" fill="none"/>`;
+ return `<svg viewBox="0 0 200 230" class="jl-face e-${e}">${back}${body}${head}${blush}${eye(75)}${eye(125)}${brow}${mouth}${fr}${acc}</svg>`};
+
+JLA.scene=function(k){const W=(b)=>`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" class="jl-scene">${b}</svg>`;
+ const sky=(a,b)=>`<defs><linearGradient id="jlsk${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="300" fill="url(#jlsk${k})"/>`;
+ const cloud=(x,y,s)=>`<g fill="#fff" opacity=".9" transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="30" ry="14"/><ellipse cx="22" cy="-8" rx="20" ry="14"/><ellipse cx="-20" cy="-4" rx="16" ry="11"/></g>`;
+ const pole=(x)=>`<rect x="${x}" y="40" width="6" height="200" fill="#6b6f7a"/><rect x="${x-14}" y="56" width="34" height="4" fill="#6b6f7a"/>`;
+ const S={
+ res:sky('#7ec8ff','#d9f1ff')+cloud(80,50,1.2)+cloud(300,70,1)+`<rect y="200" width="400" height="100" fill="#9aa0a8"/><rect y="196" width="400" height="10" fill="#c9cdd3"/>`
+  +`<g><rect x="20" y="110" width="110" height="90" fill="#f4ece0"/><path d="M10 115 L75 70 L140 115Z" fill="#5b6b8c"/><rect x="40" y="135" width="28" height="24" fill="#a9d6f5"/><rect x="88" y="150" width="24" height="50" fill="#8a5a3a"/></g>`
+  +`<g><rect x="250" y="100" width="130" height="100" fill="#fff6ea"/><path d="M240 106 L315 58 L390 106Z" fill="#8a4a4a"/><rect x="270" y="125" width="30" height="26" fill="#a9d6f5"/><rect x="330" y="125" width="30" height="26" fill="#a9d6f5"/></g>`
+  +`<rect x="150" y="160" width="90" height="40" fill="#6aa86a" rx="12"/>`+pole(200)+`<path d="M0 80 Q200 100 400 70" stroke="#333" stroke-width="1.2" fill="none"/>`,
+ shop:sky('#ffd9a8','#fff2dc')+`<rect y="210" width="400" height="90" fill="#d9b48a"/>`
+  +[0,1,2,3].map(i=>`<g transform="translate(${i*100} 0)"><rect x="6" y="${80+i%2*14}" width="90" height="130" fill="${['#f6e3c8','#e9d2b4','#f1dcc2','#e4cba8'][i]}"/><rect x="6" y="150" width="90" height="16" fill="${['#e2574c','#4f8fd8','#f5b53c','#3da874'][i]}"/><rect x="18" y="170" width="66" height="40" fill="#fff7"/><rect x="${40}" y="${96+i%2*14}" width="22" height="40" fill="${['#c33','#36c','#e93','#2a7'][i]}" rx="3"/></g>`).join('')
+  +`<path d="M0 60 L400 60" stroke="#c44" stroke-width="3"/>`+[20,60,100,140,180,220,260,300,340,380].map(x=>`<circle cx="${x}" cy="66" r="7" fill="#ff5a5a"/>`).join(''),
+ office:sky('#ffb37a','#ffe3c4')+[0,1,2,3,4,5].map(i=>`<rect x="${i*70}" y="${60+i%3*30}" width="60" height="240" fill="${['#8fa3c7','#a8b8d6','#7d92b8'][i%3]}"/>`).join('')
+  +`<rect y="150" width="400" height="150" fill="#3b3f4a" opacity=".25"/><rect x="0" y="210" width="400" height="90" fill="#6c5a4a"/><rect x="40" y="190" width="140" height="10" fill="#c9a77c"/><rect x="60" y="150" width="60" height="40" rx="3" fill="#2b2f3a"/><rect x="64" y="154" width="52" height="30" fill="#7fc8ff"/><rect x="230" y="190" width="140" height="10" fill="#c9a77c"/><rect x="270" y="150" width="60" height="40" rx="3" fill="#2b2f3a"/><rect x="274" y="154" width="52" height="30" fill="#9fe0b8"/>`,
+ station:sky('#8fd0ff','#e7f6ff')+cloud(320,50,1)+`<rect x="0" y="40" width="400" height="16" fill="#5c6270"/>`+[30,130,230,330].map(x=>`<rect x="${x}" y="56" width="8" height="150" fill="#7a808c"/>`).join('')
+  +`<rect y="206" width="400" height="20" fill="#cfd3da"/><rect y="222" width="400" height="8" fill="#f2c94c"/><rect y="230" width="400" height="70" fill="#5a5048"/><rect x="0" y="150" width="400" height="56" fill="#e9eef5"/><rect x="0" y="160" width="400" height="10" fill="#3da874"/>`+[20,90,160,230,300,370].map(x=>`<rect x="${x}" y="174" width="44" height="24" fill="#a9d6f5"/>`).join('')
+  +`<rect x="150" y="70" width="100" height="26" rx="3" fill="#fff"/><text x="200" y="89" text-anchor="middle" font-size="15" fill="#21406b" font-weight="700">さくら駅</text>`,
+ park:sky('#9fd8ff','#e9f7ff')+cloud(70,60,1)+`<rect y="190" width="400" height="110" fill="#8fd17a"/><path d="M0 230 Q200 200 400 236 L400 300 L0 300Z" fill="#7cc06a"/><path d="M0 214 Q200 196 400 214 L400 226 Q200 210 0 228Z" fill="#7fc3ea"/>`
+  +[[60,150],[330,140],[200,120]].map(([x,y])=>`<g><rect x="${x-5}" y="${y}" width="10" height="70" fill="#8a5a3a"/><circle cx="${x}" cy="${y-10}" r="36" fill="#ffc4d6"/><circle cx="${x-20}" cy="${y}" r="24" fill="#ffb0c8"/><circle cx="${x+22}" cy="${y+2}" r="22" fill="#ffd2e0"/></g>`).join('')
+  +`<rect x="250" y="236" width="70" height="8" fill="#a5753f"/><rect x="256" y="244" width="5" height="14" fill="#6b4a2a"/><rect x="310" y="244" width="5" height="14" fill="#6b4a2a"/>`,
+ school:sky('#bfe6ff','#f2fbff')+`<rect x="60" y="100" width="280" height="120" fill="#f4efe6"/><rect x="170" y="60" width="60" height="60" fill="#f4efe6"/><circle cx="200" cy="86" r="14" fill="#fff" stroke="#999"/>`+[0,1,2,3,4,5].map(i=>`<rect x="${80+i*42}" y="130" width="26" height="30" fill="#a9d6f5"/>`).join('')+`<rect y="220" width="400" height="80" fill="#c9b89a"/>`
+  +[[30,170],[370,160]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="34" fill="#ffc4d6"/>`).join(''),
+ room:`<rect width="400" height="300" fill="#f3e4c8"/><rect y="220" width="400" height="80" fill="#d2b48c"/>`+[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*50}" y="220" width="2" height="80" fill="#b89a72"/>`).join('')
+  +`<rect x="230" y="40" width="140" height="120" fill="#bfe6ff" stroke="#8a6a4a" stroke-width="8"/><path d="M300 40 v120 M230 100 h140" stroke="#8a6a4a" stroke-width="5"/><rect x="40" y="60" width="90" height="160" fill="#e9dcc2" stroke="#b89a72" stroke-width="4"/><path d="M85 60 v160" stroke="#b89a72" stroke-width="3"/><rect x="240" y="180" width="120" height="40" fill="#8fb3d9" rx="6"/>`,
+ realtor:`<rect width="400" height="300" fill="#eef1f6"/><rect y="230" width="400" height="70" fill="#c7ccd6"/>`+[0,1,2,3].map(i=>`<g transform="translate(${30+i*90} 40)"><rect width="76" height="96" fill="#fff" stroke="#c9ced8"/><rect x="8" y="8" width="60" height="40" fill="#a9d6f5"/><path d="M8 48 L38 22 L68 48" fill="#5b6b8c"/><rect x="8" y="56" width="60" height="5" fill="#ccd"/><rect x="8" y="66" width="44" height="5" fill="#ccd"/><text x="10" y="88" font-size="11" fill="#e2574c" font-weight="700">${[5,7,6,8][i]}万円</text></g>`).join('')+`<rect x="40" y="190" width="320" height="16" fill="#b08a62"/><rect x="40" y="206" width="320" height="30" fill="#c9a77c"/>`,
+ cafe:`<rect width="400" height="300" fill="#6b4a35"/><rect y="0" width="400" height="200" fill="#f1e2cc"/><rect x="30" y="40" width="130" height="100" fill="#cfe9ff" stroke="#8a6a4a" stroke-width="6"/><path d="M95 40 v100" stroke="#8a6a4a" stroke-width="4"/>`
+  +`<rect x="200" y="30" width="170" height="60" rx="6" fill="#3b2a20"/><text x="285" y="58" text-anchor="middle" font-size="16" fill="#fff">もちカフェ</text><text x="285" y="78" text-anchor="middle" font-size="11" fill="#f5d9a8">LATTE 450 · さくらラテ 550</text>`
+  +`<rect y="200" width="400" height="20" fill="#8a5a3a"/>`+[60,200,330].map(x=>`<g><ellipse cx="${x}" cy="250" rx="40" ry="10" fill="#a5753f"/><rect x="${x-3}" y="250" width="6" height="40" fill="#5a3a22"/></g>`).join('')+[[250,120],[330,130]].map(([x,y])=>`<g><circle cx="${x}" cy="${y}" r="14" fill="#5aa05a"/><rect x="${x-8}" y="${y+10}" width="16" height="16" fill="#c96a4a"/></g>`).join(''),
+ konbini:`<rect width="400" height="300" fill="#f6f8fb"/><rect y="0" width="400" height="34" fill="#3da874"/><rect y="34" width="400" height="10" fill="#f5b53c"/><rect y="44" width="400" height="8" fill="#e2574c"/>`
+  +[0,1,2].map(r=>`<rect x="20" y="${70+r*45}" width="220" height="6" fill="#c9cdd3"/>`+[0,1,2,3,4,5,6,7].map(i=>`<rect x="${26+i*27}" y="${46+r*45}" width="20" height="24" rx="3" fill="${['#e2574c','#4f8fd8','#f5b53c','#3da874','#c97ae8','#ff8a5a','#5ad1c8','#fff'][(i+r)%8]}"/>`).join('')).join('')
+  +`<rect x="270" y="150" width="120" height="70" fill="#dfe4ea"/><rect x="280" y="130" width="40" height="22" fill="#2b2f3a"/><rect y="220" width="400" height="80" fill="#e4e8ee"/>`,
+ shopin:`<rect width="400" height="300" fill="#f7f4fb"/><rect y="230" width="400" height="70" fill="#d9d4e4"/>`+[0,1,2].map(i=>`<g transform="translate(${30+i*120} 50)"><rect width="100" height="70" rx="4" fill="#2b2f3a"/><rect x="5" y="5" width="90" height="58" fill="${['#7fc8ff','#ffb3c8','#b8f0c8'][i]}"/><rect x="40" y="70" width="20" height="20" fill="#9aa0a8"/></g>`).join('')
+  +`<rect x="60" y="180" width="280" height="50" rx="6" fill="#fff" stroke="#cfc6e0"/><text x="200" y="212" text-anchor="middle" font-size="14" fill="#7a6aa0">受付 · RECEPTION</text>`,
+ street:sky('#a8dcff','#eef9ff')+cloud(260,50,1.1)+`<rect y="200" width="400" height="100" fill="#8e939c"/><path d="M200 200 L180 300 M200 200 L220 300" stroke="#fff" stroke-width="3" opacity=".6"/>`
+  +`<rect x="0" y="90" width="120" height="110" fill="#efe2cc"/><rect x="0" y="150" width="120" height="14" fill="#4f8fd8"/><rect x="290" y="80" width="110" height="120" fill="#e8d6bc"/><rect x="290" y="146" width="110" height="14" fill="#e2574c"/>`
+  +`<rect x="330" y="170" width="18" height="30" rx="4" fill="#e2392c"/><rect x="326" y="166" width="26" height="8" rx="3" fill="#c22"/>`+pole(150)+pole(250),
+ };
+ return W(S[k]||S.res)};
+
+/* ---------- Japanese Life: engine hội thoại dạng graph + game state ---------- */
+const JL={tab:'map'};
+const JL_LV=['N5','N4','N3','N2','N1'],JL_REL=[['知り合い','Người quen',0],['顔なじみ','Thân thiện',15],['友達','Bạn bè',35],['親友','Bạn thân',60],['大親友','Bạn chí cốt',90]];
+function jlS(){if(!S.life||S.life.v!==1)S.life={v:1,set:{lv:'N5',ch:1,as:2,rom:0},xp:0,yen:500,done:{},rel:{},flags:{},cur:null,jr:{voc:{},err:[]},dq:{},stat:{turns:0,good:0,free:0,mic:0},ev:{}};return S.life}
+function jlSave(){try{save()}catch(e){}}
+const jlPlain=t=>String(t||'').replace(/\{([^|}]+)\|[^}]+\}/g,'$1');
+const jlKana=t=>String(t||'').replace(/\{[^|}]+\|([^}]+)\}/g,'$1');
+function jlRuby(t,f){return esc(String(t||'')).replace(/\{([^|}]+)\|([^}]+)\}/g,(m,a,b)=>f?`<ruby>${a}<rt>${b}</rt></ruby>`:a)}
+function jlRoma(t){try{return jlKana(t).split(/[。、！？…（）「」\s]+/).filter(Boolean).map(x=>kanaRomaji(x)).join(' ')}catch(e){return ''}}
+function jlSc(id){return JL_SC.find(s=>s.id===id)}
+function jlNodeOf(sc,k){const n=sc.n[k];if(!n)return null;const o=n[4]||{};return {k,ja:n[0],vi:n[1],e:n[2],c:o.same?sc.n[o.same][3]:n[3],o}}
+function jlFx(s){const o={};String(s||'').replace(/([ftmc])(-?\d+)/g,(m,a,b)=>{o[a]=(o[a]||0)+(+b)});return o}
+function jlRel(k){const L=jlS();return L.rel[k]||(L.rel[k]={f:0,t:0,m:0,mem:[],met:0,talk:0})}
+function jlRelScore(r){return r.f+r.t*.8+r.m*.5}
+function jlRelLv(r){const s=jlRelScore(r);let i=0;JL_REL.forEach((x,j)=>{if(s>=x[2])i=j});return i}
+function jlLevel(){const x=jlS().xp;const L=Math.floor(Math.sqrt(x/40))+1;const a=40*(L-1)**2,b=40*L**2;return {L,p:(x-a)/(b-a),need:b-x}}
+function jlDone(id){return !!jlS().done[id]}
+function jlOpenSc(sc){return sc.req.every(jlDone)}
+function jlTOD(){const h=new Date().getHours();return h>=5&&h<11?'m':h<17?'a':'e'}
+function jlTODName(){return {m:'Buổi sáng',a:'Buổi chiều',e:'Buổi tối'}[jlTOD()]}
+function jlNpcAt(pl){const t=jlTOD();return Object.keys(JL_NPC).filter(k=>JL_NPC[k].sch[t]===pl)}
+function jlAudioUrl(t){try{return mwRefUrl(jlPlain(t))}catch(e){return null}}
+function jlSay(t){const p=jlPlain(t);try{speechSynthesis.cancel()}catch(e){}try{if(JL.au){JL.au.pause()}}catch(e){}
+ const u=jlAudioUrl(t);if(u){try{const a=JL.au||(JL.au=new Audio());a.src=u;a.play().catch(()=>say(p,'ja-JP'));return}catch(e){}}say(p,'ja-JP')}
+/* ---- nhiệm vụ ngày ---- */
+function jlDQ(){const L=jlS(),d=today();if(L.dq.d!==d)L.dq={d,p:{sc:0,free:0,talk:0},got:{}};return L.dq}
+const JL_DQ=[['sc','Hoàn thành 1 tình huống',1,100,10],['free','Tự trả lời 2 lần (gõ hoặc nói)',2,120,10],['talk','Trò chuyện với 2 NPC',2,80,8]];
+function jlDQAdd(k,n){const q=jlDQ();q.p[k]=(q.p[k]||0)+(n||1)}
+/* ---- nhận diện ý định cho câu tự do (cục bộ) ---- */
+function jlNorm(s){return mwKata2Hira(mwNorm(jlKana(s)))}
+function jlMatch(text,choices){const t=jlNorm(text),tp=mwNorm(text);let best=-1,bs=0,sims=[];
+ choices.forEach((c,i)=>{const o=c[5]||{};const tg=[jlPlain(c[0]),jlKana(c[0])];let s=Math.max(...tg.map(x=>mwSim(text,x)));
+  const ks=(o.k||[]);let kh=0;ks.forEach(k=>{if(tp.includes(mwNorm(k))||t.includes(jlNorm(k)))kh++});if(kh)s=Math.max(s,Math.min(.95,.55+.18*kh));
+  sims[i]=s;if(s>bs){bs=s;best=i}});
+ return {i:best,s:bs,sims}}
+function jlIsRepeat(t){return /もう(一度|いちど)|ゆっくり|わかりません|分かりません|すみません、?もう/.test(t)}
+/* ---- gợi ý ngữ pháp đơn giản (cục bộ) ---- */
+function jlGrammarTips(text,model){const t=text,out=[];
+ if(/(昨日|きのう|先週|せんしゅう|さっき|去年|きょねん)/.test(t)&&/ます[。！]?$/.test(t))out.push('Đang nói chuyện đã qua (昨日/先週…) nên dùng thể quá khứ 〜ました.');
+ if(/(明日|あした|来週|らいしゅう)/.test(t)&&/ました[。！]?$/.test(t))out.push('Nói về tương lai (明日/来週…) thì dùng 〜ます, không dùng 〜ました.');
+ if(model&&/(です|ます|ません|ください|ございます)/.test(jlPlain(model))&&!/(です|ます|ません|ください|でした|ました|しょう|か)[。！？!?]?$/.test(t.trim())&&t.length>4)out.push('Câu của bạn ở thể thường (thân mật). Với người lạ / cấp trên nên kết thúc bằng です／ます.');
+ if(/買い物しました/.test(t)&&!/買い物をしました/.test(t))out.push('Tự nhiên hơn khi thêm trợ từ を: 買い物をしました.');
+ return out}
+/* ---- bắt đầu / tiếp tục tình huống ---- */
+function jlStart(id,resume){const L=jlS(),sc=jlSc(id);if(!sc)return;
+ if(!resume||!L.cur||L.cur.sid!==id)L.cur={sid:id,node:'a',hist:[],q:[],fx:{},errs:[],free:0,mic:0,t0:Date.now()};
+ const r=jlRel(sc.npc);r.met=1;jlSave();JL.fb=null;JL.showC=jlS().set.ch<2;jlDlg(true)}
+function jlCur(){const L=jlS();if(!L.cur)return null;const sc=jlSc(L.cur.sid);if(!sc){L.cur=null;return null}return {L,sc,c:L.cur,n:jlNodeOf(sc,L.cur.node)}}
+function jlPick(i,via,extra){const X=jlCur();if(!X||!X.n.c)return;const ch=X.n.c[i];if(!ch)return;const c=X.c,o=ch[5]||{};
+ c.hist.push({who:'npc',ja:X.n.ja,vi:X.n.vi});c.hist.push({who:'me',ja:via==='free'?extra.text:ch[0],vi:ch[1],via});
+ c.q.push(ch[3]);const fx=jlFx(ch[4]);Object.keys(fx).forEach(k=>c.fx[k]=(c.fx[k]||0)+fx[k]);
+ if(o.flag){jlS().flags[o.flag]=1}if(o.mem){(c.mem=c.mem||[]).includes(o.mem)||c.mem.push(o.mem)}
+ const fb={};if(o.fb)fb.note=o.fb;if(ch[3]<2)fb.better=jlBest(X.n.c);
+ if(via==='free'){c.free++;if(extra.mic)c.mic++;Object.assign(fb,extra.fb||{});fb.said=extra.text;fb.model=ch[0]}
+ if(fb.note||fb.better||fb.said){if(fb.note||ch[3]<2||fb.tips&&fb.tips.length)c.errs.push({ja:fb.model||ch[0],note:fb.note||(fb.tips||[]).join(' '),better:fb.better?fb.better[0]:'' ,said:fb.said||''})}
+ JL.fb=(fb.note||fb.said||ch[3]<2)?fb:null;c.node=ch[2];JL.showC=jlS().set.ch<2;jlSave();jlDlg(true)}
+function jlBest(cs){return (cs||[]).find(c=>c[3]===2)||null}
+/* ---- kết thúc: Game State Manager quyết định phần thưởng ---- */
+function jlFinish(){const X=jlCur();if(!X)return;const {L,sc,c,n}=X;const q=c.q.length?c.q.reduce((a,b)=>a+b,0)/(2*c.q.length):0;
+ let gr=q>=.85?'A':q>=.55?'B':'C';if(n.o.bad)gr='C';const hard=L.set.ch===2,assist=L.set.as;
+ const first=!L.done[sc.id];const mult=(hard?1.5:1)*(assist===0?1.2:1);
+ const xp=Math.round(({A:30,B:20,C:10}[gr]+(first?20:0))*mult),yen=Math.round(({A:300,B:200,C:100}[gr]+(first?200:0))*mult);
+ const r=jlRel(sc.npc);const fx={...c.fx};if(gr==='C'){fx.f=Math.min(fx.f||0,1)}Object.keys(fx).forEach(k=>{if(k!=='c')r[k]=Math.max(0,(r[k]||0)+fx[k])});
+ (c.mem||[]).forEach(m=>{if(!r.mem.includes(m))r.mem.push(m)});r.last=today();
+ const d=L.done[sc.id]||(L.done[sc.id]={best:'C',times:0,ends:[]});d.times++;if('CBA'.indexOf(gr)>'CBA'.indexOf(d.best))d.best=gr;const et=n.o.et||({A:'Hoàn hảo',B:'Hoàn thành',C:'Còn lúng túng'}[gr]);if(!d.ends.includes(et))d.ends.push(et);
+ L.xp+=xp;L.yen+=yen;L.stat.turns+=c.q.length;L.stat.good+=c.q.filter(x=>x===2).length;L.stat.free+=c.free;L.stat.mic+=c.mic;
+ sc.voc.forEach(v=>{L.jr.voc[v[0]]=v});c.errs.forEach(e=>{L.jr.err.unshift({...e,sid:sc.id,d:today()})});L.jr.err=L.jr.err.slice(0,60);
+ jlDQAdd('sc');if(c.free)jlDQAdd('free',c.free);
+ try{addXP(Math.min(25,Math.round(xp/2)))}catch(e){}
+ const res={sc,gr,et,xp,yen,first,turns:c.q.length,good:c.q.filter(x=>x===2).length,errs:c.errs,fx,relLv:jlRelLv(r),mem:c.mem||[]};
+ L.cur=null;jlSave();jlResult(res)}
+/* ---- AI (tùy chọn, trong giới hạn kịch bản) ---- */
+async function jlAI(text,X){try{if(!(await mwAIPing()))return null;const P=JL_NPC[X.sc.npc];
+ const d=await mwAI({mode:'life',lang:'ja-JP',level:jlS().set.lv,npc:{name:P.jn,role:P.role,style:P.sty,pers:(P.pers||[]).join(', ')},mem:jlRel(X.sc.npc).mem.slice(-6),
+  scene:X.sc.goal,line:{ja:jlPlain(X.n.ja),vi:X.n.vi},intents:X.n.c.map((c,i)=>({id:'c'+i,ja:jlPlain(c[0]),vi:c[1]})),text,history:X.c.hist.slice(-6).map(h=>({r:h.who==='npc'?'npc':'me',t:jlPlain(h.ja)}))});
+ if(!d||d.error)return null;return d}catch(e){return null}}
+async function jlFree(text,mic,au){text=String(text||'').trim();const X=jlCur();if(!X||!text||!X.n.c)return;jlDQAdd('free');
+ if(jlIsRepeat(text)){const ri=X.n.c.findIndex(c=>((c[5]||{}).k||[]).some(k=>/もう一度|ゆっくり/.test(k)));if(ri>=0)return jlPick(ri,'free',{text,mic,fb:{}});JL.fb={note:'NPC sẽ nói lại chậm hơn.',said:text};jlSay(X.n.ja);JL.showVi=1;return jlDlg()}
+ const m=jlMatch(text,X.n.c);let idx=m.s>=.72?m.i:-1,ai=null;
+ if(idx<0){jlBusy(true);ai=await jlAI(text,X);jlBusy(false);if(ai&&/^c\d+$/.test(ai.intent||'')){const k=+ai.intent.slice(1);if(X.n.c[k])idx=k}
+  if(idx<0&&m.s>=.5)idx=m.i}
+ if(idx<0){const r=ai&&ai.reply_ja?ai.reply_ja:'えっと…すみません、もう{一度|いちど}{言|い}ってもらえますか？';
+  JL.npcAside={ja:r,vi:ai&&ai.reply_vi||'Ờm… xin lỗi, bạn nói lại được không?'};JL.fb={said:text,note:ai&&ai.grammar_vi||'NPC chưa hiểu ý bạn trong tình huống này. Thử nói theo gợi ý 💡 hoặc chọn một câu bên dưới.',better:ai&&ai.better?[ai.better,'']:null};JL.showC=true;jlSay(r);return jlDlg()}
+ const ch=X.n.c[idx];const exact=mwSim(text,jlPlain(ch[0]));const fb={tips:jlGrammarTips(text,ch[0]),exact};
+ if(ai){if(ai.grammar_vi)fb.tips.unshift(ai.grammar_vi);if(ai.better)fb.ai_better=ai.better;if(ai.score!=null)fb.score=ai.score}
+ if(exact<.86)fb.model_note=1;
+ if(au)fb.pron=au;jlPick(idx,'free',{text,mic,fb})}
+function jlBusy(b){const e=document.querySelector('#jl169 .jl-busy');if(e)e.style.display=b?'flex':'none'}
+/* ---- micro: ghi âm + nhận dạng cùng lúc, cho sửa transcript trước khi chấm ---- */
+async function jlMic(){if(JL.rec){try{JL.rec.r.stop()}catch(e){}return}const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return toast('Trình duyệt chưa hỗ trợ nhận giọng nói – dùng Chrome nhé. Bạn vẫn có thể gõ câu trả lời.');
+ const btn=document.querySelector('#jl169 .jl-mic');let stream=null,mr=null,ch=[];
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});mr=new MediaRecorder(stream);mr.ondataavailable=e=>ch.push(e.data);mr.start()}catch(e){stream=null}
+ const r=new SR();r.lang='ja-JP';r.maxAlternatives=3;r.interimResults=false;JL.rec={r};btn&&btn.classList.add('on');
+ const fin=(txt)=>{btn&&btn.classList.remove('on');JL.rec=null;const done=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());JL.lastAudio=ch.length?new Blob(ch):null;const inp=document.querySelector('#jl169 .jl-in');if(txt&&inp){inp.value=txt;inp.focus();JL.fromMic=1;document.querySelector('#jl169 .jl-tr').style.display='flex'}else if(!txt)toast('Chưa nghe rõ – thử nói lại to và rõ hơn nhé')};
+  if(mr&&mr.state!=='inactive'){mr.onstop=done;mr.stop()}else done()};
+ r.onresult=e=>{const a=[];for(const x of e.results[0])a.push(x.transcript);fin(a[0]||'')};r.onerror=()=>fin('');r.onend=()=>{if(JL.rec)fin('')};try{r.start()}catch(e){fin('')}}
+async function jlPron(text){try{if(!JL.lastAudio||typeof DSP==='undefined')return null;const X=jlCur();if(!X)return null;const m=jlMatch(text,X.n.c);if(m.i<0)return null;const u=jlAudioUrl(X.n.c[m.i][0]);if(!u)return null;
+ const [rb,ub]=await Promise.all([fetch(u).then(r=>r.arrayBuffer()),JL.lastAudio.arrayBuffer()]);const r=DSP.compare(await mwDecode(rb),await mwDecode(ub));if(!r||r.err)return null;return {pron:r.pron,into:r.into,pace:r.pace}}catch(e){return null}}
+async function jlSend(){const inp=document.querySelector('#jl169 .jl-in');if(!inp)return;const t=inp.value.trim();if(!t)return;const mic=!!JL.fromMic;let au=null;if(mic){jlBusy(true);au=await jlPron(t);jlBusy(false)}JL.fromMic=0;JL.lastAudio=null;inp.value='';jlFree(t,mic,au)}
+
+/* ---------- Japanese Life: giao diện ---------- */
+function jlHost(){let h=document.getElementById('jl169');if(!h){h=document.createElement('div');h.id='jl169';document.body.appendChild(h);h.addEventListener('click',jlClick);h.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('jl-in')){e.preventDefault();jlSend()}})}document.body.classList.add('jl-on');return h}
+function jlClose(){const h=document.getElementById('jl169');if(h)h.remove();document.body.classList.remove('jl-on');try{if(JL.au)JL.au.pause()}catch(e){}try{render()}catch(e){}}
+function jlOpen(t){jlS();jlHost();if(!jlS().g&&!(S.mw&&S.mw.made))return jlCreate();jlTab(t||JL.tab||'map')}
+function jlG(){const L=jlS();return L.g||(S.mw&&S.mw.g)||'m'}
+function jlMe(e){try{return MWA.hero(jlG(),'def',e||'n')}catch(_){return '🙂'}}
+function jlHud(){const L=jlS(),l=jlLevel();return `<div class="jl-hud"><button class="jl-x" data-j="close">✕</button><div class="jl-av">${jlMe('happy')}</div><div class="jl-hl"><b>日本での生活 · Lv ${l.L}</b><i><s style="width:${Math.round(l.p*100)}%"></s></i></div>
+ <div class="jl-cur">💴 ${L.yen.toLocaleString()}円</div><button class="jl-gear" data-j="set">⚙︎</button></div>`}
+function jlNav(){const t=JL.tab;return `<nav class="jl-nav">${[['map','🗺️','Bản đồ'],['story','📖','Cốt truyện'],['rel','💞','Quan hệ'],['jr','📒','Sổ tay']].map(([k,i,n])=>`<button class="${t===k?'on':''}" data-j="tab" data-t="${k}"><span>${i}</span>${n}</button>`).join('')}</nav>`}
+function jlPage(body){const h=jlHost();h.innerHTML=`<div class="jl-pg">${jlHud()}<div class="jl-body">${body}</div>${jlNav()}</div>`;h.querySelector('.jl-body').scrollTop=0}
+function jlTab(t){JL.tab=t;({map:jlMap,story:jlStory,rel:jlRelPg,jr:jlJr,dist:()=>jlDist(JL.dist)}[t]||jlMap)()}
+function jlCreate(){const h=jlHost();h.innerHTML=`<div class="jl-pg jl-create"><button class="jl-x" data-j="close">✕</button><div class="jl-intro">${JLA.scene('station')}</div><div class="jl-cbox">
+ <small>日本での生活</small><h2>Japanese Life</h2><p>Bạn vừa chuyển đến Tokyo để học tập và làm việc. Hãy dùng tiếng Nhật để sống, kết bạn, đi làm và xử lý các tình huống thật.</p>
+ <b>Chọn nhân vật</b><div class="jl-gpick"><button data-j="mk" data-g="m">${MWA.hero('m','def','happy')}<span>Nam</span></button><button data-j="mk" data-g="f">${MWA.hero('f','def','happy')}<span>Nữ</span></button></div></div></div>`}
+/* ---- bản đồ ---- */
+function jlDistStat(d){const scs=JL_SC.filter(s=>JL_PLACE[s.pl].d===d.k);const done=scs.filter(s=>jlDone(s.id)).length;const nw=scs.some(s=>!jlDone(s.id)&&jlOpenSc(s));const npc=d.pl.some(p=>jlNpcAt(p).length);return {scs,done,nw,npc}}
+function jlMap(){const L=jlS();const cur=L.cur&&jlSc(L.cur.sid);const nx=JL_SC.find(s=>!jlDone(s.id)&&jlOpenSc(s));
+ const banner=cur?`<button class="jl-cont" data-j="resume"><b>▶ Tiếp tục: ${esc(cur.t)}</b><span>${esc(JL_NPC[cur.npc].n)} đang chờ bạn trả lời…</span></button>`
+  :nx?`<button class="jl-cont" data-j="go" data-s="${nx.id}"><b>⭐ Nhiệm vụ chính: ${esc(nx.t)}</b><span>${esc(nx.goal)}</span></button>`:`<div class="jl-cont done"><b>🎉 Bạn đã hoàn thành chương 1!</b><span>Tự do khám phá, nâng cấp mối quan hệ và luyện lại để đạt hạng A.</span></div>`;
+ const cards=JL_DIST.map(d=>{const st=jlDistStat(d);return `<button class="jl-dc ${d.lock?'lock':''}" data-j="${d.lock?'locked':'dist'}" data-d="${d.k}"><div class="jl-dsc">${JLA.scene(d.sc)}</div>
+  <div class="jl-dtx"><b>${d.n} <small>${d.jn}</small></b><span>${d.lock?'🔒 '+d.lock:esc(d.d)}</span>${d.lock?'':`<em>${st.done}/${st.scs.length} tình huống</em>`}</div>
+  <div class="jl-bdg">${st.nw&&!d.lock?'<i class="q">!</i>':''}${st.npc&&!d.lock?'<i class="p">💬</i>':''}</div></button>`}).join('');
+ const q=jlDQ();const dq=JL_DQ.map(([k,t,n,y,x])=>{const p=Math.min(n,q.p[k]||0),ok=p>=n,got=q.got[k];return `<div class="jl-dq ${got?'got':''}"><span>${got?'✅':ok?'🎁':'⬜'} ${t}</span><em>${p}/${n}</em>${ok&&!got?`<button data-j="dq" data-k="${k}">Nhận ${y}円</button>`:''}</div>`}).join('');
+ jlPage(`${banner}<div class="jl-tod">🕒 ${jlTODName()} – NPC di chuyển theo giờ thật trong ngày</div><h3 class="jl-h">Thế giới · JAPANESE LIFE WORLD</h3><div class="jl-dgrid">${cards}</div><h3 class="jl-h">Nhiệm vụ hằng ngày</h3><div class="jl-dqs">${dq}</div>`)}
+function jlDist(k){JL.dist=k;JL.tab='dist';const d=JL_DIST.find(x=>x.k===k);if(!d)return jlMap();
+ const pls=d.pl.map(p=>{const P=JL_PLACE[p];const npcs=jlNpcAt(p);const scs=JL_SC.filter(s=>s.pl===p);
+  return `<div class="jl-pl"><div class="jl-plh"><div class="jl-pls">${JLA.scene(P.sc)}</div><div><b>${P.n}</b><small>${P.jn}</small></div></div>
+  ${npcs.length?`<div class="jl-npcs">${npcs.map(n=>{const r=jlRel(n),lv=jlRelLv(r);return `<button class="jl-npcb" data-j="talk" data-n="${n}" data-p="${p}"><div class="jl-fs">${JLA.face(n,r.met?'smile':'n')}</div><span>${esc(JL_NPC[n].n)}</span><small>${r.met?JL_REL[lv][1]:'Chưa quen'}</small></button>`}).join('')}</div>`:'<p class="jl-empty">Hiện không có ai ở đây. Quay lại vào lúc khác nhé.</p>'}
+  ${scs.map(s=>{const op=jlOpenSc(s),dn=L_done(s.id);return `<button class="jl-scb ${op?'':'lock'} ${dn?'done':''}" data-j="${op?'go':'need'}" data-s="${s.id}"><span class="lv lv-${s.lv}">${s.lv}</span><div><b>${esc(s.t)}</b><small>${op?esc(s.goal):'🔒 Cần hoàn thành: '+s.req.map(r=>jlSc(r).t).join(', ')}</small></div><em>${dn?'Hạng '+dn.best:op?'!':''}</em></button>`}).join('')}</div>`}).join('');
+ jlPage(`<button class="jl-back" data-j="tab" data-t="map">‹ Bản đồ</button><div class="jl-dhead">${JLA.scene(d.sc)}<div><b>${d.n}</b><small>${d.jn} · ${esc(d.d)}</small></div></div>${pls}`)}
+function L_done(id){return jlS().done[id]}
+/* ---- cốt truyện / nhiệm vụ ---- */
+function jlStory(){const by=JL_GROUP.map((g,i)=>{const scs=JL_SC.filter(s=>s.g===i);const dn=scs.filter(s=>jlDone(s.id)).length;
+ return `<div class="jl-grp"><div class="jl-grh"><b>Nhóm ${i+1} – ${g}</b><em>${dn}/${scs.length}</em></div>${scs.map(s=>{const op=jlOpenSc(s),d=L_done(s.id);return `<button class="jl-scb ${op?'':'lock'} ${d?'done':''}" data-j="${op?'go':'need'}" data-s="${s.id}"><span class="lv lv-${s.lv}">${s.lv}</span><div><b>${esc(s.t)}</b><small>📍 ${JL_PLACE[s.pl].n} · ${esc(JL_NPC[s.npc].n)}${d?' · Kết thúc: '+d.ends.map(esc).join(', '):''}</small></div><em>${d?d.best:op?'▶':'🔒'}</em></button>`}).join('')}</div>`}).join('');
+ const tot=JL_SC.filter(s=>jlDone(s.id)).length;
+ jlPage(`<div class="jl-chap"><small>Chương 1 · Main Quest</small><b>Cuộc sống mới ở Tokyo</b><i><s style="width:${tot/JL_SC.length*100}%"></s></i><span>${tot}/${JL_SC.length} tình huống · Mỗi tình huống có nhiều nhánh và 2–3 kết thúc khác nhau</span></div>${by}`)}
+/* ---- quan hệ ---- */
+function jlRelPg(){const ks=Object.keys(JL_NPC).filter(k=>jlRel(k).met);
+ if(!ks.length)return jlPage('<p class="jl-empty big">Bạn chưa quen ai. Bắt đầu nhiệm vụ chính để gặp Yuki nhé!</p>');
+ jlPage(ks.map(k=>{const P=JL_NPC[k],r=jlRel(k),lv=jlRelLv(r);return `<div class="jl-rc"><div class="jl-rf">${JLA.face(k,lv>=2?'happy':'smile')}</div><div class="jl-rb"><b>${esc(P.n)} <small>${esc(P.jn)}</small></b><span class="jl-rtag">${JL_REL[lv][0]} · ${JL_REL[lv][1]}</span><small>${esc(P.role)}</small>
+ <div class="jl-ladder">${JL_REL.map((x,i)=>`<i class="${i<=lv?'on':''}" title="${x[1]}"></i>`).join('')}</div>
+ ${[['f','Thân thiết','#ff7aa2'],['t','Tin tưởng','#4f8fd8'],['m','Quen biết','#f5b53c']].map(([a,n,c])=>`<div class="jl-bar"><span>${n}</span><i><s style="width:${Math.min(100,r[a]*2.5)}%;background:${c}"></s></i><em>${r[a]}</em></div>`).join('')}
+ ${r.mem.length?`<div class="jl-mem"><b>🧠 ${esc(P.n)} nhớ về bạn:</b>${r.mem.map(m=>`<span>${esc(m)}</span>`).join('')}</div>`:''}
+ <div class="jl-unl">${lv>=2?'🔓 Đã mở: hội thoại riêng tư khi gặp ngoài nhiệm vụ':'🔒 Đạt mức "Bạn bè" để mở hội thoại riêng tư'}</div></div></div>`}).join('')+'<p class="jl-note">Mối quan hệ thay đổi qua nhiều lần tương tác: có câu làm tăng thân thiết, có câu tăng tin tưởng hay quen biết – không có một "câu điểm cao nhất".</p>')}
+/* ---- sổ tay ---- */
+function jlJr(){const L=jlS();const v=Object.values(L.jr.voc);const s=L.stat;
+ jlPage(`<div class="jl-stats"><div><b>${s.turns}</b><span>lượt giao tiếp</span></div><div><b>${s.good}</b><span>câu truyền đạt tốt</span></div><div><b>${s.free}</b><span>câu tự nói/gõ</span></div><div><b>${v.length}</b><span>từ mới</span></div></div>
+ <h3 class="jl-h">Từ vựng đã gặp</h3>${v.length?`<div class="jl-voc">${v.map(x=>`<button data-j="say" data-t="${esc(x[0])}"><b>${esc(x[0])}</b><small>${esc(x[1])}</small><span>${esc(x[2])}</span></button>`).join('')}</div>`:'<p class="jl-empty">Hoàn thành tình huống để thu thập từ vựng.</p>'}
+ <h3 class="jl-h">Câu nên luyện lại</h3>${L.jr.err.length?L.jr.err.slice(0,30).map(e=>`<div class="jl-err">${e.said?`<div>🗣 <s>${esc(e.said)}</s></div>`:''}${e.better?`<div>✅ ${jlRuby(e.better,1)} <button data-j="say" data-t="${esc(e.better)}">🔊</button></div>`:`<div>✅ ${jlRuby(e.ja,1)} <button data-j="say" data-t="${esc(e.ja)}">🔊</button></div>`}${e.note?`<small>💡 ${esc(e.note)}</small>`:''}</div>`).join(''):'<p class="jl-empty">Chưa có lỗi nào được ghi lại.</p>'}`)}
+/* ---- cài đặt ---- */
+function jlSet(){const s=jlS().set;const row=(k,lab,opts)=>`<div class="jl-srow"><b>${lab}</b><div>${opts.map(([v,n])=>`<button class="${s[k]===v?'on':''}" data-j="sv" data-k="${k}" data-v="${v}">${n}</button>`).join('')}</div></div>`;
+ const h=jlHost();h.insertAdjacentHTML('beforeend',`<div class="jl-sheet" data-j="shclose"><div class="jl-sh"><h3>⚙︎ Thiết lập học tập</h3>
+ ${row('lv','Trình độ (Learning Level)',JL_LV.map(x=>[x,x]))}<p class="jl-note">${s.lv>'N4'?'':'⚠️ '}Hiện có nội dung N5 và N4; N3–N1 đang được soạn. Trình độ chỉ dùng để gợi ý và điều chỉnh AI – trò chơi không bao giờ tự đổi trình độ của bạn.</p>
+ ${row('ch','Thử thách hội thoại',[[0,'Dễ'],[1,'Bình thường'],[2,'Khó']])}<p class="jl-note">Khó: ẩn lựa chọn, khuyến khích tự nói (thưởng ×1.5).</p>
+ ${row('as','Trợ giúp',[[2,'Nhiều'],[1,'Ít'],[0,'Không']])}<p class="jl-note">Nhiều: furigana + nghĩa tiếng Việt. Ít: chỉ furigana. Không: thực chiến (thưởng ×1.2).</p>
+ ${row('rom','Romaji',[[0,'Tắt'],[1,'Bật']])}
+ <button class="jl-ok" data-j="shclose">Xong</button></div></div>`)}
+/* ---- hội thoại ---- */
+function jlDlg(spoke){const X=jlCur();if(!X)return jlMap();const {L,sc,c,n}=X;if(n.o.end&&!n.c){return jlEndScene(X)}
+ const P=JL_NPC[sc.npc],s=L.set,fu=s.as>=1,vi=s.as>=2||JL.showVi,r=jlRel(sc.npc);const h=jlHost();
+ const fb=JL.fb,aside=JL.npcAside;JL.npcAside=null;
+ const fbh=fb?`<div class="jl-fb">${fb.said?`<div class="jl-said">🗣 Bạn: <b>${esc(fb.said)}</b>${fb.exact!=null&&fb.exact>=.86?' <em>✓ chuẩn</em>':''}</div>`:''}
+  ${fb.pron?`<div class="jl-pr"><span>Phát âm <b>${fb.pron.pron}</b></span>${fb.pron.into!=null?`<span>Ngữ điệu <b>${fb.pron.into}</b></span>`:''}<small>(so với giọng mẫu, phân tích ngay trên máy – không gửi audio đi)</small></div>`:''}
+  ${(fb.tips||[]).map(t=>`<div>📝 ${esc(t)}</div>`).join('')}${fb.note?`<div>💡 ${esc(fb.note)}</div>`:''}
+  ${fb.ai_better?`<div>✅ Tự nhiên hơn: <b>${esc(fb.ai_better)}</b> <button data-j="say" data-t="${esc(fb.ai_better)}">🔊</button></div>`:fb.model_note&&fb.model?`<div>✓ NPC hiểu ý bạn. Một cách nói khác: ${jlRuby(fb.model,fu)} <button data-j="say" data-t="${esc(fb.model)}">🔊</button></div>`:''}
+  ${fb.better&&fb.better[0]?`<div>⭐ Câu hay hơn: ${jlRuby(fb.better[0],fu)} <small>${esc(fb.better[1]||'')}</small></div>`:''}<button class="jl-fbx" data-j="fbx">✕</button></div>`:'';
+ const line=aside||n;const showC=JL.showC||s.ch<2;
+ const chs=n.c.map((ch,i)=>`<button class="jl-ch" data-j="pick" data-i="${i}"><span class="ja">${jlRuby(ch[0],fu)}</span>${vi?`<small>${esc(ch[1])}</small>`:''}${s.rom?`<small class="rm">${esc(jlRoma(ch[0]))}</small>`:''}<i data-j="sayc" data-i="${i}">🔊</i></button>`).join('');
+ h.innerHTML=`<div class="jl-dlg"><div class="jl-dbg">${JLA.scene(JL_PLACE[sc.pl].sc)}</div>
+ <div class="jl-dtop"><button class="jl-x" data-j="quit">✕</button><div class="jl-dt"><b>${esc(sc.t)}</b><small>📍 ${JL_PLACE[sc.pl].n} · Lượt ${c.q.length+1}</small></div><div class="jl-hearts" title="${JL_REL[jlRelLv(r)][1]}">${'♥'.repeat(jlRelLv(r)+1)}<span>${'♥'.repeat(4-jlRelLv(r))}</span></div><button class="jl-gear" data-j="set">⚙︎</button></div>
+ <div class="jl-npc">${JLA.face(sc.npc,aside?'think':n.e)}</div>
+ <div class="jl-pan"><div class="jl-nm">${esc(P.n)} <small>${esc(P.jn)}</small></div>
+  <div class="jl-bub"><div class="ja">${jlRuby(line.ja,fu)}</div>${s.rom?`<div class="rm">${esc(jlRoma(line.ja))}</div>`:''}${vi?`<div class="vi">${esc(line.vi)}</div>`:`<button class="jl-tvi" data-j="vi">Xem nghĩa</button>`}
+   <div class="jl-btools"><button data-j="sayn">🔊</button><button data-j="learn">📘</button></div></div>
+  ${fbh}
+  <div class="jl-chs ${showC?'':'hid'}">${showC?chs:`<button class="jl-reveal" data-j="reveal">👀 Xem các câu trả lời gợi ý</button>`}</div>
+  <div class="jl-tr"><button data-j="mic">🎤 Nói lại</button><button class="jl-snd" data-j="send">Gửi ➤</button></div>
+  <div class="jl-inb"><button class="jl-mic" data-j="mic">🎤</button><input class="jl-in" placeholder="Tự nói hoặc gõ câu tiếng Nhật…" autocomplete="off"><button data-j="send">➤</button>${s.as>0?'<button data-j="hint">💡</button>':''}</div>
+ </div><div class="jl-busy"><span>⏳ NPC đang nghĩ…</span></div></div>`;
+ JL.showVi=0;if(spoke!==false&&(spoke||aside))setTimeout(()=>jlSay(line.ja),250)}
+function jlEndScene(X){const {sc,n}=X;const h=jlHost();const P=JL_NPC[sc.npc],s=jlS().set,fu=s.as>=1;
+ h.innerHTML=`<div class="jl-dlg"><div class="jl-dbg">${JLA.scene(JL_PLACE[sc.pl].sc)}</div><div class="jl-dtop"><div class="jl-dt"><b>${esc(sc.t)}</b></div></div><div class="jl-npc">${JLA.face(sc.npc,n.e)}</div>
+ <div class="jl-pan"><div class="jl-nm">${esc(P.n)}</div><div class="jl-bub"><div class="ja">${jlRuby(n.ja,fu)}</div>${s.as>=1?`<div class="vi">${esc(n.vi)}</div>`:''}<div class="jl-btools"><button data-j="sayn">🔊</button></div></div>
+ ${JL.fb?`<div class="jl-fb">${JL.fb.note?`<div>💡 ${esc(JL.fb.note)}</div>`:''}${JL.fb.better?`<div>⭐ ${jlRuby(JL.fb.better[0],fu)}</div>`:''}</div>`:''}
+ <button class="jl-ok big" data-j="finish">Xem kết quả ›</button></div></div>`;setTimeout(()=>jlSay(n.ja),250)}
+function jlLearn(){const X=jlCur();if(!X)return;const {sc,n}=X;const P=JL_NPC[sc.npc];const h=jlHost();
+ h.insertAdjacentHTML('beforeend',`<div class="jl-sheet" data-j="shclose"><div class="jl-sh"><h3>📘 Bảng học tập</h3>
+ <div class="jl-lj">${jlRuby(n.ja,1)}</div><div class="jl-lr">${esc(jlRoma(n.ja))}</div><div class="jl-lv">${esc(n.vi)}</div>
+ <h4>Từ vựng của tình huống</h4>${sc.voc.map(v=>`<div class="jl-lw"><b>${esc(v[0])}</b><small>${esc(v[1])}</small><span>${esc(v[2])}</span><button data-j="say" data-t="${esc(v[0])}">🔊</button></div>`).join('')}
+ <h4>Ngữ pháp</h4>${sc.gr.map(g=>`<div class="jl-lg"><b>${esc(g[0])}</b><span>${esc(g[1])}</span></div>`).join('')}
+ <h4>Cách nói (lịch sự / thân mật)</h4><p class="jl-note">${esc(P.n)}: ${esc(P.sty)}.</p>
+ <button class="jl-ok" data-j="shclose">Đóng</button></div></div>`)}
+function jlHint(){const X=jlCur();if(!X||!X.n.c)return;const b=jlBest(X.n.c)||X.n.c[0];JL.fb={note:'Gợi ý: '+b[1],better:[b[0],'']};JL.showC=true;jlDlg(false)}
+/* ---- kết quả ---- */
+function jlResult(R){const h=jlHost();const P=JL_NPC[R.sc.npc];const msg={A:'NICE PRACTICE!',B:'GOOD JOB!',C:'KEEP GOING!'}[R.gr];
+ let pet='';try{pet=`<img src="img/mw/pet_cat.webp" alt="">`}catch(e){}
+ h.innerHTML=`<div class="jl-res g${R.gr}"><div class="jl-rh">${pet}<div class="jl-rm">${msg}</div><div class="jl-rg">Hạng ${R.gr}</div><b>${esc(R.sc.t)}</b><small>Kết thúc: ${esc(R.et)}</small></div>
+ <div class="jl-stats"><div><b>${R.turns}</b><span>lượt giao tiếp</span></div><div><b>${R.good}</b><span>câu truyền đạt tốt</span></div><div><b>${R.errs.length}</b><span>điểm cần sửa</span></div><div><b>${R.sc.voc.length}</b><span>từ mới</span></div></div>
+ <div class="jl-rw"><span>+${R.xp} XP</span><span>+${R.yen}円</span>${R.first?'<span>Lần đầu ✨</span>':''}</div>
+ <div class="jl-rrel">${JLA.face(R.sc.npc,R.gr==='C'?'smile':'happy')}<div><b>${esc(P.n)}</b><span>${JL_REL[R.relLv][1]}</span><small>${['f','t','m'].filter(k=>R.fx[k]).map(k=>({f:'Thân thiết',t:'Tin tưởng',m:'Quen biết'}[k])+' +'+R.fx[k]).join(' · ')||'—'}</small>${R.mem.length?`<small>🧠 Nhớ: ${R.mem.map(esc).join('; ')}</small>`:''}</div></div>
+ ${R.errs.length?`<h3 class="jl-h">Câu gợi ý nên luyện lại</h3>${R.errs.map(e=>`<div class="jl-err">${e.said?`<div>🗣 <s>${esc(e.said)}</s></div>`:''}<div>✅ ${jlRuby(e.better||e.ja,1)} <button data-j="say" data-t="${esc(e.better||e.ja)}">🔊</button></div>${e.note?`<small>💡 ${esc(e.note)}</small>`:''}</div>`).join('')}`:''}
+ <h3 class="jl-h">Từ vựng mới</h3><div class="jl-voc">${R.sc.voc.map(x=>`<button data-j="say" data-t="${esc(x[0])}"><b>${esc(x[0])}</b><small>${esc(x[1])}</small><span>${esc(x[2])}</span></button>`).join('')}</div>
+ <div class="jl-rbt"><button data-j="go" data-s="${R.sc.id}">↻ Chơi lại (thử nhánh khác)</button><button class="jl-ok" data-j="tab" data-t="map">Về bản đồ ›</button></div></div>`;try{if(R.gr!=='C')confetti()}catch(e){}}
+/* ---- gặp NPC tự do (free exploration) ---- */
+const JL_TALK={yuki:{like_anime:['{最近|さいきん}、{何|なに}かアニメ{見|み}た？','Gần đây bạn có xem anime gì không?'],yuki_guitar:['{今度|こんど}、ギター{聞|き}かせてあげるね！','Lần sau mình chơi guitar cho bạn nghe nhé!']},
+ haru:{lang_exchange:['{今日|きょう}もベトナム{語|ご}、{教|おし}えてくれる？','Hôm nay lại dạy mình tiếng Việt nhé?'],yukata:['{花火|はなび}、{楽|たの}しかったね！','Pháo hoa vui thật nhỉ!']},
+ tanaka:{gomi_ok:['ゴミの{日|ひ}、ちゃんと{分|わ}かった？えらいわね。','Ngày đổ rác cháu nhớ rồi chứ? Giỏi lắm.'],gift:['この{前|まえ}はお{菓子|かし}ありがとうね。','Hôm trước cảm ơn cháu vì hộp bánh nhé.']},
+ aoi:{lunch_aoi:['またラーメン{行|い}こうね！','Lại đi ăn ramen nữa nhé!']},satou:{handover:['{引|ひ}き{継|つ}ぎ、{助|たす}かったよ。','Phần bàn giao lần trước tốt lắm.']}};
+function jlTalk(k,pl){const P=JL_NPC[k],r=jlRel(k),lv=jlRelLv(r),F=jlS().flags;jlDQAdd('talk');r.talk=(r.talk||0)+1;if(!r.met){r.met=1}
+ let line=lv>=2?['あ、{来|き}てくれたんだ！{元気|げんき}？','A, bạn đến rồi! Khỏe không?']:lv>=1?['あ、こんにちは！{今日|きょう}もいい{天気|てんき}ですね。','A, chào bạn! Hôm nay trời cũng đẹp nhỉ.']:['こんにちは。','Xin chào.'];
+ const T=JL_TALK[k]||{};const hit=Object.keys(T).find(f=>F[f]);if(hit&&lv>=1)line=T[hit];
+ const ev=jlS().ev,dk=k+today();let evh='';if(lv>=2&&!ev[dk]&&JL_NPC[k].sch[jlTOD()]!==JL_NPC[k].sch.m){ev[dk]=1;jlS().yen+=50;evh='<div class="jl-ev">✨ Sự kiện ẩn: tình cờ gặp '+esc(P.n)+' ở chỗ khác! +50円</div>'}
+ jlSave();const scs=JL_SC.filter(s=>s.npc===k&&jlOpenSc(s));const s=jlS().set;
+ const h=jlHost();h.innerHTML=`<div class="jl-dlg"><div class="jl-dbg">${JLA.scene(JL_PLACE[pl].sc)}</div><div class="jl-dtop"><button class="jl-x" data-j="dist" data-d="${JL_PLACE[pl].d}">‹</button><div class="jl-dt"><b>${esc(P.n)}</b><small>${JL_REL[lv][1]} · ${esc(P.role)}</small></div></div>
+ <div class="jl-npc">${JLA.face(k,lv>=1?'happy':'smile')}</div><div class="jl-pan">${evh}<div class="jl-nm">${esc(P.n)} <small>${esc(P.jn)}</small></div><div class="jl-bub"><div class="ja">${jlRuby(line[0],s.as>=1)}</div>${s.as>=2?`<div class="vi">${esc(line[1])}</div>`:''}<div class="jl-btools"><button data-j="say" data-t="${esc(line[0])}">🔊</button></div></div>
+ <div class="jl-chs">${scs.map(x=>`<button class="jl-ch" data-j="go" data-s="${x.id}"><span class="ja">${jlDone(x.id)?'↻':'⭐'} ${esc(x.t)}</span><small>${jlDone(x.id)?'Chơi lại – thử nhánh / kết thúc khác':'Tình huống mới'}</small></button>`).join('')}
+ <button class="jl-ch" data-j="aichat" data-n="${k}" data-p="${pl}"><span class="ja">💬 Trò chuyện tự do (AI)</span><small>${lv>=2?'Nói chuyện phiếm, NPC nhớ những gì bạn đã kể':'Cần đạt mức "Bạn bè" – hoặc thử nói chuyện ngắn'}</small></button></div></div></div>`;setTimeout(()=>jlSay(line[0]),250)}
+async function jlAIChat(k,pl){const ok=await mwAIPing();if(!ok)return toast('Trò chuyện tự do cần bật AI (thêm GEMINI_API_KEY trên Supabase). Các tình huống có kịch bản vẫn chơi được bình thường.',4200);
+ const P=JL_NPC[k],r=jlRel(k);const T=JL.T={k,pl,hist:[]};const h=jlHost();
+ h.innerHTML=`<div class="jl-dlg"><div class="jl-dbg">${JLA.scene(JL_PLACE[pl].sc)}</div><div class="jl-dtop"><button class="jl-x" data-j="talk" data-n="${k}" data-p="${pl}">‹</button><div class="jl-dt"><b>💬 ${esc(P.n)}</b><small>Trò chuyện tự do</small></div></div><div class="jl-npc">${JLA.face(k,'smile')}</div>
+ <div class="jl-pan"><div class="jl-chat"></div><div class="jl-inb"><button class="jl-mic" data-j="mic">🎤</button><input class="jl-in" placeholder="Nói tiếng Nhật…"><button data-j="aisend">➤</button></div></div><div class="jl-busy"><span>⏳ ${esc(P.n)} đang nghĩ…</span></div></div>`;jlAIStep()}
+async function jlAIStep(text){const T=JL.T;if(!T)return;const P=JL_NPC[T.k],r=jlRel(T.k);if(text)T.hist.push({r:'me',t:text});const box=document.querySelector('#jl169 .jl-chat');if(text&&box)box.insertAdjacentHTML('beforeend',`<div class="jl-msg me">${esc(text)}</div>`);
+ jlBusy(true);const d=await mwAI({mode:'npc',lang:'ja-JP',level:jlS().set.lv,persona:{name:P.jn,role:P.role+'. '+P.bg+'. Speech: '+P.sty,scene:'Free conversation at '+JL_PLACE[T.pl].n+'. Relationship: '+JL_REL[jlRelLv(r)][1]+'. What you remember about the player: '+(r.mem.join('; ')||'nothing yet'),goal:'Small talk naturally; never invent past events beyond your memories.'},history:T.hist.map(h=>({r:h.r==='me'?'me':'npc',t:h.t})),words:[]});jlBusy(false);
+ if(!d||d.error||!d.reply)return toast('AI đang bận, thử lại sau nhé');T.hist.push({r:'npc',t:d.reply});
+ box&&box.insertAdjacentHTML('beforeend',`${d.feedback_vi?`<div class="jl-msg fb">📝 ${esc(d.feedback_vi)}${d.better?` → <b>${esc(d.better)}</b>`:''}</div>`:''}<div class="jl-msg npc">${esc(d.reply)}<small>${esc(d.reply_vi||'')}</small></div>`);box&&(box.scrollTop=1e6);jlSay(d.reply);
+ if(T.hist.length>=6&&!T.rw){T.rw=1;r.f+=1;r.m+=1;jlSave()}}
+/* ---- click ---- */
+function jlClick(e){const b=e.target.closest('[data-j]');if(!b)return;const j=b.dataset.j,d=b.dataset;
+ if(j==='sayc'){e.stopPropagation();const X=jlCur();X&&jlSay(X.n.c[+d.i][0]);return}
+ if(j==='shclose'){if(e.target===b||b.tagName==='BUTTON'){const sh=document.querySelector('#jl169 .jl-sheet');sh&&sh.remove();if(JL.tab&&!document.querySelector('#jl169 .jl-dlg'))jlTab(JL.tab);else if(jlCur())jlDlg(false)}return}
+ ({close:jlClose,tab:()=>jlTab(d.t),dist:()=>jlDist(d.d),locked:()=>toast('Khu học đường sẽ mở ở giai đoạn sau 🔒'),need:()=>toast('Hoàn thành tình huống trước đó để mở khóa'),
+  go:()=>{const L=jlS();if(L.cur&&L.cur.sid!==d.s&&!confirm('Bạn đang dở một tình huống khác. Bỏ để chơi tình huống này?'))return;jlStart(d.s,L.cur&&L.cur.sid===d.s)},resume:()=>jlStart(jlS().cur.sid,true),
+  mk:()=>{jlS().g=d.g;jlSave();jlTab('map')},set:jlSet,sv:()=>{const s=jlS().set;s[d.k]=isNaN(+d.v)?d.v:+d.v;jlSave();document.querySelector('#jl169 .jl-sheet').remove();jlSet()},
+  dq:()=>{const q=jlDQ(),k=d.k,Q=JL_DQ.find(x=>x[0]===k);if(q.got[k])return;q.got[k]=1;jlS().yen+=Q[3];jlS().xp+=Q[4];jlSave();toast(`+${Q[3]}円 · +${Q[4]} XP`);jlMap()},
+  pick:()=>jlPick(+d.i,'choice'),sayn:()=>{const X=jlCur();X&&jlSay(X.n.ja)},say:()=>jlSay(d.t),learn:jlLearn,hint:jlHint,vi:()=>{JL.showVi=1;jlDlg(false)},reveal:()=>{JL.showC=true;jlDlg(false)},fbx:()=>{JL.fb=null;jlDlg(false)},
+  mic:jlMic,send:jlSend,finish:jlFinish,quit:()=>{jlSave();toast('Đã lưu – bạn có thể tiếp tục sau');jlTab('map')},
+  talk:()=>jlTalk(d.n,d.p),aichat:()=>jlAIChat(d.n,d.p),aisend:()=>{const i=document.querySelector('#jl169 .jl-in');const t=i&&i.value.trim();if(t){i.value='';jlAIStep(t)}}}[j]||(()=>{}))()}
+/* ---- ô ở trang chủ ---- */
+function jlHome(){const ap=$('#app');if(!ap||!V||V.view!=='home'||ap.querySelector('.jl-home'))return;if(S.subj&&S.subj!=='jp')return;const L=jlS();const n=Object.keys(L.done).length;
+ const html=`<button class="jl-home" data-act="jlOpen"><div class="jl-hbg">${JLA.scene('station')}</div><div class="jl-hf">${JLA.face('yuki','happy')}</div><div class="jl-ht"><small>RPG mô phỏng cuộc sống · MỚI</small><b>🗾 Japanese Life</b><span>日本での生活 · ${n}/${JL_SC.length} tình huống</span><em>${L.cur?'Tiếp tục hội thoại ›':n?'Tiếp tục cuộc sống ›':'Bắt đầu ở Tokyo ›'}</em></div></button>`;
+ const a=ap.querySelector('.mw-home');if(a)a.insertAdjacentHTML('afterend',html);else{const b=ap.querySelector('.h85')||ap.querySelector('.ga-home');b?b.insertAdjacentHTML('afterend',html):ap.insertAdjacentHTML('afterbegin',html)}}
+ACT.jlOpen=()=>jlOpen();
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{jlHome()}catch(e){console.warn(e)}return r}}
+
+(function(){const st=document.createElement("style");st.textContent="#jl169{position:fixed;inset:0;z-index:9150;background:#fdf6ef;color:#2a2340;font-family:inherit;overflow:hidden;-webkit-tap-highlight-color:transparent}\n:where(#jl169) button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}\nbody.jl-on{overflow:hidden}\n.jl-pg{position:absolute;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto;background:linear-gradient(#fff7ef,#fdeee4)}\n.jl-hud{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;box-shadow:0 2px 10px #0001;z-index:2}\n.jl-x{width:34px;height:34px;border-radius:12px;background:#f2ecf7!important;font-size:16px;font-weight:800}\n.jl-av{width:40px;height:40px;border-radius:50%;background:#ffe3ec;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}.jl-av svg{width:44px;height:58px;margin-bottom:-14px}\n.jl-hl{flex:1;min-width:0}.jl-hl b{font-size:13px;display:block}.jl-hl i{display:block;height:6px;border-radius:9px;background:#f0e6f5;margin-top:4px;overflow:hidden}.jl-hl s{display:block;height:100%;background:linear-gradient(90deg,#ff7aa2,#ffb36b)}\n.jl-cur{font-weight:800;font-size:13px;background:#fff4d6;padding:6px 10px;border-radius:20px}.jl-gear{font-size:20px;width:34px}\n.jl-body{flex:1;overflow-y:auto;padding:12px 12px 90px}\n.jl-nav{position:absolute;left:0;right:0;bottom:0;display:flex;background:#fff;box-shadow:0 -3px 14px #0001;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}\n.jl-nav button{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700;color:#8a80a0;padding:4px 0}.jl-nav button span{font-size:20px}.jl-nav button.on{color:#e2577f}\n.jl-h{font-size:14px;margin:16px 2px 8px;color:#5a4a7a}\n.jl-cont{display:block;width:100%;text-align:left;background:linear-gradient(135deg,#ff7aa2,#ff9a6b);color:#fff!important;border-radius:16px;padding:12px 14px;box-shadow:0 6px 18px #ff7aa244}.jl-cont b{display:block;font-size:15px}.jl-cont span{font-size:12px;opacity:.95}.jl-cont.done{background:linear-gradient(135deg,#3da874,#5ac8a0)}\n.jl-tod{font-size:12px;color:#8a7a9a;margin:10px 2px 0}\n.jl-dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n.jl-dc{position:relative;border-radius:16px;overflow:hidden;background:#fff;text-align:left;box-shadow:0 4px 14px #0001;display:flex;flex-direction:column}\n.jl-dsc{height:92px;overflow:hidden}.jl-dsc svg,.jl-pls svg,.jl-dhead svg,.jl-hbg svg,.jl-intro svg,.jl-dbg svg{width:100%;height:100%;display:block}\n.jl-dtx{padding:8px 10px}.jl-dtx b{font-size:13px;display:block}.jl-dtx b small{font-weight:600;color:#9a8ab0;font-size:11px}.jl-dtx span{font-size:11px;color:#7a6a8a;display:block}.jl-dtx em{font-size:11px;font-style:normal;color:#e2577f;font-weight:700}\n.jl-dc.lock{filter:grayscale(.8);opacity:.7}\n.jl-bdg{position:absolute;top:6px;right:6px;display:flex;gap:4px}.jl-bdg i{font-style:normal;min-width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;background:#fff;box-shadow:0 2px 6px #0003}.jl-bdg .q{background:#ffcf3c;color:#7a4a00;animation:jlb 1.2s infinite}\n@keyframes jlb{50%{transform:scale(1.15)}}\n.jl-dqs{background:#fff;border-radius:14px;padding:6px 10px}.jl-dq{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:13px;border-bottom:1px dashed #eee}.jl-dq:last-child{border:0}.jl-dq span{flex:1}.jl-dq em{font-style:normal;color:#9a8ab0;font-size:12px}.jl-dq button{background:#ffb33c!important;color:#fff!important;border-radius:10px;padding:4px 10px;font-weight:800;font-size:12px}.jl-dq.got{opacity:.55}\n.jl-back{font-weight:800;color:#7a6a9a;margin-bottom:8px}\n.jl-dhead{position:relative;height:120px;border-radius:16px;overflow:hidden;margin-bottom:12px}.jl-dhead>div{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;background:linear-gradient(transparent,#0008);color:#fff}.jl-dhead b{font-size:18px;display:block}.jl-dhead small{font-size:12px}\n.jl-pl{background:#fff;border-radius:16px;padding:10px;margin-bottom:12px;box-shadow:0 3px 12px #0001}\n.jl-plh{display:flex;gap:10px;align-items:center;margin-bottom:8px}.jl-pls{width:64px;height:46px;border-radius:10px;overflow:hidden}.jl-plh b{display:block;font-size:14px}.jl-plh small{color:#9a8ab0;font-size:12px}\n.jl-npcs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px}\n.jl-npcb{flex:0 0 78px;display:flex;flex-direction:column;align-items:center;background:#fff5f8!important;border-radius:14px;padding:6px 4px}.jl-fs{width:56px;height:56px;border-radius:50%;overflow:hidden;background:#ffe3ec}.jl-fs svg{width:60px;height:70px;margin:-2px 0 0 -2px}.jl-npcb span{font-size:11px;font-weight:800;margin-top:3px;text-align:center}.jl-npcb small{font-size:10px;color:#a090b0}\n.jl-scb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px;border-radius:12px;background:#faf7ff!important;margin-top:6px}.jl-scb b{display:block;font-size:13px}.jl-scb small{font-size:11px;color:#7a6a8a}.jl-scb div{flex:1;min-width:0}.jl-scb em{font-style:normal;font-weight:900;color:#e2577f;font-size:13px}.jl-scb.lock{opacity:.55}.jl-scb.done{background:#effaf3!important}.jl-scb.done em{color:#2a9a5a}\n.lv{font-size:10px;font-weight:900;color:#fff;padding:3px 6px;border-radius:7px}.lv-N5{background:#2fa36b}.lv-N4{background:#169e8e}\n.jl-empty{color:#a090b0;font-size:12px;text-align:center;padding:8px}.jl-empty.big{padding:40px 10px;font-size:14px}\n.jl-chap{background:#fff;border-radius:16px;padding:12px;box-shadow:0 3px 12px #0001}.jl-chap small{color:#e2577f;font-weight:800;font-size:11px}.jl-chap b{display:block;font-size:17px}.jl-chap i{display:block;height:8px;background:#f0e6f5;border-radius:9px;margin:8px 0 6px;overflow:hidden}.jl-chap s{display:block;height:100%;background:linear-gradient(90deg,#ff7aa2,#ffb36b)}.jl-chap span{font-size:12px;color:#7a6a8a}\n.jl-grp{margin-top:12px}.jl-grh{display:flex;justify-content:space-between;font-size:13px;padding:0 2px;color:#5a4a7a}.jl-grh em{font-style:normal}\n.jl-rc{display:flex;gap:10px;background:#fff;border-radius:16px;padding:10px;margin-bottom:10px;box-shadow:0 3px 12px #0001}.jl-rf{width:86px;flex:0 0 86px;height:100px;border-radius:14px;background:linear-gradient(#ffe9f0,#fff);overflow:hidden}.jl-rf svg{width:100%;height:110px}\n.jl-rb{flex:1;min-width:0;font-size:12px}.jl-rb>b{font-size:14px;display:block}.jl-rb>b small{color:#9a8ab0;font-weight:600}.jl-rtag{display:inline-block;background:#e9f9ef;color:#1f8a4c;font-weight:800;border-radius:8px;padding:2px 8px;margin:3px 0;font-size:11px}.jl-rb>small{display:block;color:#7a6a8a}\n.jl-ladder{display:flex;gap:4px;margin:6px 0}.jl-ladder i{flex:1;height:6px;border-radius:4px;background:#eee}.jl-ladder i.on{background:#ff7aa2}\n.jl-bar{display:flex;align-items:center;gap:6px;margin:3px 0}.jl-bar span{width:64px;color:#7a6a8a}.jl-bar i{flex:1;height:6px;border-radius:4px;background:#f1edf6;overflow:hidden}.jl-bar s{display:block;height:100%}.jl-bar em{font-style:normal;width:22px;text-align:right;font-weight:800}\n.jl-mem{margin-top:6px;background:#f7f3ff;border-radius:10px;padding:6px 8px}.jl-mem b{display:block;margin-bottom:3px}.jl-mem span{display:inline-block;background:#fff;border-radius:8px;padding:2px 7px;margin:2px;font-size:11px}\n.jl-unl{margin-top:6px;font-size:11px;color:#8a6aa0}.jl-note{font-size:11px;color:#8a7a9a;margin:6px 2px;line-height:1.45}\n.jl-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.jl-stats div{background:#fff;border-radius:12px;padding:8px 4px;text-align:center;box-shadow:0 2px 8px #0001}.jl-stats b{display:block;font-size:18px;color:#e2577f}.jl-stats span{font-size:10px;color:#7a6a8a}\n.jl-voc{display:grid;grid-template-columns:1fr 1fr;gap:6px}.jl-voc button{background:#fff!important;border-radius:12px;padding:8px;text-align:left;box-shadow:0 2px 8px #0001}.jl-voc b{display:block;font-size:15px}.jl-voc small{color:#9a8ab0;font-size:11px;display:block}.jl-voc span{font-size:12px}\n.jl-err{background:#fff;border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:13px;box-shadow:0 2px 8px #0001}.jl-err s{color:#c55}.jl-err small{display:block;color:#7a6a8a;margin-top:3px}.jl-err button{font-size:14px}\n.jl-sheet{position:absolute;inset:0;background:#0006;display:flex;align-items:flex-end;justify-content:center;z-index:20}\n.jl-sh{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:86%;overflow-y:auto;animation:jlup .25s}\n@keyframes jlup{from{transform:translateY(40px);opacity:0}}\n.jl-sh h3{margin:0 0 10px;font-size:16px}.jl-sh h4{margin:12px 0 6px;font-size:13px;color:#5a4a7a}\n.jl-srow{margin:10px 0 2px}.jl-srow b{font-size:13px;display:block;margin-bottom:6px}.jl-srow div{display:flex;gap:6px;flex-wrap:wrap}.jl-srow button{padding:7px 12px;border-radius:10px;background:#f3eff8!important;font-weight:800;font-size:13px}.jl-srow button.on{background:#ff7aa2!important;color:#fff!important}\n.jl-ok{display:block;width:100%;margin-top:14px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#ff7aa2,#ff9a6b)!important;color:#fff!important;font-weight:900;font-size:15px}\n.jl-lj{font-size:20px;line-height:2}.jl-lr{color:#8a7a9a;font-size:13px}.jl-lv{font-size:14px;margin:4px 0 6px}\n.jl-lw{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #eee;font-size:13px}.jl-lw b{font-size:15px}.jl-lw small{color:#9a8ab0}.jl-lw span{flex:1}.jl-lg{padding:6px 0;font-size:13px;border-bottom:1px dashed #eee}.jl-lg b{display:block;color:#e2577f}\n/* h\u1ed9i tho\u1ea1i */\n.jl-dlg{position:absolute;inset:0;max-width:560px;margin:0 auto;overflow:hidden;background:#222}\n.jl-dbg{position:absolute;inset:0;height:62%}.jl-dbg:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 55%,#0005)}\n.jl-dtop{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:10px;z-index:3}.jl-dtop .jl-x,.jl-dtop .jl-gear{background:#fffc!important;border-radius:12px;width:34px;height:34px}\n.jl-dt{flex:1;background:#fffd;border-radius:12px;padding:5px 10px;min-width:0}.jl-dt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jl-dt small{font-size:11px;color:#7a6a8a}\n.jl-hearts{background:#fffd;border-radius:12px;padding:6px 8px;color:#ff5a8a;font-size:13px;letter-spacing:-1px}.jl-hearts span{color:#ddd}\n.jl-npc{position:absolute;left:50%;top:7%;transform:translateX(-50%);width:min(50vw,230px);z-index:1;animation:jlin .35s}.jl-npc svg{width:100%;height:auto;filter:drop-shadow(0 6px 10px #0003)}\n@keyframes jlin{from{transform:translate(-50%,10px);opacity:.3}}\n.jl-face.e-happy{animation:jlhop .5s}@keyframes jlhop{40%{transform:translateY(-6px)}}\n.jl-pan{position:absolute;left:0;right:0;bottom:0;max-height:66%;overflow-y:auto;background:linear-gradient(#fff0,#fff 14px);padding:12px 12px calc(10px + env(safe-area-inset-bottom));z-index:2}\n.jl-nm{display:inline-block;background:linear-gradient(135deg,#7a5ae0,#a07af0);color:#fff;font-weight:900;border-radius:10px 10px 0 0;padding:4px 12px;font-size:13px}.jl-nm small{opacity:.85;font-weight:600}\n.jl-bub{background:#fff;border:3px solid #a07af0;border-radius:0 16px 16px 16px;padding:10px 12px 8px;position:relative;box-shadow:0 4px 14px #0002}\n.jl-bub .ja{font-size:19px;line-height:1.9;font-weight:700;padding-right:56px}.jl-bub ruby rt{font-size:.5em;color:#8a6ad0;font-weight:600}.jl-bub .vi{font-size:13px;color:#6a5a7a;margin-top:2px}.jl-bub .rm,.jl-ch .rm{font-size:11px;color:#9a8ab0;font-style:italic}\n.jl-btools{position:absolute;top:8px;right:8px;display:flex;gap:4px}.jl-btools button{width:28px;height:28px;border-radius:9px;background:#f3eefc!important;font-size:14px}\n.jl-tvi{font-size:12px;color:#8a6ad0;font-weight:800;margin-top:2px}\n.jl-fb{position:relative;background:#fffbe6;border:1px solid #f3dc8a;border-radius:12px;padding:8px 30px 8px 10px;margin-top:8px;font-size:13px;line-height:1.55}.jl-fb ruby rt{font-size:.55em}.jl-fb em{color:#2a9a5a;font-style:normal;font-weight:800}.jl-fb button{font-size:13px}.jl-fbx{position:absolute;top:4px;right:6px;color:#a09060}\n.jl-said b{color:#5a3ab0}.jl-pr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}.jl-pr span{background:#fff;border-radius:8px;padding:2px 8px}.jl-pr b{color:#e2577f}.jl-pr small{flex-basis:100%;color:#9a8a60;font-size:10px}\n.jl-chs{display:flex;flex-direction:column;gap:7px;margin-top:10px}\n.jl-ch{position:relative;text-align:left;background:#fff!important;border:2px solid #e6dcfb!important;border-radius:14px;padding:9px 40px 9px 12px;box-shadow:0 3px 0 #e6dcfb;transition:transform .1s}.jl-ch:active{transform:translateY(2px);box-shadow:none}.jl-ch .ja{font-size:16px;font-weight:800;line-height:1.8;display:block}.jl-ch ruby rt{font-size:.5em;color:#8a6ad0}.jl-ch small{display:block;font-size:12px;color:#7a6a8a}.jl-ch i{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;width:28px;height:28px;border-radius:9px;background:#f3eefc;display:flex;align-items:center;justify-content:center;font-size:13px}\n.jl-reveal{background:#f3eefc!important;border-radius:12px;padding:10px;font-weight:800;color:#6a4ac0}\n.jl-inb{display:flex;gap:6px;margin-top:10px;align-items:center}.jl-in{flex:1;min-width:0;border:2px solid #e6dcfb;border-radius:14px;padding:10px 12px;font-size:15px;font-family:inherit;outline:none}.jl-in:focus{border-color:#a07af0}\n.jl-inb button{width:42px;height:42px;border-radius:14px;background:#f3eefc!important;font-size:17px;flex:0 0 42px}.jl-mic{background:linear-gradient(135deg,#ff7aa2,#ff9a6b)!important;color:#fff}.jl-mic.on{animation:jlpulse 1s infinite;background:#e23c5c!important}\n@keyframes jlpulse{50%{box-shadow:0 0 0 8px #ff7aa244}}\n.jl-tr{display:none;gap:6px;margin-top:8px}.jl-tr button{flex:1;padding:8px;border-radius:12px;background:#f3eefc!important;font-weight:800;font-size:13px}.jl-tr .jl-snd{background:#7a5ae0!important;color:#fff!important}\n.jl-busy{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0003;z-index:9}.jl-busy span{background:#fff;padding:10px 16px;border-radius:14px;font-weight:800}\n.jl-ok.big{margin-top:12px}\n.jl-ev{background:linear-gradient(135deg,#fff1c4,#ffe0ef);border-radius:12px;padding:8px 10px;font-weight:800;font-size:13px;margin-bottom:8px}\n.jl-chat{display:flex;flex-direction:column;gap:6px;max-height:34vh;overflow-y:auto}.jl-msg{max-width:85%;padding:8px 10px;border-radius:14px;font-size:15px;background:#fff;border:2px solid #e6dcfb}.jl-msg small{display:block;font-size:12px;color:#7a6a8a}.jl-msg.me{align-self:flex-end;background:#7a5ae0;color:#fff;border-color:#7a5ae0}.jl-msg.fb{align-self:stretch;max-width:none;background:#fffbe6;border-color:#f3dc8a;font-size:12px}\n/* k\u1ebft qu\u1ea3 */\n.jl-res{position:absolute;inset:0;max-width:560px;margin:0 auto;overflow-y:auto;padding:14px 14px 30px;background:linear-gradient(#fff1a8,#fff8e6 40%,#fdf6ef)}\n.jl-rh{text-align:center;padding:10px 0}.jl-rh img{width:120px;height:120px;object-fit:contain;animation:jlhop 1s infinite}.jl-rm{font-size:34px;font-weight:900;color:#f5b53c;letter-spacing:1px;text-shadow:0 3px 0 #fff;font-style:italic}.jl-rg{display:inline-block;background:#ff7aa2;color:#fff;font-weight:900;border-radius:12px;padding:3px 12px;margin:4px 0}.jl-res.gC .jl-rg{background:#9a8ab0}.jl-rh b{display:block;font-size:16px}.jl-rh small{color:#7a6a8a}\n.jl-rw{display:flex;justify-content:center;gap:8px;margin:12px 0}.jl-rw span{background:#fff;border-radius:12px;padding:6px 12px;font-weight:900;color:#e2577f;box-shadow:0 2px 8px #0001}\n.jl-rrel{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:8px;box-shadow:0 2px 8px #0001}.jl-rrel svg{width:64px;height:74px;flex:0 0 64px}.jl-rrel b{display:block}.jl-rrel span{font-size:12px;color:#1f8a4c;font-weight:800}.jl-rrel small{display:block;font-size:11px;color:#7a6a8a}\n.jl-rbt{display:flex;flex-direction:column;gap:6px;margin-top:16px}.jl-rbt>button:first-child{padding:11px;border-radius:14px;background:#fff!important;font-weight:800;border:2px solid #e6dcfb!important}\n/* t\u1ea1o nh\u00e2n v\u1eadt */\n.jl-create{background:#1d2340}.jl-create .jl-x{position:absolute;top:10px;left:10px;z-index:3}.jl-intro{height:42%}.jl-cbox{flex:1;background:#fff;border-radius:22px 22px 0 0;margin-top:-20px;padding:16px;position:relative;overflow-y:auto}.jl-cbox small{color:#e2577f;font-weight:800}.jl-cbox h2{margin:2px 0 6px}.jl-cbox p{font-size:13px;color:#5a4a6a;line-height:1.5}\n.jl-gpick{display:flex;gap:10px;margin-top:8px}.jl-gpick button{flex:1;background:#fff5f8!important;border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;font-weight:800;border:2px solid #ffd2df!important}.jl-gpick svg{width:110px;height:140px}\n/* \u00f4 trang ch\u1ee7 */\n.jl-home{position:relative;display:block;width:100%;height:118px;border-radius:20px;overflow:hidden;margin:12px 0;text-align:left;border:0;padding:0;box-shadow:0 8px 22px #ff7aa233;cursor:pointer}\n.jl-hbg{position:absolute;inset:0}.jl-hbg svg{width:100%;height:100%}.jl-hbg:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#fff0 30%,#2a1840cc)}\n.jl-hf{position:absolute;left:4px;bottom:-14px;width:100px}.jl-hf svg{width:100%}\n.jl-ht{position:absolute;right:12px;top:10px;bottom:10px;left:110px;color:#fff;display:flex;flex-direction:column;justify-content:center;text-align:right}.jl-ht small{font-size:10px;font-weight:800;opacity:.9}.jl-ht b{font-size:19px}.jl-ht span{font-size:12px;opacity:.95}.jl-ht em{font-style:normal;font-weight:900;font-size:13px;color:#ffd36b}\n";document.head.appendChild(st)})();
+
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
