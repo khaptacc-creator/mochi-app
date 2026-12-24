@@ -239,6 +239,7 @@ dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-hei
     <label for="model">Tên model<small>Để trống là dùng mặc định. Chỉ đổi khi Google ngừng model cũ.</small></label>
     <input id="model" autocapitalize="off" autocomplete="off" spellcheck="false">
     <button class="cta alt" id="clear" type="button">Xóa hội thoại</button>
+    <small id="ver"></small>
   </div>
 </div></dialog>
 <dialog id="kho"><div class="dlg">
@@ -836,19 +837,36 @@ async function encode(fs){
   const u=new Uint8Array(w.buffer);let bin='';for(let i=0;i<u.length;i+=32768)bin+=String.fromCharCode.apply(null,u.subarray(i,i+32768));
   return {b64:btoa(bin),blob:new Blob([u],{type:'audio/wav'})};
 }
-let starting=false;
+let starting=false,voiceOk=false;
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+// iPhone chỉ cho đọc to nếu lần đầu nằm trong một lần chạm. Đọc thử một câu câm và đợi xong hẳn, để không tranh loa với micro
+async function unlockVoice(){if(voiceOk||!synth)return;voiceOk=true;
+  await new Promise(r=>{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.onend=u.onerror=r;try{synth.speak(u)}catch{r()}setTimeout(r,500)});try{synth.cancel()}catch{}}
+const sess=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch{}};
+// Thử vài lần, mỗi lần một bộ âm thanh mới; lần cuối đợi người dùng chạm màn hình
+async function openCtx(){
+  const AC=window.AudioContext||window.webkitAudioContext;let err;
+  for(const [type,wait] of [['play-and-record',0],['auto',300],['play-and-record',700],['auto','tap']]){
+    if(wait==='tap'){status('Chạm vào màn hình một lần để bật micro');
+      await Promise.race([new Promise(r=>document.addEventListener('click',r,{once:true,capture:true})),nap(15000)])}
+    else if(wait)await nap(wait);
+    sess(type);const c=new AC();
+    try{await Promise.race([c.resume(),nap(1500)]);if(c.state==='running')return c;err=new Error('AudioContext '+c.state)}catch(e){err=e}
+    c.close().catch(()=>{});
+  }
+  err.audio=true;throw err;
+}
 async function startMic(){
   if(starting)return;
   if(!cfg.key){openSet();toast('Dán khóa Gemini trước đã.');return}
   if(!navigator.mediaDevices?.getUserMedia){toast('Trình duyệt này không cho dùng micro. Mở bằng Safari hoặc Chrome qua địa chỉ https.');return}
   starting=true;warm();vadLoad();if(demo){demo=false;turns=load('dnv.log',[]).map(t=>({...t,state:'ok'}));active=turns.at(-1)?.id||null;paintAll()}
   try{
-    if(synth&&!synth.speaking){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)} // mở khóa loa trên iPhone
-    try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch{}
-    ctx=new (window.AudioContext||window.webkitAudioContext)();const rs=ctx.resume();
     status('Đang mở micro…');
+    await unlockVoice();
+    // iPhone: phải có micro trước rồi mới khởi động bộ âm thanh, làm ngược lại là lỗi "Failed to start the audio device"
     micStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:cfg.sens!=='high',autoGainControl:true}});
-    await rs;sr=ctx.sampleRate;
+    ctx=await openCtx();sr=ctx.sampleRate;
     const url=URL.createObjectURL(new Blob([WORK],{type:'text/javascript'}));await ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);
     node=new AudioWorkletNode(ctx,'cap');node.port.onmessage=e=>feed(e.data);
     const z=ctx.createGain();z.gain.value=0;ctx.createMediaStreamSource(micStream).connect(node);node.connect(z).connect(ctx.destination);
@@ -857,7 +875,7 @@ async function startMic(){
     idleStatus();lock();
   }catch(e){
     stopMic();
-    toast(e.name==='NotAllowedError'?'Chưa được cấp quyền micro. Vào Cài đặt điện thoại, mục trình duyệt, bật Micro.':e.name==='NotFoundError'?'Không tìm thấy micro.':'Không mở được micro: '+e.message);
+    toast(e.name==='NotAllowedError'?'Chưa được cấp quyền micro. Vào Cài đặt điện thoại, mục trình duyệt, bật Micro.':e.name==='NotFoundError'?'Không tìm thấy micro.':e.audio||e.name==='NotReadableError'||e.name==='InvalidStateError'?'iPhone chưa cho bật âm thanh. Tắt cuộc gọi hoặc video thu nhỏ đang mở (kể cả ở cạnh màn hình), rồi bấm lại nút tròn. ('+(e.message||e.name)+')':'Không mở được micro: '+e.message,10000);
   }finally{starting=false}
 }
 function stopMic(){
@@ -1079,7 +1097,7 @@ async function studyAuto(){
   }catch{} // để lần sau học tiếp, không làm phiền
 }
 /* 3. Đánh giá cuộc nói chuyện. "Chưa tốt" thì lưu nguyên cuộc để sao chép gửi đi sửa, không gọi AI */
-const VER='2026-12-24';
+const VER='24.12-2';
 let R=null,BAD=load('dnv.bad',[]);
 const saveB=()=>save('dnv.bad',BAD);
 function keepBad(){
@@ -1178,7 +1196,7 @@ let sureL=0;$('hocDel').onclick=e=>{if(Date.now()-sureL>4000){sureL=Date.now();e
 /* ---------- Cài đặt ---------- */
 const FIELDS=['topic','sens','key','me','gloss','level','gap','early','draft','live','auto','speakJa','speakVi','model'];
 const gapOut=()=>$('gapOut').textContent=(cfg.gap/1000).toLocaleString('vi-VN',{minimumFractionDigits:1})+' giây';
-function openSet(){FIELDS.forEach(k=>{const e=$(k);e.type==='checkbox'?e.checked=cfg[k]:e.value=cfg[k]});$('model').placeholder=LV[cfg.level][0];gapOut();$('testOut').textContent='';$('vadOut').textContent=vad?'Bộ lọc giọng người: đang hoạt động.':'Bộ lọc giọng người: chưa tải xong.';if(!$('set').open)$('set').showModal()}
+function openSet(){$('ver').textContent='Bản '+VER;FIELDS.forEach(k=>{const e=$(k);e.type==='checkbox'?e.checked=cfg[k]:e.value=cfg[k]});$('model').placeholder=LV[cfg.level][0];gapOut();$('testOut').textContent='';$('vadOut').textContent=vad?'Bộ lọc giọng người: đang hoạt động.':'Bộ lọc giọng người: chưa tải xong.';if(!$('set').open)$('set').showModal()}
 FIELDS.forEach(k=>$(k).addEventListener('input',e=>{const x=e.target;cfg[k]=x.type==='checkbox'?x.checked:k==='gap'?+x.value:k==='key'?x.value.trim():x.value;save('dnv.cfg',cfg);gapOut();$('model').placeholder=LV[cfg.level][0]}));
 $('setBtn').onclick=openSet;$('setClose').onclick=()=>$('set').close();
 $('set').addEventListener('close',()=>{memo=['',[]];wsFail=0;syncLive();if(cfg.key)vadLoad();if(!turns.length)paintAll()});
