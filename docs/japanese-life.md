@@ -37,3 +37,9 @@ choice = [ja, vi, node_tiếp, chất_lượng 0–2, 'f2t1m1c1', {k:[từ khóa
 - Phase 2: AI hội thoại đầy đủ (cần `GEMINI_API_KEY`), chấm giao tiếp chi tiết.
 - Phase 3: lịch NPC phong phú, sự kiện ẩn, nhiều kết thúc, N3–N1.
 - Phase 4: nhập vai nhiều người.
+
+## Giai đoạn 2–4 (v174)
+Mã nguồn: khối `phase.js` (cuối khối v169) và dữ liệu `data3.js`.
+- **GĐ2:** 6 tiêu chí (`jlAssess`): ý nghĩa đo mọi lượt; ngữ pháp/từ vựng/tự nhiên chỉ đo khi tự nói/gõ; phát âm/ngữ điệu chỉ đo từ audio. `jlSuggest` chỉ đề nghị đổi độ khó, người chơi quyết định.
+- **GĐ3:** nhóm 5–7 (N3–N1), 8 chuyện riêng (`rl` = mức quan hệ), 9 sự kiện ẩn (`hid`: eve/wkend, phát hiện khi vào khu), 10 theo mùa (`sea`: [[tháng,ngày],[tháng,ngày]]). Lịch ngày thường/cuối tuần `JL_WD`/`JL_WE`. Nhiệm vụ phụ `JL_SQ`, kết cục chương 1 `JL_END`.
+- **GĐ4:** `JL_CO` kịch bản nhóm, 4 vai, vai ro thuộc thành viên `ro % số người`. Bảng `jl_rooms` + RPC `jl_room_*`, polling 1,8 giây. Chỉ gửi chỉ số lựa chọn, không gửi chữ tự gõ. Chủ phòng đi thay sau 45 giây.
