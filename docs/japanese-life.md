@@ -43,3 +43,6 @@ Mã nguồn: khối `phase.js` (cuối khối v169) và dữ liệu `data3.js`.
 - **GĐ2:** 6 tiêu chí (`jlAssess`): ý nghĩa đo mọi lượt; ngữ pháp/từ vựng/tự nhiên chỉ đo khi tự nói/gõ; phát âm/ngữ điệu chỉ đo từ audio. `jlSuggest` chỉ đề nghị đổi độ khó, người chơi quyết định.
 - **GĐ3:** nhóm 5–7 (N3–N1), 8 chuyện riêng (`rl` = mức quan hệ), 9 sự kiện ẩn (`hid`: eve/wkend, phát hiện khi vào khu), 10 theo mùa (`sea`: [[tháng,ngày],[tháng,ngày]]). Lịch ngày thường/cuối tuần `JL_WD`/`JL_WE`. Nhiệm vụ phụ `JL_SQ`, kết cục chương 1 `JL_END`.
 - **GĐ4:** `JL_CO` kịch bản nhóm, 4 vai, vai ro thuộc thành viên `ro % số người`. Bảng `jl_rooms` + RPC `jl_room_*`, polling 1,8 giây. Chỉ gửi chỉ số lựa chọn, không gửi chữ tự gõ. Chủ phòng đi thay sau 45 giây.
+
+## Giọng đọc (v176)
+Câu thoại Japanese Life dùng Aivis (Style-Bert-VITS2, ACML 1.0): Yuki=まお, Ishii=fumifumi, Mika=コハク, Kenta=Lux, Satō=阿井田 茂, Aoi=まい, Haru/Mori=にせ, Rina=花音, người chơi & từ vựng=morioki. Bà Tanaka và cô hàng xóm dùng giọng tạo bằng Qwen3-TTS (Apache 2.0). Cách đọc đã đối chiếu với furigana trong kịch bản trước khi tạo.
