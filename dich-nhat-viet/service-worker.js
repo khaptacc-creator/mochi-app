@@ -1,5 +1,5 @@
 // Mở app nhanh và khi mất mạng. Trang luôn ưu tiên bản mới; thư viện nặng trong lib/ chỉ tải một lần.
-const CACHE = 'dich-nhat-viet-v14', LIB = 'dich-lib-1';
+const CACHE = 'dich-nhat-viet-v15', LIB = 'dich-lib-1';
 const FILES = ['./', './index.html', './manifest.json', './kho.json', './icon-192.png', './icon-512.png'];
 const LIBS = ['ort.wasm.min.js', 'ort-wasm-simd-threaded.mjs', 'ort-wasm-simd-threaded.wasm', 'silero_vad.onnx'].map((f) => './lib/' + f);
 
