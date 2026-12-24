@@ -1,0 +1,27 @@
+{
+  "id": "dich-nhat-viet",
+  "scope": "./",
+  "name": "Dịch Nhật Việt",
+  "short_name": "Dịch Nhật Việt",
+  "description": "Nghe tiếng Nhật hoặc tiếng Việt, dịch khi người nói dừng và gợi ý câu trả lời",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
