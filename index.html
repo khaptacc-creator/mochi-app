@@ -8013,7 +8013,7 @@ function mwTok(it){const ex=String(it.example||'').replace(/[（(][^）)]*[）)]
  if(t.length<3&&!/\s/.test(ex)&&[...ex].length<=9)t=[...ex.replace(/[。．.!！?？、，,]/g,'')];if(t.length<3||t.length>8)return null;return t}
 /* tạo câu hỏi theo kỹ năng */
 function mwQ(sk){const C=MW.ctx||mwCtx();const V=C.voc;const opt=(q,n)=>shuffle([q,...shuffle(V.filter(x=>x!==q&&x.front!==q.front&&gaMean(x)!==gaMean(q))).slice(0,(n||4)-1)]);
- const vq=()=>{const it=mwPick(V);const rev=Math.random()<.5;const op=opt(it);return {sk:'vocab',type:'choice',it,prompt:rev?`Từ nào có nghĩa <b>${gaMean(it)}</b>?`:`<span class="mw-big">${gaLab(it)}</span><br>nghĩa là gì?`,opts:op.map(o=>rev?`<span class="mw-ja">${gaLab(o)}</span>`:gaMean(o)),ans:op.indexOf(it),say:rev?null:it,after:it,expl:`${gaLab(it)} = ${gaMean(it)}`}};
+ const vq=()=>{const it=mwPick(V);const rev=Math.random()<.5;const op=opt(it);return {sk:'vocab',type:'choice',it,prompt:rev?(it.kind==='kana'||/^[ぁ-ゖァ-ヶー]{1,2}$/.test(gaLab(it))&&/^[a-z]{1,4}$/i.test(gaMean(it))?`Chữ nào đọc là <b>${gaMean(it)}</b>?`:`Từ nào có nghĩa <b>${gaMean(it)}</b>?`):`<span class="mw-big">${gaLab(it)}</span><br>nghĩa là gì?`,opts:op.map(o=>rev?`<span class="mw-ja">${gaLab(o)}</span>`:gaMean(o)),ans:op.indexOf(it),say:rev?null:it,after:it,expl:`${gaLab(it)} = ${gaMean(it)}`}};
  if(sk==='vocab')return vq();
  if(sk==='listen'){if(C.listen.length&&Math.random()<.4){const L=mwW8(C.listen);const q=mwPick(L.d.q);const op=q[1].map((x,i)=>[x,i]);const sh=shuffle(op);
    return {sk,type:'dlg',prompt:`🎧 Nghe hội thoại rồi trả lời:<br><b>${esc(q[0])}</b>`,opts:sh.map(x=>`<span class="mw-ja">${esc(x[0])}</span>`),ans:sh.findIndex(x=>x[1]===q[2]),lines:L.d.lines,lang:L.lang,expl:'Đáp án: '+esc(q[1][q[2]])}}
@@ -8063,12 +8063,12 @@ function mwStory(){const m=mwS();const h=mwHost();h.innerHTML=`<div class="mw-cr
 function mwRegSt(k){const w=mwW();return w.reg[k]||(w.reg[k]={st:0,stars:{}})}
 function mwRecLv(i){return 1+i*4}
 function mwMap(){const m=mwS(),L=mwLv().L;const last=m.last||'city';const wk=mwWeekKey();const wdone=(m.wk||{})[mwSubj()]===wk;
- const isl=MW_REG.map((r,i)=>{const s=mwRegSt(r.k);const n=Object.keys(s.stars).length;const rl=mwRecLv(i);return `<button class="mw-isle ${last===r.k?'cur':''}" style="left:${r.x}%;top:${r.y}%" data-act="mwReg" data-k="${r.k}">
+ const isl=MW_REG.map((r,i)=>{const s=mwRegSt(r.k);const n=Object.keys(s.stars).length;const rl=mwRecLv(i);return `<button class="mw-isle ${last===r.k?'cur':''}" style="left:${r.x}%;top:${(r.y*11+250)/13.5}%" data-act="mwReg" data-k="${r.k}">
   ${MWA.island(r.k)}${last===r.k?`<span class="mw-me">${MWA.hero(m.g,m.o,'happy')}</span>`:''}<span class="mw-il"><b>${r.vi}</b><small>${MW_SK[r.sk][0]} ${MW_SK[r.sk][1]} · ${n}/6 ⭐</small>${L<rl?`<small class="mw-warn">Đề nghị Lv ${rl}</small>`:''}</span></button>`}).join('');
  const dl=mwDQList(),dn=dl.filter(q=>q.cur>=q.n).length;
  mwPage('map',`<div class="mw-map"><div class="mw-sea"></div><div class="mw-cl c1"></div><div class="mw-cl c2"></div><div class="mw-cl c3"></div>
  <svg class="mw-path" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M35 90 Q55 84 72 76 Q50 66 33 62 Q55 54 74 48 Q50 40 33 34 Q55 28 72 22 Q60 10 50 6" fill="none" stroke="#fff" stroke-width=".7" stroke-dasharray="1.6 1.6" opacity=".8"/></svg>
- <button class="mw-isle boss ${wdone?'done':''}" style="left:50%;top:3%" data-act="mwWeekly">${MWA.island('boss')}<span class="mw-il"><b>🔥 Boss Tuần · Long Vương</b><small>${wdone?'Đã hạ tuần này ✔':'Dùng cả 6 kỹ năng · thưởng 5 💎'}</small></span></button>
+ <button class="mw-isle boss ${wdone?'done':''}" style="left:50%;top:15.4%" data-act="mwWeekly">${MWA.island('boss')}<span class="mw-il"><b>🔥 Boss Tuần · Long Vương</b><small>${wdone?'Đã hạ tuần này ✔':'Dùng cả 6 kỹ năng · thưởng 5 💎'}</small></span></button>
  ${isl}<button class="mw-dqfab" data-act="mwTab" data-t="quest">📜 Nhiệm vụ ngày <b>${dn}/5</b></button></div>`)}
 ACT.mwReg=d=>mwRegion(d.k);
 function mwRegion(k){const r=MWR(k),s=mwRegSt(k),i=MW_REG.indexOf(r),L=mwLv().L;mwS().last=k;save();
@@ -10023,6 +10023,51 @@ const st=document.createElement('style');st.textContent=`.mw-ih.e-hurt image{fil
 .rc-lv,.su-tip{width:max-content;margin:0 auto;background:#0009;color:#fff!important;border-radius:99px;padding:4px 14px}.bs-hero{top:36%!important}
 .mm-bk{background:#ff5c8f url(${D}pet_cat.webp) 50% 60%/72% no-repeat!important;font-size:0!important}`;document.head.appendChild(st);
 })();
+
+/* ===== v177: Mochi World – sửa thao tác bấm, cây kỹ năng mới, nút đứng yên ===== */
+const MW_NEED=[[0,0],[20,0],[60,70],[150,80],[300,85]];
+mwTree=function(open){const tr=mwTreeS(),ks=Object.keys(MW_SK),sp=mwSP();MW.trOpen=open||null;
+ const card=k=>{const own=tr[k]||0,i=mwSkInfo(k),can=own<5&&i.tier>=own&&sp>0;const sel=open&&open.k===k?+open.t:-1;
+  return `<div class="mw-tc" data-tc="${k}"><div class="mw-tch"><span>${MW_SK[k][0]}</span><b>${MW_SK[k][1]}<small>Bậc thật: ${MW_TIER[i.tier]} · đã mở ${own}/5</small></b>${can?'<em>Mở được</em>':''}</div>
+  <div class="mw-tns">${[0,1,2,3,4].map(t=>{const st=t<own?'on':t===own&&i.tier>=t&&sp>0?'can':'off';return `<button class="mw-tn ${st} ${sel===t?'sel':''}" data-act="mwNode" data-k="${k}" data-t="${t}" aria-label="${esc(MW_TREE[k][t])}">${t<own?'✓':st==='can'?'＋':t===own?t+1:'🔒'}</button>`}).join('')}</div>${sel>=0?mwNodeHtml(k,sel):''}</div>`};
+ const h=document.querySelector('#mw165 .mw-body'),y=open&&h?h.scrollTop:0;
+ mwPage('char',`<div class="mw-tree2"><button class="mw-back2" data-act="mwTab" data-t="char">‹ Nhân vật</button><div class="mw-h1">🌳 Cây kỹ năng</div><div class="mw-spc"><b>${sp}</b><span>điểm kỹ năng<small>Nhận 1 điểm mỗi lần lên cấp và mỗi boss vùng. Chạm vào một nút để xem tác dụng.</small></span></div>${ks.map(card).join('')}</div>`);
+ const b=document.querySelector('#mw165 .mw-body');if(b)b.scrollTop=y};
+function mwNodeHtml(k,t){const own=mwTreeS()[k]||0,i=mwSkInfo(k),sp=mwSP(),r=mwW().sk[k]||{ok:0},R=MW_REG.find(x=>x.sk===k),nd=MW_NEED[t];
+ const go=R?`<button class="mw-b2" data-act="mwReg" data-k="${R.k}">Luyện ở ${R.vi} ›</button>`:'';let s;
+ if(t<own)s='<p class="ok">✅ Đã mở, đang có tác dụng trong mọi trận đấu.</p>';
+ else if(t>own)s=`<p>🔒 Mở nút ${own+1} – "${MW_TREE[k][own]}" trước.</p>`;
+ else if(i.tier<t)s=`<p>🔒 Cần bậc <b>${MW_TIER[t]}</b>: trả lời đúng ${nd[0]} câu${nd[1]?` với độ chính xác từ ${nd[1]}%`:''}. Bạn đã đúng <b>${Math.min(r.ok||0,nd[0])}/${nd[0]}</b> câu.</p><div class="mw-pb"><i style="width:${Math.min(100,(r.ok||0)/nd[0]*100)}%"></i></div>${go}`;
+ else if(sp<1)s=`<p>🔒 Bạn hết điểm kỹ năng. Lên cấp hoặc hạ boss vùng để nhận thêm.</p>${go}`;
+ else s=`<button class="mw-b1" data-act="mwNodeBuy" data-k="${k}" data-t="${t}">Mở khóa · 1 điểm</button>`;
+ return `<div class="mw-ti"><b>${MW_TREE[k][t]}</b><span>${MW_PERK[t]}${t===1&&k==='listen'?' · âm thanh phát chậm hơn':''}</span>${s}</div>`}
+ACT.mwNode=d=>{const o=MW.trOpen;mwTree(o&&o.k===d.k&&+o.t===+d.t?null:{k:d.k,t:+d.t})};
+ACT.mwNodeBuy=d=>{const k=d.k,t=+d.t,tr=mwTreeS();if((tr[k]||0)!==t||mwSkInfo(k).tier<t||mwSP()<1)return;tr[k]=t+1;save();gaSfx('win');mwTree({k,t});toast('Đã mở: '+MW_TREE[k][t])};
+ACT.mwTree=()=>mwTree();
+/* ải khoá: bấm vào thì nói rõ cần làm gì */
+{const _r=mwRegion;mwRegion=function(k){_r.apply(this,arguments);const b=document.querySelector('#mw165 .mw-body');if(b)b.scrollTop=0;document.querySelectorAll('#mw165 .mw-stg.lock').forEach(e=>{e.dataset.act='mwLock'})}}
+ACT.mwLock=(d,el)=>{const a=[...document.querySelectorAll('#mw165 .mw-stg')],i=a.findIndex(x=>x.classList.contains('lock')),p=a[i-1];toast(p?`Thắng "${p.querySelector('.mw-st b').textContent}" trước để mở ải tiếp theo`:'Ải này chưa mở');if(p){p.scrollIntoView({block:'center',behavior:'smooth'});p.classList.remove('nudge');void p.offsetWidth;p.classList.add('nudge')}};
+/* thêm thời gian suy nghĩ cho mỗi câu */
+{const _a=mwAsk;mwAsk=function(){_a.apply(this,arguments);const B=MW.B;if(B&&B.q)B.T*=1.5}}
+(function(){const st=document.createElement('style');st.textContent=`
+#mw165 .mw-isle,#mw165 .mw-cpet,#mw165 .mw-petimg.egg{animation:none}
+#mw165 .mw-isle:active .mw-isl,#mw165 .mw-out:active,#mw165 .mw-stg:active,#mw165 .mw-npcai:active,#mw165 .mw-big2:active{filter:brightness(.88)}
+#mw165 .mw-qp button,#mw165 .mw-expl button{animation:none}
+#mw165 .mw-body{background:linear-gradient(180deg,#1b2a5e,#33449a 60%,#3d51ad)}#mw165 .mw-p-map{background:#3fa9e6}
+#mw165 .mw-map{height:1350px}#mw165 .mw-shards{top:66px}#mw165 .mw-path{top:250px;height:1100px;bottom:auto}#mw165 .mw-npc .mw-bscene{height:72%}
+#mw165 .mw-reg{margin:0;padding-bottom:16px;min-height:100%;background:linear-gradient(180deg,#1b2a5e,#3d51ad)}#mw165 .mw-reg .mw-back{position:fixed;top:calc(66px + env(safe-area-inset-top));min-height:40px;padding:8px 16px;z-index:6;box-shadow:0 3px 0 #0004}#mw165 .mw-rh{height:250px}
+#mw165 .mw-reg .mw-npcai{width:calc(100% - 24px);margin-left:12px;margin-right:12px}#mw165 .mw-hint{color:#dfe3ff}
+#mw165 .mw-stg.lock{opacity:1;background:#c9c6e4;color:#3f3a66}#mw165 .mw-stg.lock small{color:#565080}
+#mw165 .mw-stg.nudge{animation:mwNudge .5s 2}@keyframes mwNudge{50%{box-shadow:0 0 0 5px #ffd54f}}
+#mw165 .mw-x{min-width:42px;min-height:42px}#mw165 .mw-back2{min-height:40px;padding:8px 16px}#mw165 .mw-npbtn,#mw165 [data-act=mwNmic]{min-height:40px}
+#mw165 .mw-spc{display:flex;align-items:center;gap:14px;background:#ffffff1c;color:#fff;border-radius:18px;padding:12px 16px;margin-bottom:12px}#mw165 .mw-spc>b{font-size:36px;line-height:1;color:#ffd54f}#mw165 .mw-spc span{font-weight:800}#mw165 .mw-spc small{display:block;font-weight:500;font-size:12.5px;line-height:1.4;color:#dfe3ff}
+#mw165 .mw-tc{background:#fff;border-radius:18px;padding:12px 14px 14px;margin-bottom:12px;box-shadow:0 4px 0 #c5b8f0}
+#mw165 .mw-tch{display:flex;align-items:center;gap:10px;margin-bottom:12px}#mw165 .mw-tch>span{font-size:24px}#mw165 .mw-tch b{flex:1;font-size:16px}#mw165 .mw-tch small{display:block;font-size:12px;font-weight:600;color:#6b6390}#mw165 .mw-tch em{font-style:normal;font-size:12px;font-weight:800;background:#ffe9b0;color:#7a4a00;border-radius:99px;padding:4px 10px}
+#mw165 .mw-tns{position:relative;display:flex;justify-content:space-between}#mw165 .mw-tns:before{content:"";position:absolute;left:24px;right:24px;top:50%;height:4px;margin-top:-2px;background:#dcd6f2;border-radius:4px}
+#mw165 .mw-tn{position:relative;width:50px;height:50px;border-radius:50%;border:3px solid #cbc3ea;background:#efecfa;color:#6b6390;font-size:17px;font-weight:900;padding:0}
+#mw165 .mw-tn.on{background:#0a8f8a;border-color:#8fe0dc;color:#fff}#mw165 .mw-tn.can{background:#ffb300;border-color:#ffe08a;color:#5d2a00;font-size:24px}#mw165 .mw-tn.sel{outline:3px solid #7c4dff;outline-offset:2px}#mw165 .mw-tn:active{filter:brightness(.88)}
+#mw165 .mw-ti{margin-top:14px;background:#f4f1fd;border-radius:14px;padding:12px;font-size:14px;line-height:1.45}#mw165 .mw-ti>b{display:block;font-size:16px;color:#4a2c91}#mw165 .mw-ti>span{display:block;margin:2px 0 8px}#mw165 .mw-ti p{margin:0 0 8px}#mw165 .mw-ti p.ok{margin:0;color:#0a6f4a;font-weight:700}#mw165 .mw-ti button{width:100%;min-height:46px;margin-top:6px}#mw165 .mw-ti .mw-b2{background:#e6defc;color:#4a2c91}
+@media (prefers-reduced-motion:reduce){#mw165 *{animation-duration:.01s!important;animation-iteration-count:1!important}}`;document.head.appendChild(st)})();
 
 {const l=document.getElementById("logoM");if(l)l.innerHTML=mochiSVG(42,"happy");}render(); setTimeout(initSync,0);
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}</script></body></html>
