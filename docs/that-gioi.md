@@ -25,3 +25,11 @@
 **Sự kiện (`EVT`).** Giáng Sinh, Tết, Hoa Anh Đào, Thất Tịch, Trung Thu, Halloween. Ngày âm lịch nằm ở `EV_L`, có tới 2029, cần bổ sung sau đó.
 
 Dữ liệu người chơi: `S.mw.ac`. Ảnh nguyên liệu/chiêu: `img/tw/i_{id}.webp` (thiếu thì hiện biểu tượng).
+
+## Âm thanh (từ v183)
+
+`TWA` (cuối khối mã) phát 3 lớp: nhạc `audio/bgm/`, hiệu ứng `audio/sfx/`, giọng quái `audio/vo/{jp,en,zh}/`. Âm lượng lưu ở `S.au` (m nhạc, s hiệu ứng, v giọng).
+
+- **Nhạc:** `menu` sảnh, `aca` Học Viện, `t0–t6` bản đồ tầng, `f0–f2` ải và boss vùng, `b0–b6` bạo chúa, `e0–e5` sự kiện, `story`, `end`, `win`, `lose`. Tự nối vòng bằng chồng mép 3,5 giây. Câu nghe/nói thì nhạc tự nhỏ. Tạo bằng ACE-Step 1.5 (giấy phép MIT).
+- **Giọng quái:** nói tiếng của thế giới đang học, kèm phụ đề và nghĩa. Mỗi boss có câu mở màn riêng (khóa = tên ảnh); câu nổi giận `_r`, thắng `_w`, gục `_d` theo loài. Giọng gốc: Aivis (Nhật), Kokoro (Anh, Trung), xử lý thêm.
+- **Hiệu ứng:** `s1–s16` chiêu, `f0–f7` biến hình, `x_*` đòn theo hệ, `r_*` tiếng gầm theo loài. Trống, chiêng lấy từ VSCO 2 CE (CC0).
