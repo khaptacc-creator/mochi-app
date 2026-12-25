@@ -9,3 +9,19 @@
 **Hệ thống gắn với hành trình.** Lĩnh hội kỹ năng cho 1 bí kỹ (Thần Nhãn, Kim Chung, Thời Ngưng, Long Hống, Thấu Thị, Hồi Xuân), dùng 1 lần mỗi trận. Hạ bạo chúa cho hình thái biến hình và trứng thú cưng; mỗi loài thú có một nội tại. Trang Nhiệm vụ liệt kê 6 kỹ năng + bạo chúa của chương hiện tại. Bạo chúa hồi sinh sau 14 ngày, Ma Đế 30 ngày.
 
 **Mã.** Khối `v178: Thất Giới` … `hết v178` trong `index.html`. Dữ liệu: `TW` (tầng), `TWR` (vùng đất), `TW_SK` (bí kỹ), `TW_PET`; trạng thái `twL(i,k)`; câu hỏi `twQ`, `twPool`, `twDeck`; truyện `stPlay`, `stIntro`, `ST_R`, `ST_C`. Ảnh ở `img/tw/`: `b*` bạo chúa, `m*`/`k*` boss kỹ năng, `r*` bản đồ, `s*` cảnh truyện, `h_*` nhân vật, `f_*` hình thái.
+
+## Học Viện, năng lượng và kinh tế (từ v181)
+
+**Năng lượng ⚡ (0–100).** Câu đúng +15 (combo thêm tối đa 5), rồi người chơi chọn: đánh thường (+10 ⚡), tung chiêu (tốn ⚡) hoặc biến hình (cùng thanh ⚡). Bật "Tự chọn đòn" thì game tự lấy chiêu mạnh nhất.
+
+**Chiêu thức (`AC_S`, 16 chiêu, 5 bậc, mỗi bậc +12%).** Mỗi chiêu cần nguyên liệu `m{tầng}{chữ đầu kỹ năng}` rơi đúng vùng đất đó; chiêu mạnh cần đồ tầng cao. Mang tối đa 4 chiêu.
+
+**Biến hình (`AC_F`).** Cần Tinh hoa `e{tầng}` của bạo chúa. Tăng sát thương, máu, né, xác suất trả lời lại, thời gian; hình thái cao có hiệu ứng riêng. Tính theo số câu.
+
+**Máu boss** nhân `AC_H` (boss vùng) và `AC_HB` (bạo chúa) nên tầng cao cần chiêu.
+
+**Tiền.** Vàng: `AC_G` theo tầng. Kim cương: boss hạ lần đầu, thành tựu (`ACH`), nhiệm vụ tuần, cốt truyện, sự kiện. Shop: vật phẩm, chợ nguyên liệu đổi mỗi ngày, đồ hiếm, điểm xếp hạng (tối đa `SH_CAP` = 150/tuần, cộng qua `rxAdd`), gian sự kiện.
+
+**Sự kiện (`EVT`).** Giáng Sinh, Tết, Hoa Anh Đào, Thất Tịch, Trung Thu, Halloween. Ngày âm lịch nằm ở `EV_L`, có tới 2029, cần bổ sung sau đó.
+
+Dữ liệu người chơi: `S.mw.ac`. Ảnh nguyên liệu/chiêu: `img/tw/i_{id}.webp` (thiếu thì hiện biểu tượng).
