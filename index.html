@@ -5415,30 +5415,59 @@ if(typeof PC!=='undefined')delete PC['jlpt-n2'];
  const g=goalBy('jlpt-n1');if(g){flat(pathOf(g)).forEach(n=>(n.items||[]).forEach(i=>{const e=i.kind==='vocab'&&!i.example&&EX[i.front];if(e){i.example=e[0];i.exVi=e[1]}}))}}
 if(typeof PC!=='undefined')delete PC['jlpt-n1'];
 
-/* ===== v84: đồng bộ tự động giữa các máy (không cần đăng xuất/đăng nhập lại) =====
-   - Mỗi lần lưu: tải bản trên mây, GỘP với bản máy này rồi mới lưu lên (không đè mất tiến độ máy khác).
-   - Tự kéo bản mới khi mở lại app / chuyển lại tab, khi có mạng lại, và mỗi 30 giây khi đang mở. */
+/* ===== v84 → v184: đồng bộ tự động giữa các máy =====
+   - Gộp 3 chiều: so bản máy này và bản trên mây với bản đồng bộ gần nhất (base). Bên nào thật sự đổi thì lấy bên đó,
+     nên máy cũ / máy vừa đăng nhập không đè số mặc định lên tiến độ thật.
+   - Hai bên cùng đổi: tiến độ game lấy số cao hơn, còn lại lấy bản mới hơn.
+   - Lưu lên mây có kiểm tra phiên bản (rev): nếu máy khác vừa lưu thì tải lại, gộp lại rồi mới lưu. */
 (function(){
- function isObj(v){return v&&typeof v==='object'&&!Array.isArray(v)}
- function merge(a,b){const bNewer=(b.updatedAt||0)>(a.updatedAt||0);
-  (function m(x,y,path){for(const k in y){const yv=y[k];
-    if(!(k in x)){x[k]=yv;continue}const xv=x[k];
-    if(isObj(xv)&&isObj(yv)){m(xv,yv,k);continue}
-    if(typeof xv==='number'&&typeof yv==='number'&&(k==='xp'||k==='updatedAt'||path==='daily'||path==='rx')){x[k]=Math.max(xv,yv);continue}
-    if(bNewer)x[k]=yv}})(a,b,'');
-  /* v119: tổng KN luôn = tổng điểm các ngày (không bị máy khác ghi đè số thấp hơn) */
-  try{if(a.rx&&typeof a.rx==='object'){let t=0;for(const d in a.rx)t+=+a.rx[d]||0;if(t>(+a.rxTot||0))a.rxTot=t}}catch(e){}return a}
+ const BK='mochi_base';
+ const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v),J=v=>JSON.stringify(v),cl=v=>v===undefined?v:JSON.parse(J(v));
+ const eq=(a,b)=>{if(a===b)return true;if(a===undefined||b===undefined)return false;if(isObj(a)&&isObj(b)){const k=Object.keys(a);return k.length===Object.keys(b).length&&k.every(i=>i in b&&eq(a[i],b[i]))}
+  if(Array.isArray(a)&&Array.isArray(b))return a.length===b.length&&a.every((x,i)=>eq(x,b[i]));return false};
+ /* chỉ tăng, không bao giờ giảm */
+ const UP=/^(xp|updatedAt|rxTot|(daily|rx|days)\..*|life\.(xp|done\..*|flags\..*)|mw\.(made|xp|stats\..*|owned\..*|st\..*|w\..*\.(st|stars\..*|s\..*|n|ok|seen\..*|shard\..*|sn\..*)|ac\.(intro|(st|sk|fm|ach)\..*)))$/;
+ const HI=/^(mw|life|best|streak)(\.|$)/;               /* hai bên cùng đổi → lấy số cao */
+ const PER=/^(mw|life)(\.ac)?\.(dq|wk|kn|mk)$/;          /* bộ đếm theo ngày/tuần */
+ const per=o=>String(o&&(o.d||o.w)||'');
+ function merge(a,b,base){const bNew=(b.updatedAt||0)>(a.updatedAt||0);
+  const one=(l,r,o,p)=>{                                 /* trả giá trị gộp của một mục */
+   if(eq(l,r))return l;
+   if(typeof l==='number'&&typeof r==='number'&&UP.test(p))return Math.max(l,r);
+   if(/^(mw\.name|nick)$/.test(p)&&(!l||!r))return l||r;
+   if(base){if(eq(l,o))return cl(r);if(eq(r,o))return l}
+   if(l===undefined)return cl(r);if(r===undefined)return l;
+   if(typeof l==='number'&&typeof r==='number'&&HI.test(p))return Math.max(l,r);
+   return bNew?cl(r):l};
+  (function m(x,y,o,path){for(const k of new Set([...Object.keys(x),...Object.keys(y)])){const p=path?path+'.'+k:k,l=x[k],r=y[k],q=isObj(o)?o[k]:undefined;
+    if(PER.test(p)&&isObj(l)&&isObj(r)&&per(l)!==per(r)){if(per(r)>per(l))x[k]=cl(r);continue}
+    if(isObj(l)&&isObj(r)){m(l,r,q,p);continue}
+    if((l===undefined||r===undefined)&&UP.test(p)){if(l===undefined)x[k]=cl(r);continue}
+    const v=one(l,r,q,p);if(v===undefined)delete x[k];else if(v!==l)x[k]=v}})(a,b,base||null,'');
+  /* v119: tổng KN luôn ≥ tổng điểm các ngày */
+  try{if(isObj(a.rx)){let t=0;for(const d in a.rx)t+=+a.rx[d]||0;if(t>(+a.rxTot||0))a.rxTot=t}}catch(e){}
+  heal(a);return a}
+ /* tài khoản đã bị đè số mặc định trước v184: dựng lại phần còn suy ra được */
+ function heal(a){const m=a&&a.mw;if(!m||m.made||!(m.xp>0))return;m.made=1;if(!m.name)m.name=String(a.nick||'Mochi').slice(0,16);if(m.stats&&m.ac&&m.ac.st)m.stats.win=Math.max(m.stats.win||0,m.ac.st.win||0)}
  window.mochiMerge=merge;
+ /* base chỉ dùng được khi đúng tài khoản và đúng bản S đang có (S._rev), tránh hai tab đè nhau */
+ let B=null;try{const x=JSON.parse(localStorage.getItem(BK)||'null');if(x&&ACC.key&&x.k===ACC.key&&S._rev&&x.rev===S._rev)B=x}catch(e){}
+ const out=()=>{const o=JSON.parse(J(S));delete o._rev;return o};
+ const store=()=>{try{localStorage.setItem(KEY,J(S))}catch(e){}};
+ function setB(k,rev,d){B={k,rev,d};S._rev=rev;store();try{localStorage.setItem(BK,J(B))}catch(e){try{localStorage.removeItem(BK)}catch(_){}}}
  let busy=false,again=false,pendingRender=false;
  function canRender(){const sh=$('#sheetHost');return !G&&!(sh&&sh.innerHTML.trim())}
  function refresh(){if(canRender()){pendingRender=false;render()}else pendingRender=true}
- async function sync(push){if(!ACC.key)return;if(busy){again=again||push||'pull';return}busy=true;
-  try{const remote=await sbRpc('mochi_load',{p_key:ACC.key});ACC.state='on';
-   const before=JSON.stringify(S);
-   if(remote&&typeof remote==='object')merge(S,JSON.parse(JSON.stringify(remote)));
-   const after=JSON.stringify(S),rj=remote?JSON.stringify(remote):'';
-   if(after!==before){try{localStorage.setItem(KEY,after)}catch(e){}refresh()}
-   if(push||after!==rj){await sbRpc('mochi_save',{p_key:ACC.key,p_data:S});ACC.state='on'}
+ async function sync(push){if(!ACC.key)return;if(busy){again=again||push||'pull';return}busy=true;const key=ACC.key;
+  try{for(let i=0;i<5;i++){const x=await sbRpc('mochi_sync_load',{p_key:key});if(ACC.key!==key)break;
+    const remote=x&&isObj(x.data)?x.data:null,rev=x?x.rev:null;if(remote)delete remote._rev;
+    const before=J(out());if(remote)merge(S,remote,B&&B.k===key?B.d:null);else heal(S);
+    const mine=out();
+    if(J(mine)!==before){store();refresh()}
+    if(remote&&eq(mine,remote)){if(!B||B.k!==key||B.rev!==rev)setB(key,rev,remote);ACC.state='on';break}
+    const r=await sbRpc('mochi_sync_save',{p_key:key,p_data:mine,p_rev:rev});if(ACC.key!==key)break;
+    if(r&&r.ok){setB(key,r.rev,mine);ACC.state='on';break}
+    await new Promise(z=>setTimeout(z,150+Math.random()*400))}
   }catch(e){ACC.state='err'}
   busy=false;try{renderStats()}catch(e){}
   if(again){const p=again===true;again=false;sync(p)}}
