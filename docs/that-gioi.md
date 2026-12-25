@@ -33,3 +33,11 @@ Dữ liệu người chơi: `S.mw.ac`. Ảnh nguyên liệu/chiêu: `img/tw/i_{i
 - **Nhạc:** `menu` sảnh, `aca` Học Viện, `t0–t6` bản đồ tầng, `f0–f2` ải và boss vùng, `b0–b6` bạo chúa, `e0–e5` sự kiện, `story`, `end`, `win`, `lose`. Tự nối vòng bằng chồng mép 3,5 giây. Câu nghe/nói thì nhạc tự nhỏ. Tạo bằng ACE-Step 1.5 (giấy phép MIT).
 - **Giọng quái:** nói tiếng của thế giới đang học, kèm phụ đề và nghĩa. Mỗi boss có câu mở màn riêng (khóa = tên ảnh); câu nổi giận `_r`, thắng `_w`, gục `_d` theo loài. Giọng gốc: Aivis (Nhật), Kokoro (Anh, Trung), xử lý thêm.
 - **Hiệu ứng:** `s1–s16` chiêu, `f0–f7` biến hình, `x_*` đòn theo hệ, `r_*` tiếng gầm theo loài. Trống, chiêng lấy từ VSCO 2 CE (CC0).
+
+## Bài học và câu hỏi (từ v185, `lesson.js`)
+
+- **Furigana:** từ vựng luôn có (`lsW`; tiếng Trung là pinyin). Mục `kind:'kanji'` và câu "đọc là gì?" không có. Câu văn (`lsS`): bật sẵn ở tầng 1–3, nút あ lưu `S.twFg`. `fgText` có thêm lớp sửa theo ngữ cảnh `FGR` (来ました, 5月20日, 4人…), dùng chung cả app.
+- **Câu hỏi:** bảng `LQ` (mean, word, cloze, kj, kr, gram, dlg, aud, sent, read, order, situ, say). Mỗi câu có `x` (giải thích) và `xo[i]` (vì sao đáp án i sai). `lsOpts` chọn nhiễu cùng loại từ, loại từ đồng nghĩa/đồng âm.
+- **Đền học:** `twStudy` dựng chuỗi thẻ → kiểm tra; câu sai được chèn làm lại ở cuối.
+- **Trong trận:** trả lời sai hiện bảng `.lx-pn`, chờ bấm "Đã hiểu".
+- **Bản dịch** bài đọc/nghe còn thiếu nằm ở `LS_VI`, gắn thẳng vào `SK[..].data.vi` nên trang bài học chính cũng có.
