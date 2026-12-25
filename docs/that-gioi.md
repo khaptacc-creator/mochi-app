@@ -41,3 +41,9 @@ Dữ liệu người chơi: `S.mw.ac`. Ảnh nguyên liệu/chiêu: `img/tw/i_{i
 - **Đền học:** `twStudy` dựng chuỗi thẻ → kiểm tra; câu sai được chèn làm lại ở cuối.
 - **Trong trận:** trả lời sai hiện bảng `.lx-pn`, chờ bấm "Đã hiểu".
 - **Bản dịch** bài đọc/nghe còn thiếu nằm ở `LS_VI`, gắn thẳng vào `SK[..].data.vi` nên trang bài học chính cũng có.
+
+## Đa dạng câu hỏi (từ v186)
+
+- `LSM` (localStorage `mochi_qs`, theo máy) nhớ câu đã gặp và kiến thức từng sai. `lsBest` sinh tối đa 16 câu, lấy câu chưa gặp hoặc gặp lâu nhất; không hỏi lại cùng kiến thức trong 4 câu gần nhất. Hết câu mới trong bộ bài thì lấy rộng ra cả tầng.
+- Dạng thêm vào `LQ`: `pcl` điền mẫu câu, `pme` nghĩa của mẫu, `fix` câu đúng/sai (chỉ lấy cặp lỗi cấu tạo, `f` có C), `rev` nghĩa Việt → câu, `dict` nghe chọn câu, `gap` nghe điền từ, `syn` gần nghĩa, `spell` ghép cách đọc/chữ cái, `py` pinyin.
+- Kho câu: `lsPs(sk)` lấy mọi ví dụ của mẫu; `lsFind(it,i)` tìm câu khác trong tầng chứa từ đó.
