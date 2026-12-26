@@ -64,3 +64,6 @@ Tầng ít dữ liệu có thêm câu (`LSX_S`, khóa = môn + tầng, ví dụ 
 - **Cao thủ:** `S.twHard`; khoảng một nửa câu từ vựng/kanji phải tự gõ (`lsTyQ`, `tyOK` nhận kana, kanji, romaji, pinyin không dấu), vàng ×1,5.
 - **Pinyin:** `data/pinyin.json` {d: từ → pinyin, s: câu → các cụm "độ dài+pinyin"}. Bật sẵn ở HSK 1–2, nút 拼 lưu `S.twPy`.
 - **Âm thanh câu:** `audio/{ja,en,zh}/<2 ký tự đầu>/<fnv94>.mp3` + `list.txt`. Câu nghe ưu tiên câu có file (`lsHr`, `lsHw`). Giọng thêm từ v188: Supertonic 3 (Nhật, Anh; giấy phép OpenRAIL), Kokoro (Trung).
+
+### v189: đủ file đọc
+Mọi câu, từ và lời thoại (trừ bài đọc dài) của ba thứ tiếng đều có mp3: khoảng 32.000 tiếng Nhật, 8.800 tiếng Anh, 6.300 tiếng Trung (~540 MB; GitHub Pages giới hạn 1 GB). Đã dọn ký tự rác U+F0B7/U+F0F3 trong dữ liệu N1–N2. Thêm hoặc sửa câu nào thì phải tạo lại file cho câu đó.
