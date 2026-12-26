@@ -51,3 +51,16 @@ Dữ liệu người chơi: `S.mw.ac`. Ảnh nguyên liệu/chiêu: `img/tw/i_{i
 ## Dữ liệu soạn thêm (từ v187)
 
 Tầng ít dữ liệu có thêm câu (`LSX_S`, khóa = môn + tầng, ví dụ `zh0`) và mẫu ngữ pháp (`LSX_P` → `LSX`, khóa `x_<tầng>_<n>`). Nguồn là hai tệp văn bản `ex.txt`, `pt.txt` ở thư mục dựng; đọc mẫu qua `LSK(k)` vì chúng không nằm trong `SK`.
+
+## Đạo Trường (từ v188, `up.js` + `up.css`)
+
+`mwHub(t)` gom 5 mục; mở từ nút 🥋 trên bản đồ.
+
+- **Giành lại (`rv`):** vùng đã lĩnh hội có `l.rv={n,t}`; tới hạn thì bị chiếm, thắng `rvGo` đẩy hạn theo `RV_D` = 1, 3, 7, 16, 35, 75 ngày (đúng dưới 70% thì lùi một bậc). Vùng đang bị chiếm cho bạo chúa +6% máu mỗi vùng.
+- **Điểm yếu (`ws`):** `mwS().ws` = kiến thức sai (mã giống `LSM.fact`), đồng bộ theo tài khoản. Đúng đủ `n` lần thì xóa. `wsGo` ra câu từ danh sách này.
+- **Thi thử (`ex`):** `EXM` khai báo cấu trúc, điểm đỗ; `exGo` ra đề không trùng, có giờ; kết quả tốt nhất ở `twC(i).ex`. Điểm chỉ là ước tính.
+- **Đồng đội (`co`):** dùng phòng `mw_rooms` với `band='tw:<môn>:<tầng>'`, RPC `mw_room_role` để giữ kỹ năng.
+- **Báo cáo (`rp`):** `mwS().rp[ngày][môn][kỹ năng]=[số câu, số đúng]`, giữ 28 ngày.
+- **Cao thủ:** `S.twHard`; khoảng một nửa câu từ vựng/kanji phải tự gõ (`lsTyQ`, `tyOK` nhận kana, kanji, romaji, pinyin không dấu), vàng ×1,5.
+- **Pinyin:** `data/pinyin.json` {d: từ → pinyin, s: câu → các cụm "độ dài+pinyin"}. Bật sẵn ở HSK 1–2, nút 拼 lưu `S.twPy`.
+- **Âm thanh câu:** `audio/{ja,en,zh}/<2 ký tự đầu>/<fnv94>.mp3` + `list.txt`. Câu nghe ưu tiên câu có file (`lsHr`, `lsHw`). Giọng thêm từ v188: Supertonic 3 (Nhật, Anh; giấy phép OpenRAIL), Kokoro (Trung).
