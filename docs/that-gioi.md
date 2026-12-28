@@ -67,3 +67,11 @@ Tầng ít dữ liệu có thêm câu (`LSX_S`, khóa = môn + tầng, ví dụ 
 
 ### v189: đủ file đọc
 Mọi câu, từ và lời thoại (trừ bài đọc dài) của ba thứ tiếng đều có mp3: khoảng 32.000 tiếng Nhật, 8.800 tiếng Anh, 6.300 tiếng Trung (~540 MB; GitHub Pages giới hạn 1 GB). Đã dọn ký tự rác U+F0B7/U+F0F3 trong dữ liệu N1–N2. Thêm hoặc sửa câu nào thì phải tạo lại file cho câu đó.
+
+## v190: kanji + furigana, luật chiêu mới
+
+- **Câu tiếng Nhật (`kan.js`, `data/kanji.json`):** `t` = câu gốc → câu có `{kanji|cách đọc}`, `c` = cụm từ cho mảnh ghép câu. Chỉ đổi phần hiển thị; câu gốc giữ nguyên nên file đọc vẫn khớp. Dữ liệu tạo bằng SudachiPy + UniDic rồi duyệt tay. Từ điển sửa thêm nằm trong `FG.ov`; `fgCov` chặn quy tắc 1 chữ cắt ngang từ ghép (田中, 夜中, 新人).
+- **Chiêu thức và bí kỹ chỉ dùng khi biến hình.** Trả lời đúng tích ⚡, đủ mốc `AC_F[].c` thì biến hình, ⚡ lên 100. Hết biến hình ⚡ còn tối đa 30.
+- **Chọn chiêu:** hồi chiêu `cd`; khắc hệ `AC_WK` ×1,4; cùng hệ địch ×0,75; cùng hệ hình thái ×1,2; nối chiêu `AC_RX` (dấu ấn `B.mk` giữ 2 lượt). Tính chung ở `acFac`.
+- **Hiệu ứng (`skfx.js`):** `SKX[id](O,a,t)` vẽ lên canvas phủ và trả về thời điểm chạm đích. Ảnh linh thú/ấn chú: `img/tw/x_s*.webp`.
+- **Sát thương địch:** theo máu thật của người chơi (bạo chúa 20–34%, boss vùng 16–24%, quái 11–16%), tuyệt kỹ ×1,6, nổi giận +15% mỗi mức, tối đa 75% máu một đòn. Máu boss tăng tương ứng.
