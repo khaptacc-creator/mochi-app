@@ -75,3 +75,13 @@ Mọi câu, từ và lời thoại (trừ bài đọc dài) của ba thứ tiế
 - **Chọn chiêu:** hồi chiêu `cd`; khắc hệ `AC_WK` ×1,4; cùng hệ địch ×0,75; cùng hệ hình thái ×1,2; nối chiêu `AC_RX` (dấu ấn `B.mk` giữ 2 lượt). Tính chung ở `acFac`.
 - **Hiệu ứng (`skfx.js`):** `SKX[id](O,a,t)` vẽ lên canvas phủ và trả về thời điểm chạm đích. Ảnh linh thú/ấn chú: `img/tw/x_s*.webp`.
 - **Sát thương địch:** theo máu thật của người chơi (bạo chúa 20–34%, boss vùng 16–24%, quái 11–16%), tuyệt kỹ ×1,6, nổi giận +15% mỗi mức, tối đa 75% máu một đòn. Máu boss tăng tương ứng.
+
+## v191: boss có chiêu, Ulti, trang bị
+
+- **Trang bị (`gear.js`, `grPage`, tab đầu của Học viện):** 6 ô (`v g l s r w`) × 6 tầng, mã `<tầng><ô>`, trạng thái `acS().gr={h:{mã:cấp cộng},e:{ô:mã}}`. Hạ boss vùng đất lần đầu thì rơi món của vùng; trùng thì đổi thành `inv.ups` (Đá Cường Hóa). Cường hóa +1 đến +5, mỗi cấp +12%. Người chơi cũ được cấp sẵn món của các vùng đã lĩnh hội.
+- **Sức mạnh:** `pAtk()=12+cấp×0,8+trang bị`, `pHp()=66+cấp×2+trang bị`. Mốc theo tầng: `TW_XA` (công), `TW_XH` (máu). Máu địch nhân theo `TW_XA`, sát thương địch theo `TW_XH`, nên đồ yếu thì đánh lâu và đau hơn. Trận mở đầu (`pro`) giữ số cũ.
+- **Boss (`raid.js`):** `QK` = 22 chiêu; `v:1` là quấy phá câu hỏi (`rdVis`, khói/mực lau bằng tay ở `rdWipe`), còn lại là trạng thái trong `B.rd.me` / `B.rd.st`. Bạo chúa dùng `RD_T`; boss vùng dùng `RD_K` (theo kỹ năng) + `RD_I` (theo tầng). Chiêu cần đáp án mà câu không có đáp án thì đổi thành Rút Cát.
+- **Nộ:** trả lời sai → boss hồi khoảng 5% máu, +1 nộ. Đủ 3 nộ (vùng tầng 1: 4) → `rdUlt`. Không còn tuyệt kỹ định kỳ; sang giai đoạn mới vẫn có một lần.
+- **Cách trị:** hình thái kháng (`RD_F`), chiêu trị (`RD_S`), mũ giảm che chữ, dây chuyền chặn trói/khóa/hút. Bảng "Xem chiêu của boss và cách trị" ở hộp thoại trước trận.
+- **Ulti (`ACT.rdUl`):** `B.ug` đủ 5 câu đúng, không tốn ⚡, không cần biến hình (biến hình thì mạnh hơn). Xong hồi `B.ucd` 3 lượt rồi tích lại từ 0. Xóa khiên, trạng thái xấu và nộ của boss.
+- **Cân bằng đo bằng `r3.py` (tự đánh):** đúng ~80% thắng bạo chúa sau 14–17 câu đúng; ~67% thì thua ở tầng 5.
