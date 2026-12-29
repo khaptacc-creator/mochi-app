@@ -85,3 +85,13 @@ Mọi câu, từ và lời thoại (trừ bài đọc dài) của ba thứ tiế
 - **Cách trị:** hình thái kháng (`RD_F`), chiêu trị (`RD_S`), mũ giảm che chữ, dây chuyền chặn trói/khóa/hút. Bảng "Xem chiêu của boss và cách trị" ở hộp thoại trước trận.
 - **Ulti (`ACT.rdUl`):** `B.ug` đủ 5 câu đúng, không tốn ⚡, không cần biến hình (biến hình thì mạnh hơn). Xong hồi `B.ucd` 3 lượt rồi tích lại từ 0. Xóa khiên, trạng thái xấu và nộ của boss.
 - **Cân bằng đo bằng `r3.py` (tự đánh):** đúng ~80% thắng bạo chúa sau 14–17 câu đúng; ~67% thì thua ở tầng 5.
+
+## v192: chương cuối
+
+- **`fin.js` (toàn bộ tầng 7).** Luồng: `fnGate` (Vô Danh chặn cổng) → `fnGo('riv')` → `fnEnter` → `fnGo('boss')` đánh một mình → ngã thì `fnFall` → `fnMem` (hồi tưởng) → `fnRescue` → `fnAwake` (hình thái vĩnh viễn `x`, đầy máu, `B.duo=1`) → `fnShift` (đổi phase) → `fnClash` (đâm kiếm) → `fnCleave` → `fnEnd`. Trạng thái: `twS().fin={gate,seen,duo,e1,e2}`.
+- **3 phase `FNP`:** b6 Vô Ngôn Ma Đế, b7 Thiên Khẩu Ma Thần, b8 Hư Vô Chi Tâm. `au` = máu mất dù trả lời đúng (6,5 / 8,5 / 11%, tăng dần theo số câu trong phase; hợp sức ×0,34). Đánh một mình thì mọi nguồn hồi máu chỉ còn một nửa (`mwBars`).
+- **Vô Danh khi hợp sức:** gạch 1 đáp án sai (`fnCut`), đánh thêm (`fnAlly`), 35% đỡ đòn (`fnGuard`).
+- **Câu hỏi:** 42% là từ vựng cấp cao 6 đáp án gần nghĩa (`fnMean`). `fnNear` + `FN_SY` loại đáp án nhiễu trùng nghĩa; thấy cặp mập mờ thì thêm vào `FN_SY`.
+- **Kết:** `e1` "Người chịu lắng nghe" (hợp sức, +60 💎), `e2` "Ngôn Đế cô độc" (không ngã lần nào, +150 💎). Thua lượt hợp sức thì đánh lại từ hợp sức.
+- **Hiệu ứng:** `fnNx` = lớp WebGL cộng sáng (tinh vân, tia, vết nứt, vòng, sét). Không có WebGL thì bỏ qua lớp này.
+- **Cân bằng (`r6.py`, tự đánh, trang bị tầng 6 +5):** một mình đúng 93–100% → khoảng một nửa số lần thắng; hợp sức đúng 85–90% thắng, 75–80% thường thua.
