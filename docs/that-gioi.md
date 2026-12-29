@@ -95,3 +95,10 @@ Mọi câu, từ và lời thoại (trừ bài đọc dài) của ba thứ tiế
 - **Kết:** `e1` "Người chịu lắng nghe" (hợp sức, +60 💎), `e2` "Ngôn Đế cô độc" (không ngã lần nào, +150 💎). Thua lượt hợp sức thì đánh lại từ hợp sức.
 - **Hiệu ứng:** `fnNx` = lớp WebGL cộng sáng (tinh vân, tia, vết nứt, vòng, sét). Không có WebGL thì bỏ qua lớp này.
 - **Cân bằng (`r6.py`, tự đánh, trang bị tầng 6 +5):** một mình đúng 93–100% → khoảng một nửa số lần thắng; hợp sức đúng 85–90% thắng, 75–80% thường thua.
+
+## v193: phim kết liễu
+
+- **52 clip** ở `img/clip/<ảnh boss>.mp4` (720×1280, 30 fps, H.264 + AAC, khoảng 13 giây; bạo chúa khoảng 18 giây). Dựng ngoài app bằng Python: camera 2.5D từ bản đồ chiều sâu, 11 kiểu kết liễu.
+- **`cine.js`:** `CN.pre(k)` tải cả tệp khi boss còn dưới 60% máu; `CN.play(k)` chiếu video tắt tiếng, tiếng phát qua WebAudio (`TWA.gs`) nên theo thanh âm lượng và không bị iOS chặn. Tải chưa xong thì dùng cảnh kết liễu cũ.
+- Tự chiếu khi hạ boss vùng, bạo chúa, boss sự kiện và Vô Danh. Ma Đế (b6, b7, b8) chỉ xem ở rạp vì chương cuối có cảnh đâm kiếm riêng. Nhân vật trong phim là nam nên người chơi nữ không tự chiếu.
+- `sw.js` bỏ qua `.mp4`. Tắt: `S.cineOff`. Rạp: nút cuối bản đồ (`ACT.cnOpen`).
